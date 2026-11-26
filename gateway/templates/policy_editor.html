@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Policy Editor - SAIGA</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            background-color: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #333;
+            border-bottom: 2px solid #007bff;
+            padding-bottom: 10px;
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+        }
+        input[type="text"],
+        input[type="number"],
+        select,
+        textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+        .policy-version {
+            background-color: #e9ecef;
+            padding: 15px;
+            border-radius: 4px;
+            margin-bottom: 20px;
+        }
+        .api-keys {
+            margin-top: 20px;
+        }
+        .api-key-item {
+            background-color: #f8f9fa;
+            padding: 15px;
+            border-radius: 4px;
+            margin-bottom: 10px;
+            border-left: 4px solid #007bff;
+        }
+        .api-key-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+        .btn-primary {
+            background-color: #007bff;
+            color: white;
+        }
+        .btn-primary:hover {
+            background-color: #0056b3;
+        }
+        .btn-danger {
+            background-color: #dc3545;
+            color: white;
+        }
+        .btn-danger:hover {
+            background-color: #c82333;
+        }
+        .btn-secondary {
+            background-color: #6c757d;
+            color: white;
+        }
+        .btn-secondary:hover {
+            background-color: #5a6268;
+        }
+        .validation-result {
+            margin-top: 10px;
+            padding: 10px;
+            border-radius: 4px;
+            display: none;
+        }
+        .validation-success {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        .validation-error {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        .signature-section {
+            margin-top: 30px;
+            padding: 20px;
+            background-color: #f8f9fa;
+            border-radius: 4px;
+        }
+        .signature-box {
+            background-color: #e9ecef;
+            padding: 15px;
+            border-radius: 4px;
+            margin-top: 10px;
+            font-family: monospace;
+            white-space: pre-wrap;
+            word-break: break-all;
+        }
+        .tabs {
+            display: flex;
+            border-bottom: 2px solid #ddd;
+            margin-bottom: 20px;
+        }
+        .tab {
+            padding: 10px 20px;
+            cursor: pointer;
+            border-bottom: 2px solid transparent;
+            margin-bottom: -2px;
+        }
+        .tab.active {
+            border-bottom-color: #007bff;
+            font-weight: 600;
+        }
+        .tab-content {
+            display: none;
+        }
+        .tab-content.active {
+            display: block;
+        }
+        .error-message {
+            color: #dc3545;
+            font-size: 0.9em;
+            margin-top: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Policy Editor (B4, C5)</h1>
+
+        <div class="tabs">
+            <div class="tab active" onclick="switchTab('edit')">Edit Policy</div>
+            <div class="tab" onclick="switchTab('view')">View Policies</div>
+            <div class="tab" onclick="switchTab('sign')">Sign Policy</div>
+        </div>
+
+        <!-- Edit Policy Tab -->
+        <div id="edit" class="tab-content active">
+            <div class="policy-version">
+                <label for="policyVersion">Policy Version:</label>
+                <input type="text" id="policyVersion" value="1.0.0" placeholder="e.g., 1.0.0">
+            </div>
+
+            <div class="form-group">
+                <label for="failMode">Default Fail Mode:</label>
+                <select id="failMode">
+                    <option value="block_high_risk_report_low_risk">block_high_risk_report_low_risk</option>
+                    <option value="block_low_risk">block_low_risk</option>
+                    <option value="warn_only">warn_only</option>
+                    <option value="pass_through">pass_through</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="highRiskClasses">High-Risk Classes (comma-separated):</label>
+                <textarea id="highRiskClasses" rows="3" placeholder="credentials,trade_secrets,export_controlled">credentials,trade_secrets,export_controlled</textarea>
+                <div id="highRiskClassesError" class="error-message"></div>
+            </div>
+
+            <div class="form-group">
+                <label for="killSwitch">Kill Switch Active:</label>
+                <select id="killSwitch">
+                    <option value="false">False</option>
+                    <option value="true">True</option>
+                </select>
+            </div>
+
+            <div class="api-keys">
+                <h3>API Keys Configuration</h3>
+                <div id="apiKeysContainer">
+                    <!-- API keys will be rendered here -->
+                </div>
+                <button class="btn btn-secondary" onclick="addApiKey()">+ Add API Key</button>
+            </div>
+
+            <div style="margin-top: 30px;">
+                <button class="btn btn-primary" onclick="validateAndSavePolicy()">Validate & Save</button>
+                <button class="btn btn-danger" onclick="clearForm()">Clear</button>
+            </div>
+
+            <div id="validationResult" class="validation-result"></div>
+        </div>
+
+        <!-- View Policies Tab -->
+        <div id="view" class="tab-content">
+            <button class="btn btn-primary" onclick="loadPolicies()">Load Policies</button>
+            <div id="policiesList" style="margin-top: 20px;"></div>
+        </div>
+
+        <!-- Sign Policy Tab -->
+        <div id="sign" class="tab-content">
+            <div class="form-group">
+                <label for="policyJson">Policy JSON:</label>
+                <textarea id="policyJson" rows="10" placeholder='{"version": "1.0.0", ...}'></textarea>
+            </div>
+            <button class="btn btn-primary" onclick="signPolicy()">Sign Policy</button>
+            <div id="signatureResult" class="signature-box" style="display: none;"></div>
+        </div>
+    </div>
+
+    <script>
+        let apiKeyCount = 0;
+
+        // Initialize API keys
+        window.onload = function() {
+            addApiKey();
+            addApiKey();
+        };
+
+        function switchTab(tabId) {
+            // Hide all tab contents
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.remove('active');
+            });
+            // Show selected tab content
+            document.getElementById(tabId).classList.add('active');
+            // Update tab styles
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            event.target.classList.add('active');
+        }
+
+        function addApiKey() {
+            apiKeyCount++;
+            const container = document.getElementById('apiKeysContainer');
+            const apiKeyDiv = document.createElement('div');
+            apiKeyDiv.className = 'api-key-item';
+            apiKeyDiv.id = `apiKey_${apiKeyCount}`;
+            apiKeyDiv.innerHTML = `
+                <div class="api-key-header">
+                    <strong>API Key ${apiKeyCount}</strong>
+                    <button class="btn btn-danger" style="padding: 5px 10px; font-size: 0.8em;" onclick="removeApiKey(${apiKeyCount})">Remove</button>
+                </div>
+                <div class="form-group">
+                    <label>Actions:</label>
+                    <select class="apiKeyActions">
+                        <option value="allow">allow</option>
+                        <option value="redact">redact</option>
+                        <option value="warn">warn</option>
+                        <option value="block">block</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Fail Mode Override:</label>
+                    <select class="apiKeyFailMode">
+                        <option value="">None</option>
+                        <option value="block_high_risk_report_low_risk">block_high_risk_report_low_risk</option>
+                        <option value="block_low_risk">block_low_risk</option>
+                        <option value="warn_only">warn_only</option>
+                        <option value="pass_through">pass_through</option>
+                    </select>
+                </div>
+            `;
+            container.appendChild(apiKeyDiv);
+        }
+
+        function removeApiKey(id) {
+            const apiKeyDiv = document.getElementById(`apiKey_${id}`);
+            if (apiKeyDiv) {
+                apiKeyDiv.remove();
+            }
+        }
+
+        function validateHighRiskClasses() {
+            const classesInput = document.getElementById('highRiskClasses');
+            const errorDiv = document.getElementById('highRiskClassesError');
+            const classes = classesInput.value.split(',').map(c => c.trim()).filter(c => c);
+
+            const validClasses = ["credentials", "trade_secrets", "personal_data", "source_code", "export_controlled"];
+
+            for (const dataClass of classes) {
+                if (!validClasses.includes(dataClass)) {
+                    errorDiv.textContent = `Invalid data class: ${dataClass}. Must be one of: ${validClasses.join(', ')}`;
+                    return false;
+                }
+            }
+
+            errorDiv.textContent = '';
+            return true;
+        }
+
+        document.getElementById('highRiskClasses').addEventListener('input', validateHighRiskClasses);
+
+        async function validateAndSavePolicy() {
+            // Validate high-risk classes
+            if (!validateHighRiskClasses()) {
+                return;
+            }
+
+            // Collect API keys
+            const apiKeys = {};
+            document.querySelectorAll('.api-key-item').forEach(item => {
+                const keyId = item.querySelector('.api-key-header strong').textContent;
+                const actions = item.querySelector('.apiKeyActions').value;
+                const failMode = item.querySelector('.apiKeyFailMode').value;
+
+                apiKeys[keyId] = {
+                    actions: [actions],
+                    fail_mode_override: failMode || null
+                };
+            });
+
+            // Build policy object
+            const policy = {
+                version: document.getElementById('policyVersion').value,
+                fail_mode_default: document.getElementById('failMode').value,
+                fail_mode_high_risk_classes: document.getElementById('highRiskClasses').value.split(',').map(c => c.trim()).filter(c => c),
+                kill_switch_active: document.getElementById('killSwitch').value === 'true',
+                api_keys: apiKeys
+            };
+
+            // Validate policy structure
+            const validationResult = await validatePolicyStructure(policy);
+
+            const resultDiv = document.getElementById('validationResult');
+            resultDiv.style.display = 'block';
+
+            if (validationResult.valid) {
+                resultDiv.className = 'validation-result validation-success';
+                resultDiv.textContent = '✓ Policy structure is valid!';
+
+                // Sign and save policy
+                await signPolicy(policy);
+            } else {
+                resultDiv.className = 'validation-result validation-error';
+                resultDiv.textContent = `✗ Validation error: ${validationResult.error}`;
+            }
+        }
+
+        async function validatePolicyStructure(policy) {
+            try {
+                const response = await fetch('/api/policies', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(policy)
+                });
+
+                if (response.ok) {
+                    return { valid: true };
+                } else {
+                    const error = await response.json();
+                    return { valid: false, error: error.detail || 'Unknown validation error' };
+                }
+            } catch (error) {
+                return { valid: false, error: error.message };
+            }
+        }
+
+        async function signPolicy(policy) {
+            try {
+                const response = await fetch('/api/policies', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(policy)
+                });
+
+                if (response.ok) {
+                    const data = await response.json();
+                    const resultDiv = document.getElementById('signatureResult');
+                    resultDiv.style.display = 'block';
+                    resultDiv.textContent = JSON.stringify(data, null, 2);
+                } else {
+                    alert('Failed to sign policy');
+                }
+            } catch (error) {
+                alert('Error signing policy: ' + error.message);
+            }
+        }
+
+        async function loadPolicies() {
+            try {
+                const response = await fetch('/api/policies');
+                if (response.ok) {
+                    const data = await response.json();
+                    const listDiv = document.getElementById('policiesList');
+                    listDiv.innerHTML = `<pre>${JSON.stringify(data, null, 2)}</pre>`;
+                } else {
+                    alert('Failed to load policies');
+                }
+            } catch (error) {
+                alert('Error loading policies: ' + error.message);
+            }
+        }
+
+        function clearForm() {
+            document.getElementById('policyVersion').value = '1.0.0';
+            document.getElementById('failMode').value = 'block_high_risk_report_low_risk';
+            document.getElementById('highRiskClasses').value = 'credentials,trade_secrets,export_controlled';
+            document.getElementById('killSwitch').value = 'false';
+            document.getElementById('apiKeysContainer').innerHTML = '';
+            apiKeyCount = 0;
+            addApiKey();
+            addApiKey();
+            document.getElementById('validationResult').style.display = 'none';
+            document.getElementById('signatureResult').style.display = 'none';
+        }
+    </script>
+</body>
+</html>

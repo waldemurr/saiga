@@ -1,0 +1,73 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://saiga.ai/policy/v1/schema.json",
+  "title": "Policy-as-Code Schema (B4, C5)",
+  "description": "Structured, versioned policy definitions for SAIGA Gateway",
+  "type": "object",
+  "required": ["version", "api_keys", "fail_mode_default", "fail_mode_high_risk_classes"],
+  "properties": {
+    "version": {
+      "type": "string",
+      "description": "Policy version (semver)",
+      "pattern": "^\\d+\\.\\d+\\.\\d+$"
+    },
+    "api_keys": {
+      "type": "object",
+      "description": "Per-API-key policy configuration",
+      "additionalProperties": {
+        "type": "object",
+        "required": ["actions"],
+        "properties": {
+          "actions": {
+            "type": "array",
+            "description": "Allowed actions for this key",
+            "items": {
+              "type": "string",
+              "enum": ["allow", "redact", "warn", "block"]
+            }
+          },
+          "fail_mode_override": {
+            "type": "string",
+            "description": "Override fail-mode for this key",
+            "enum": ["block_high_risk_report_low_risk", "block_low_risk", "warn_only", "pass_through"]
+          },
+          "data_class_rules": {
+            "type": "object",
+            "description": "Per-data-class action overrides",
+            "additionalProperties": {
+              "type": "string",
+              "enum": ["allow", "redact", "warn", "block"]
+            }
+          }
+        }
+      }
+    },
+    "fail_mode_default": {
+      "type": "string",
+      "description": "Default fail-mode for unknown data classes",
+      "enum": ["block_high_risk_report_low_risk", "block_low_risk", "warn_only", "pass_through"]
+    },
+    "fail_mode_high_risk_classes": {
+      "type": "array",
+      "description": "Data classes that trigger default block mode",
+      "items": {
+        "type": "string",
+        "enum": ["credentials", "trade_secrets", "personal_data", "source_code", "export_controlled"]
+      }
+    },
+    "kill_switch_active": {
+      "type": "boolean",
+      "description": "Global kill switch status (C5)"
+    },
+    "fingerprints_enabled": {
+      "type": "boolean",
+      "description": "Enable fingerprint-based detection (C4)",
+      "default": true
+    },
+    "t2_enabled": {
+      "type": "boolean",
+      "description": "Enable T2 detectors",
+      "default": true
+    }
+  }
+}

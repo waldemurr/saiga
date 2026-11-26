@@ -104,12 +104,13 @@ class DetectionServiceServicer:
 
     async def detect_t1_stub(self, text: str, detector_version: str, request_id: str) -> list[Finding]:
         """
-        T1 detection implementation using regex, checksums, secrets, and file-type detectors.
+        T1 detection implementation using regex, checksums, secrets, file-type, and fingerprint detectors.
         """
         from detection.detectors.t1_regex import get_detector as get_regex_detector
         from detection.detectors.t1_checksum import get_detector as get_checksum_detector
         from detection.detectors.t1_secrets import get_detector as get_secrets_detector
         from detection.detectors.t1_filetype import get_detector as get_filetype_detector
+        from detection.detectors.t1_fingerprint import get_detector as get_fingerprint_detector
 
         findings = []
 
@@ -130,6 +131,11 @@ class DetectionServiceServicer:
             # File-type detector
             filetype_detector = get_filetype_detector()
             findings.extend(filetype_detector.detect(text))
+
+            # Fingerprint detector (C4)
+            fingerprint_detector = get_fingerprint_detector()
+            fp_findings = await fingerprint_detector.detect(text)
+            findings.extend(fp_findings)
 
             logger.info(f"T1 detection completed: {len(findings)} findings for {len(text)} bytes")
 

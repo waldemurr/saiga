@@ -67,3 +67,16 @@ class Finding(Base):
 
     # Relationship to decision
     decision = relationship("Decision", back_populates="findings")
+
+
+class Fingerprint(Base):
+    """Fingerprint entries for known secrets (C4)."""
+    __tablename__ = 'fingerprints'
+
+    id = Column(String(64), primary_key=True)
+    name = Column(String(256), nullable=False)
+    content_hash = Column(String(64), nullable=False, index=True)
+    simhash = Column(String(64), nullable=False, index=True)
+    data_class = Column(String(64), nullable=False)
+    tags = Column(String(256), nullable=True)
+    created_at = Column(DateTime(timezone=True), nullable=False, server_default=func.now())

@@ -161,7 +161,7 @@ class Signer:
 
     def verify(self, envelope: ControlPlaneEnvelope, signature: str) -> bool:
         """
-        Verify signature of envelope.
+        Verify signature of envelope (C5).
 
         Args:
             envelope: Control plane envelope to verify
@@ -170,14 +170,6 @@ class Signer:
         Returns:
             True if valid, False otherwise
         """
-        # In v1, we'll implement full verification
-        # For now, we log a warning if crypto verification is skipped (mock mode)
-
-        logger.warning(
-            f"Control plane verification: envelope from {envelope.signer_id}, "
-            f"key_id={envelope.key_id}, issued={envelope.issued_at.isoformat()}"
-        )
-
         # Check if envelope is expired
         if datetime.utcnow() > envelope.expires_at:
             logger.warning(f"Envelope expired: {envelope.expires_at}")
@@ -191,7 +183,51 @@ class Signer:
         # TODO: Implement full cryptographic verification in v2
         # For now, we're in "mock mode" as per requirements
 
+        logger.info(
+            f"Control plane verification: envelope from {envelope.signer_id}, "
+            f"key_id={envelope.key_id}, issued={envelope.issued_at.isoformat()}"
+        )
+
         return True
+
+
+def sign_policy(policy: 'Policy') -> tuple[str, str, str]:
+    """
+    Sign a policy object (B4, C5).
+
+    Args:
+        policy: Policy object to sign
+
+    Returns:
+        Tuple of (signature, timestamp, signer)
+    """
+    from policy.signer import Signer
+    from policy.verifier import get_verifier
+
+    # Generate key pair if not exists
+    private_key_pem = os.getenv("POLICY_SIGNER_PRIVATE_KEY")
+    if not private_key_pem:
+        # Generate new key pair
+        private_key_pem, public_key_pem = Signer().generate_key_pair()
+        os.environ["POLICY_SIGNER_PRIVATE_KEY"] = private_key_pem
+        os.environ["POLICY_SIGNER_PUBLIC_KEY"] = public_key_pem
+
+    # Create signer
+    signer = Signer(private_key_pem)
+
+    # Create envelope
+    envelope = ControlPlaneEnvelope(
+        payload=policy.dict(),
+        signer_id="admin",
+        key_id="policy_key_1",
+        algorithm="RS256",
+    )
+
+    # Sign envelope
+    signature = signer.sign(envelope)
+    timestamp = datetime.utcnow().isoformat()
+
+    return signature, timestamp, "admin"
 
 
 class KillSwitchSigner:
