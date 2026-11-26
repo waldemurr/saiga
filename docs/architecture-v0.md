@@ -1,4 +1,4 @@
-# Architecture v0 - AI Protection Core First Slice
+# Architecture v0 - AI Protection Core Second Executable Slice
 
 **Date:** 2026-11-26
 **Status:** Draft (implementation plan)
@@ -6,14 +6,16 @@
 
 ## 1. Overview
 
-This document describes the first executable slice of the AI Protection Core, as authorized by decisions A1-A6, B1-B8, C1-C6, D1-D6, E1-E5.
+This document describes the second executable slice of the AI Protection Core, as authorized by decisions A1-A6, B1-B8, C1-C6, D1-D6, E1-E5.
 
 **Scope:** v1 Core includes:
 - OpenAI-compatible gateway with streaming/non-streaming
 - T1 detection (regex, checksums, secrets, file-type)
-- Vault interface with in-memory implementation
-- Minimal UI (/health, /ready)
-- Contracts v0 (JSON Schema)
+- Vault Service with PostgreSQL persistence and AES-GCM encryption (A3)
+- T2 detectors with Presidio and GLiNER (D1, A4)
+- Event Sink with PostgreSQL (C5, A5)
+- Minimal UI with FastAPI + Jinja2 (B5)
+- Signed Control Plane stub (C5)
 - Per-key policy
 - Fail-mode v1 (A4)
 
@@ -29,69 +31,81 @@ This document describes the first executable slice of the AI Protection Core, as
 
 ```
 saiga/
-├── contracts/v0/              # JSON Schema contracts (v0)
-│   ├── *.schema.json          # Entity schemas
-│   ├── examples/              # Valid examples
-│   ├── tools/                 # Generation scripts
-│   └── FIELDS.md              # Generated field docs
-├── gateway/                   # Python 3.11+ (streaming, per-key policy)
-│   ├── main.py                # FastAPI gateway
-│   ├── routes.py              # OpenAI-compatible endpoints
-│   ├── policy.py              # Per-key policy loader
-│   ├── vault_client.py        # Vault interface client
-│   ├── detection_client.py    # Detection service client
-│   ├── upstream_adapters/     # OpenAI, Anthropic stubs
-│   └── tests/                 # Unit tests
-├── detection/                 # Python 3.11+ (ONNX-friendly)
-│   ├── main.py                # gRPC server
-│   ├── detectors/             # T1 detector implementations
+├── db/                         # NEW: Database models and utilities
+│   ├── __init__.py
+│   ├── models.py               # Event, Decision, Finding
+│   └── migrations/versions/    # Alembic migrations
+├── contracts/v0/               # JSON Schema contracts (v0)
+│   ├── *.schema.json           # Entity schemas
+│   ├── examples/               # Valid examples
+│   ├── tools/                  # Generation scripts
+│   └── FIELDS.md               # Generated field docs
+├── gateway/                    # Python 3.11+ (streaming, per-key policy)
+│   ├── main.py                 # FastAPI gateway
+│   ├── templates/              # Jinja2 templates
+│   │   ├── base.html
+│   │   ├── detections.html
+│   │   ├── switches.html
+│   │   ├── overrides.html
+│   │   └── health.html
+│   ├── detection_client.py     # Detection service client
+│   ├── vault_client.py         # Vault service client
+│   ├── event_sink.py           # NEW: PostgreSQL event producer
+│   └── tests/                  # Unit tests
+├── detection/                  # Python 3.11+ (ONNX-friendly)
+│   ├── main.py                 # gRPC server
+│   ├── detectors/              # T1 detector implementations
 │   │   ├── regex.py
 │   │   ├── checksum.py
 │   │   ├── secrets.py
 │   │   └── file_type.py
-│   ├── detectors_t2.py        # T2 stub interface
-│   ├── server.py              # gRPC server
-│   └── tests/                 # Unit tests
-├── vault/                     # Interface + in-memory impl
+│   ├── detectors_t2.py         # T2 implementation (Presidio + GLiNER)
+│   ├── server.py               # gRPC server
+│   └── tests/                  # Unit tests
+├── vault/                      # Vault Service (separate process)
 │   ├── __init__.py
-│   ├── interface.py           # VaultEntry, Session, TTL
-│   ├── memory_impl.py         # In-memory vault
-│   └── tests/                 # Unit tests
-├── policy/                    # Config loader + fail-mode
+│   ├── crypto.py               # NEW: AES-GCM encryption
+│   ├── postgres_impl.py        # NEW: PostgreSQL vault implementation
+│   ├── service.py              # NEW: FastAPI vault service
+│   ├── interface.py            # VaultEntry, Session, TTL
+│   └── tests/                  # Unit tests
+├── policy/                     # Config loader + fail-mode + control plane
 │   ├── __init__.py
-│   ├── loader.py              # Load from YAML
-│   ├── fail_mode.py           # Select fail-mode based on config
-│   └── tests/                 # Unit tests
-├── corpus/v0/                 # Evaluation corpus
-│   ├── baseline.json          # Committed baseline
-│   ├── en/                    # English examples
+│   ├── loader.py               # Load from YAML
+│   ├── fail_mode.py            # Select fail-mode based on config
+│   ├── signer.py               # NEW: Signed envelope structure
+│   └── verifier.py             # NEW: Envelope verification
+├── corpus/v0/                  # Evaluation corpus
+│   ├── baseline.json           # Committed baseline
+│   ├── en/                     # English examples
 │   │   ├── personal_data/
 │   │   ├── credentials/
 │   │   ├── source_code/
 │   │   └── trade_secrets/
-│   └── ru/                    # Russian examples
+│   └── ru/                     # Russian examples
 │       ├── personal_data/
 │       ├── credentials/
 │       ├── source_code/
 │       └── trade_secrets/
 ├── scripts/
-│   ├── ledger_check.py        # Stub validator
-│   ├── ledger_edit.py         # Edit finding status
-│   └── clean_ledger.py        # Format ledger.yaml
+│   ├── ledger_check.py         # Stub validator
+│   ├── ledger_edit.py          # Edit finding status
+│   └── clean_ledger.py         # Format ledger.yaml
 ├── ci/
-│   ├── ledger_check.py        # CI entry point
-│   ├── corpus_gate.py         # Corpus regression test
-│   └── contract_gen_check.py  # Verify generated code matches
+│   ├── ledger_check.py         # CI entry point
+│   ├── corpus_gate.py          # Corpus regression test
+│   └── contract_gen_check.py   # Verify generated code matches
 ├── docs/
-│   ├── architecture-v0.md     # This file
-│   ├── decisions.md           # Input
-│   ├── adr-open-questions.md  # Input
+│   ├── architecture-v0.md      # This file
+│   ├── decisions.md            # Input
+│   ├── IMPLEMENTATION_REPORT_SLICE2.md  # NEW: Slice 2 report
+│   ├── adr-open-questions.md   # Input
 │   └── quality/
-│       └── ledger.yaml        # Machine-validated queue
-├── docker-compose.yaml        # Single deployment (A2)
-├── .env.example               # Environment variables
-├── Makefile                   # Build targets
-└── README.md                  # Quick start
+│       └── ledger.yaml         # Machine-validated queue
+├── docker-compose.yaml         # Multi-service deployment (postgres, vault, gateway, detection)
+├── .env.example                # Environment variables
+├── Makefile                    # Build targets
+└── README.md                   # Quick start
 ```
 
 ## 3. Language Choices

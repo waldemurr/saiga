@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h2>Override Queue</h2>
+
+<div class="status-block">
+    <strong>Status:</strong> No blocked items awaiting review
+</div>
+
+<div class="content" style="margin-top: 20px;">
+    <p>No blocked items in the override queue.</p>
+    <p style="color: #666;">Blocked items would appear here for human review.</p>
+
+    <div style="margin-top: 30px; padding: 20px; background-color: #f8f9fa; border-radius: 4px;">
+        <h3>Workflow (Future)</h3>
+        <ol>
+            <li>Blocked items appear in this queue</li>
+            <li>Security team reviews each item</li>
+            <li>Team approves or rejects the block</li>
+            <li>Approved items are allowed through</li>
+            <li>Rejected items are logged and cleared</li>
+        </ol>
+    </div>
+</div>
+
+{% endblock %}

@@ -1,30 +1,50 @@
 services:
-  gateway:
-    build:
-      context: .
-      dockerfile: Dockerfile.gateway
-    container_name: saiga-gateway
-    ports:
-      - "8000:8000"
+  postgres:
+    image: postgres:18-alpine
+    container_name: saiga-postgres
     environment:
-      - GATEWAY_PORT=8000
-      - DETECTION_SERVICE_URL=http://detection:50051
-      - VAULT_TTL_SECONDS=3600
-      - FAIL_MODE_DEFAULT=block_high_risk_report_low_risk
-      - LATENCY_BUDGET_MS_1KB=50
-      - LATENCY_BUDGET_MS_10KB=200
-      - API_KEY_1=sk-ai-protection-test-key-1
-      - API_KEY_2=sk-ai-protection-test-key-2
-      - LOG_LEVEL=INFO
-    depends_on:
-      - detection
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+    ports:
+      - "${POSTGRES_PORT_HOST}:${POSTGRES_PORT_CONTAINER}"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
     restart: unless-stopped
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
-      interval: 30s
-      timeout: 10s
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    networks:
+      - saiga-net
+
+  vault:
+    build:
+      context: .
+      dockerfile: Dockerfile.vault
+    container_name: saiga-vault
+    ports:
+      - "${VAULT_PORT_HOST}:${VAULT_PORT_CONTAINER}"
+    environment:
+      VAULT_PORT: ${VAULT_PORT_CONTAINER}
+      VAULT_DB_URL: ${VAULT_DB_URL}
+      VAULT_TTL_SECONDS: ${VAULT_TTL_SECONDS}
+      DEFAULT_RESTORE_POLICY: warn
+      LOG_LEVEL: ${LOG_LEVEL}
+      VAULT_MASTER_KEY: ${VAULT_MASTER_KEY:-change_this_master_key_to_32_bytes!}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:${VAULT_PORT_CONTAINER}/health"]
+      interval: 10s
+      timeout: 5s
       retries: 3
-      start_period: 40s
+      start_period: 10s
+    networks:
+      - saiga-net
 
   detection:
     build:
@@ -32,16 +52,65 @@ services:
       dockerfile: Dockerfile.detection
     container_name: saiga-detection
     ports:
-      - "50051:50051"
+      - "${DETECTION_PORT_HOST}:${DETECTION_PORT_CONTAINER}"
     environment:
-      - DETECTION_PORT=50051
-      - LATENCY_BUDGET_MS_1KB=50
-      - LATENCY_BUDGET_MS_10KB=200
-      - LOG_LEVEL=INFO
+      DETECTION_PORT: ${DETECTION_PORT_CONTAINER}
+      LATENCY_BUDGET_MS_1KB: ${LATENCY_BUDGET_MS_1KB}
+      LATENCY_BUDGET_MS_10KB: ${LATENCY_BUDGET_MS_10KB}
+      LOG_LEVEL: ${LOG_LEVEL}
+      DATABASE_URL: ${DATABASE_URL}
+    depends_on:
+      postgres:
+        condition: service_healthy
     restart: unless-stopped
     healthcheck:
-      test: ["CMD", "grpcurl", "-plaintext", "-d", "{}", "localhost:50051", "DetectionService/Detect"]
-      interval: 30s
-      timeout: 10s
+      test: ["CMD-SHELL", "python -c \"import grpc; channel = grpc.insecure_channel('localhost:${DETECTION_PORT_CONTAINER}'); try: grpc.channel_ready_future(channel).result(timeout=2); print('OK') except: exit(1)\""]
+      interval: 15s
+      timeout: 5s
       retries: 3
-      start_period: 40s
+      start_period: 30s
+    networks:
+      - saiga-net
+
+  gateway:
+    build:
+      context: .
+      dockerfile: Dockerfile.gateway
+    container_name: saiga-gateway
+    ports:
+      - "${GATEWAY_PORT_HOST}:${GATEWAY_PORT_CONTAINER}"
+    environment:
+      GATEWAY_PORT: ${GATEWAY_PORT_CONTAINER}
+      DETECTION_SERVICE_URL: ${DETECTION_SERVICE_URL}
+      VAULT_SERVICE_URL: http://vault:${VAULT_PORT_CONTAINER}
+      VAULT_TTL_SECONDS: ${VAULT_TTL_SECONDS}
+      FAIL_MODE_DEFAULT: ${FAIL_MODE_DEFAULT}
+      LATENCY_BUDGET_MS_1KB: ${LATENCY_BUDGET_MS_1KB}
+      LATENCY_BUDGET_MS_10KB: ${LATENCY_BUDGET_MS_10KB}
+      API_KEY_1: ${API_KEY_1}
+      API_KEY_2: ${API_KEY_2}
+      LOG_LEVEL: ${LOG_LEVEL}
+      DATABASE_URL: ${DATABASE_URL}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      vault:
+        condition: service_healthy
+      detection:
+        condition: service_healthy
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:${GATEWAY_PORT_CONTAINER}/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+    networks:
+      - saiga-net
+
+volumes:
+  postgres_data:
+
+networks:
+  saiga-net:
+    driver: bridge

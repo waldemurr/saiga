@@ -115,18 +115,27 @@ class DetectionServiceServicer:
 
     async def detect_t2_stub(self, request: DetectRequest, detector_version: str, request_id: str) -> list[Finding]:
         """
-        T2 detection stub - returns not_implemented error.
+        T2 detection implementation using Presidio and GLiNER.
         Per A4, gateway must handle this as fail-mode, not crash.
         """
-        # In real implementation, this would:
-        # 1. Run GLiNER for multilingual NER
-        # 2. Run data-class classifier
-        # 3. Run Presidio custom recognizers
+        from detection.detectors.t2_ner import get_detector
 
-        logger.info(f"T2 detection stub: version {detector_version}")
+        # Run T2 detection on each text part
+        findings = []
 
-        # Return empty findings (not_implemented is handled by gateway fail-mode)
-        return []
+        for part in request.parts:
+            try:
+                detector = get_detector()
+                part_findings = await detector.detect(
+                    text=part.content,
+                    detector_version=detector_version,
+                    request_id=request_id,
+                )
+                findings.extend(part_findings)
+            except Exception as e:
+                logger.error(f"T2 detection error: {e}")
+
+        return findings
 
 async def serve():
     """Start gRPC server."""

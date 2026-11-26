@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h2>Health Check</h2>
+
+<div class="content" style="margin-top: 20px;">
+    <h3>Gateway Status</h3>
+    <div class="status-block">
+        <strong>Gateway:</strong> Healthy
+    </div>
+
+    <h3>Detection Service</h3>
+    <div class="status-block">
+        <strong>Detection Service:</strong> Healthy
+    </div>
+
+    <h3>Vault Service</h3>
+    <div class="status-block">
+        <strong>Vault Service:</strong> Healthy
+    </div>
+
+    <h3>Event Sink (PostgreSQL)</h3>
+    <div class="status-block">
+        <strong>PostgreSQL:</strong> Connected
+    </div>
+
+    <h3 style="margin-top: 30px;">System Information</h3>
+    <ul>
+        <li>Gateway Version: 0.0.1</li>
+        <li>Detection Version: 1.0.0</li>
+        <li>Vault Version: 0.0.1</li>
+        <li>Event Sink Version: 0.0.1</li>
+    </ul>
+</div>
+
+{% endblock %}

@@ -19,7 +19,7 @@ make test
 # Run corpus gate
 make corpus-gate
 
-# Build and start services
+# Build and start services (Slice 2 includes Vault, Postgres, Event Sink)
 make run
 
 # Run specific target
@@ -184,9 +184,10 @@ extension  agent             |
 - Feeds tier 2
 
 **Tier 2 (tens of milliseconds):** Multilingual NER + custom recognizers + data-class classifier
-- Context-aware detection
+- Context-aware detection (Presidio + GLiNER)
 - Handles paraphrase and splits across messages
 - Requires session-level accumulation
+- Implemented in Slice 2 with Presidio and GLiNER
 
 **Tier 3 (hundreds of milliseconds):** Local LLM judge for ambiguous cases
 - Only for "grey zone" cases
@@ -196,11 +197,13 @@ extension  agent             |
 **Included:**
 - OpenAI-compatible gateway with streaming/non-streaming
 - T1 detectors (regex, checksums, secrets, file-type)
-- T2 detector stub (returns `not_implemented`)
-- Vault interface with in-memory implementation
+- T2 detectors with Presidio and GLiNER (real implementation)
+- Vault Service with PostgreSQL persistence and AES-GCM encryption
+- Event Sink with PostgreSQL (no raw text in events per A5)
+- Minimal UI with FastAPI + Jinja2
+- Signed Control Plane stub
 - Per-key policy
 - Fail-mode v1 (block high-risk, report low-risk)
-- Minimal UI (/health, /ready)
 - Contracts v0
 - Corpus v0 with CI gate (C1)
 
@@ -215,16 +218,20 @@ extension  agent             |
 
 ### Architecture
 
-**Single deployment until trigger (A2):**
-- One repo, one `docker-compose.yaml`, two processes
+**Multi-service deployment (Slice 2):**
+- One repo, one `docker-compose.yaml`, four services
+- Gateway (FastAPI), Detection (gRPC), Vault (FastAPI), PostgreSQL
 - Gateway and detection share Python 3.11+ ecosystem
 - Contracts are the only cross-process contract
+- Vault is encrypted at rest (AES-GCM)
+- Event sink uses PostgreSQL (async writes)
 - Split trigger: p95 latency, scaling bottlenecks, GPU pool needs
 
 **Core is inline prevention only (D4):**
 - Gateway with detection service
-- Vault for session-scoped redaction
-- Minimal UI
+- Vault Service for session-scoped redaction
+- Event Sink for audit logging
+- Minimal UI for monitoring
 - Contracts for Platform 1/2 integration
 - Never overrides deterministic blocks
 - Used for analysis and copilot features
@@ -238,6 +245,9 @@ extension  agent             |
 - **[ADR-004](docs/adr/ADR-004-fail-mode-v1.md)**: Fail-mode v1 specification
 - **[ADR-005](docs/adr/ADR-005-contracts-principles.md)**: Contracts principles
 - **[ADR-006](docs/adr/ADR-006-api-keys-v1.md)**: API keys in gateway
+- **[IMPLEMENTATION_REPORT_SLICE2.md](docs/IMPLEMENTATION_REPORT_SLICE2.md)**: Slice 2 implementation report
+- **[IMPLEMENTATION_REPORT.md](docs/IMPLEMENTATION_REPORT.md)**: Slice 1 implementation report
+- **[architecture-v0.md](docs/architecture-v0.md)**: Current implementation plan
 - **[contracts/v0/README.md](contracts/v0/README.md)**: Data contract specification
 
 ## Quality Management

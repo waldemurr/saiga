@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h2>Policy Switches</h2>
+
+<div class="status-block">
+    <strong>Active Policy Version:</strong> 1.0
+</div>
+
+<div class="content" style="margin-top: 20px;">
+    <h3>Kill Switch</h3>
+    <p>Toggle the kill switch to block all external LLM calls.</p>
+
+    <div style="margin: 20px 0;">
+        <form action="/switches/kill" method="post">
+            <button type="submit" class="btn btn-danger">
+                {% if kill_switch_active %}
+                Deactivate Kill Switch
+                {% else %}
+                Activate Kill Switch
+                {% endif %}
+            </button>
+        </form>
+    </div>
+
+    <div class="status-block {% if kill_switch_active %}danger{% else %}warning{% endif %}">
+        {% if kill_switch_active %}
+        <strong>Kill Switch is ACTIVE</strong><br>
+        All requests will be blocked.
+        {% else %}
+        <strong>Kill Switch is INACTIVE</strong><br>
+        Normal operation.
+        {% endif %}
+    </div>
+
+    <h3 style="margin-top: 30px;">Fail Mode</h3>
+    <p>Current fail mode for high-risk findings.</p>
+
+    <div class="status-block">
+        <strong>Fail Mode:</strong> {{ fail_mode }}
+    </div>
+
+    <h3 style="margin-top: 30px;">High-Risk Classes</h3>
+    <p>Classes that trigger block fail mode.</p>
+
+    <ul>
+        {% for class in high_risk_classes %}
+        <li>{{ class }}</li>
+        {% endfor %}
+    </ul>
+</div>
+
+{% endblock %}

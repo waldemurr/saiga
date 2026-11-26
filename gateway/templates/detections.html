@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h2>Detections</h2>
+
+<div class="status-block">
+    <strong>Status:</strong> Monitoring active
+</div>
+
+<table>
+    <thead>
+        <tr>
+            <th>Decision ID</th>
+            <th>Session ID</th>
+            <th>Action</th>
+            <th>Fail Mode</th>
+            <th>Latency</th>
+            <th>Findings</th>
+            <th>Time</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for decision in decisions %}
+        <tr>
+            <td><code>{{ decision.decision_id }}</code></td>
+            <td>{{ decision.session_id }}</td>
+            <td>
+                <span style="font-weight: bold;">{{ decision.action }}</span>
+            </td>
+            <td>{{ decision.fail_mode_used }}</td>
+            <td>{{ decision.latency_ms }}ms</td>
+            <td>
+                <a href="/detections/{{ decision.decision_id }}/details">View Details</a>
+            </td>
+            <td>{{ decision.created_at }}</td>
+        </tr>
+        {% else %}
+        <tr>
+            <td colspan="7" style="text-align: center; color: #666;">No detections found</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+{% endblock %}

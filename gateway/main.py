@@ -12,15 +12,18 @@ import time
 from typing import AsyncGenerator, Optional
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI, HTTPException, Request, status
+from fastapi import FastAPI, HTTPException, Request, status, Response
 from fastapi.responses import StreamingResponse
+from fastapi.templating import Jinja2Templates
 import httpx
 from pydantic import BaseModel
+from jinja2 import TemplateNotFound
 
 from policy import load_policy
 from vault_client import VaultClient
 from detection_client import DetectionClient
 from contracts.types import Event, Finding
+from event_sink import get_event_sink
 
 # Configure logging
 logging.basicConfig(
@@ -50,6 +53,12 @@ POLICY = load_policy()
 # Initialize clients
 vault_client = VaultClient(ttl=VAULT_TTL_SECONDS)
 detection_client = DetectionClient(DETECTION_SERVICE_URL)
+
+# Initialize event sink
+event_sink = get_event_sink()
+
+# Initialize templates
+templates = Jinja2Templates(directory="gateway/templates")
 
 # Global event counter for event IDs
 event_counter = 0
@@ -120,8 +129,8 @@ def create_event(
     return event
 
 async def log_event(event: Event):
-    """Emit event to stdout (event sink is a later prompt)."""
-    logger.info(f"Event: {event.model_dump_json(exclude={'raw_text'})}")
+    """Emit event to PostgreSQL event sink."""
+    await event_sink.emit_event(event)
 
 async def detect_t1(text: str, request_id: str, session_id: str) -> list[Finding]:
     """Run T1 detection on text."""
@@ -265,6 +274,9 @@ async def chat_completions(request: ChatCompletionRequest, req: Request):
     # Apply fail-mode
     action, fail_mode = await apply_fail_mode(findings)
 
+    # Calculate latency (would be calculated in real implementation)
+    latency_ms = 0
+
     # Create decision event
     await log_event(create_event(
         event_type="request_completed",
@@ -274,11 +286,23 @@ async def chat_completions(request: ChatCompletionRequest, req: Request):
             "action": action,
             "fail_mode": fail_mode,
             "finding_count": len(findings),
-            "latency_ms": 0,  # Would be calculated in real implementation
+            "latency_ms": latency_ms,
         },
         request_id=request_id,
         session_id=session_id,
     ))
+
+    # Persist decision and findings
+    await event_sink.emit_decision(
+        decision_id=f"dec_{request_id}",
+        event_id=f"evt_{event_counter}",
+        session_id=session_id,
+        action=action,
+        fail_mode_used=fail_mode,
+        policy_version=1,
+        latency_ms=latency_ms,
+        findings=findings,
+    )
 
     # If action is block, return error
     if action == "block":
@@ -318,6 +342,102 @@ async def chat_completions(request: ChatCompletionRequest, req: Request):
             }],
             usage={"prompt_tokens": len(messages_text), "completion_tokens": len(response_text), "total_tokens": len(messages_text) + len(response_text)},
         )
+
+
+# UI Routes
+@app.get("/")
+async def dashboard(request: Request):
+    """Redirect to detections page."""
+    return templates.TemplateResponse("detections.html", {"request": request})
+
+
+@app.get("/detections")
+async def list_detections(request: Request):
+    """List recent detections from PostgreSQL."""
+    decisions = await event_sink.get_recent_decisions(limit=100)
+    return templates.TemplateResponse("detections.html", {
+        "request": request,
+        "decisions": decisions,
+    })
+
+
+@app.get("/detections/{decision_id}/details")
+async def decision_details(request: Request, decision_id: str):
+    """Show details for a specific decision."""
+    decision = await event_sink.get_recent_decisions(limit=1)
+    if not decision:
+        raise HTTPException(status_code=404, detail="Decision not found")
+
+    findings = await event_sink.get_findings_by_decision(decision_id)
+
+    return templates.TemplateResponse("detections.html", {
+        "request": request,
+        "decision": decision[0],
+        "findings": findings,
+        "show_details": True,
+    })
+
+
+@app.get("/switches")
+async def policy_switches(request: Request):
+    """Show policy switches and kill switch status."""
+    # Mock kill switch status (would come from Policy/Vault in real implementation)
+    kill_switch_active = False
+    fail_mode = "block_high_risk_report_low_risk"
+    high_risk_classes = ["credentials", "trade_secrets", "export_controlled"]
+
+    return templates.TemplateResponse("switches.html", {
+        "request": request,
+        "kill_switch_active": kill_switch_active,
+        "fail_mode": fail_mode,
+        "high_risk_classes": high_risk_classes,
+    })
+
+
+@app.post("/switches/kill")
+async def toggle_kill_switch(request: Request):
+    """Toggle the kill switch."""
+    # Mock implementation - would update Policy/Vault in real implementation
+    kill_switch_active = not kill_switch_active
+
+    # In real implementation, this would:
+    # 1. Sign the update (C5)
+    # 2. Store in Policy/Vault
+    # 3. Update kill_switch flag
+
+    return templates.TemplateResponse("switches.html", {
+        "request": request,
+        "kill_switch_active": kill_switch_active,
+        "fail_mode": "block_high_risk_report_low_risk",
+        "high_risk_classes": ["credentials", "trade_secrets", "export_controlled"],
+    })
+
+
+@app.get("/overrides")
+async def override_queue(request: Request):
+    """Show override queue."""
+    return templates.TemplateResponse("overrides.html", {"request": request})
+
+
+@app.get("/health")
+async def health_check():
+    """Health check endpoint (B5)."""
+    return {"status": "healthy"}
+
+
+@app.get("/ready")
+async def ready_check():
+    """Readiness check endpoint (B5)."""
+    # Check if detection service is available
+    try:
+        await detection_client.health_check()
+        return {"status": "ready"}
+    except Exception as e:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail=f"detection service unavailable: {e}"
+        )
+
 
 if __name__ == "__main__":
     import uvicorn
