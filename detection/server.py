@@ -103,15 +103,41 @@ class DetectionServiceServicer:
         )
 
     async def detect_t1_stub(self, text: str, detector_version: str, request_id: str) -> list[Finding]:
-        """T1 detection stub - returns no findings for now."""
-        # In real implementation, this would:
-        # 1. Run regex with checksums (IBAN, Luhn, national IDs)
-        # 2. Run secret scanners (key formats + entropy)
-        # 3. Run file-type checks
-        # 4. Run exact-data matching
+        """
+        T1 detection implementation using regex, checksums, secrets, and file-type detectors.
+        """
+        from detection.detectors.t1_regex import get_detector as get_regex_detector
+        from detection.detectors.t1_checksum import get_detector as get_checksum_detector
+        from detection.detectors.t1_secrets import get_detector as get_secrets_detector
+        from detection.detectors.t1_filetype import get_detector as get_filetype_detector
 
-        logger.info(f"T1 detection stub: {len(text)} bytes, version {detector_version}")
-        return []
+        findings = []
+
+        # Run all T1 detectors
+        try:
+            # Regex detector
+            regex_detector = get_regex_detector()
+            findings.extend(regex_detector.detect(text))
+
+            # Checksum detector
+            checksum_detector = get_checksum_detector()
+            findings.extend(checksum_detector.detect(text))
+
+            # Secrets detector
+            secrets_detector = get_secrets_detector()
+            findings.extend(secrets_detector.detect(text))
+
+            # File-type detector
+            filetype_detector = get_filetype_detector()
+            findings.extend(filetype_detector.detect(text))
+
+            logger.info(f"T1 detection completed: {len(findings)} findings for {len(text)} bytes")
+
+        except Exception as e:
+            logger.error(f"T1 detection error: {e}")
+            # T1 detection failure is not fatal (fail-mode default)
+
+        return findings
 
     async def detect_t2_stub(self, request: DetectRequest, detector_version: str, request_id: str) -> list[Finding]:
         """

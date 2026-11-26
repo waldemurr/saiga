@@ -43,15 +43,26 @@ class Policy:
         api_keys: Dict[str, ApiKeyPolicy],
         fail_mode_default: str = "block_high_risk_report_low_risk",
         fail_mode_high_risk_classes: List[str] = None,
+        kill_switch_active: bool = False,
     ):
         self.version = version
         self.api_keys = api_keys
         self.fail_mode_default = fail_mode_default
         self.fail_mode_high_risk_classes = fail_mode_high_risk_classes or []
+        self.kill_switch_active = kill_switch_active
 
     def get_api_key_policy(self, key: str) -> Optional[ApiKeyPolicy]:
         """Get policy for a specific API key."""
         return self.api_keys.get(key)
+
+    def check_kill_switch(self) -> bool:
+        """
+        Check if kill switch is active.
+
+        Returns:
+            True if kill switch is active
+        """
+        return self.kill_switch_active
 
 def load_policy() -> Policy:
     """
@@ -79,15 +90,17 @@ def load_policy() -> Policy:
 
     fail_mode_default = "block_high_risk_report_low_risk"
     fail_mode_high_risk_classes = ["credentials", "trade_secrets", "export_controlled"]
+    kill_switch_active = os.getenv("KILL_SWITCH_ACTIVE", "false").lower() == "true"
 
     policy = Policy(
         version="1.0.0",
         api_keys=api_keys,
         fail_mode_default=fail_mode_default,
         fail_mode_high_risk_classes=fail_mode_high_risk_classes,
+        kill_switch_active=kill_switch_active,
     )
 
-    logger.info(f"Loaded policy: version={policy.version}, default_fail_mode={policy.fail_mode_default}")
+    logger.info(f"Loaded policy: version={policy.version}, default_fail_mode={policy.fail_mode_default}, kill_switch_active={policy.kill_switch_active}")
 
     return policy
 

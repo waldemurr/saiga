@@ -4,50 +4,151 @@
 <h2>Policy Switches</h2>
 
 <div class="status-block">
-    <strong>Active Policy Version:</strong> 1.0
+    <strong>Status:</strong> Monitoring active
 </div>
 
-<div class="content" style="margin-top: 20px;">
-    <h3>Kill Switch</h3>
-    <p>Toggle the kill switch to block all external LLM calls.</p>
-
-    <div style="margin: 20px 0;">
-        <form action="/switches/kill" method="post">
-            <button type="submit" class="btn btn-danger">
+<!-- Kill Switch Section -->
+<div style="margin-top: 30px; padding: 20px; background-color: {% if kill_switch_active %}#f8d7da{% else %}#d4edda{% endif %}; border-radius: 4px; border: 1px solid {% if kill_switch_active %}#f5c6cb{% else %}#c3e6cb{% endif %};">
+    <div style="display: flex; align-items: center; justify-content: space-between;">
+        <div>
+            <h3 style="margin: 0 0 10px 0; {% if kill_switch_active %}color: #721c24;{% else %}color: #155724;{% endif %};">
+                Kill Switch
+            </h3>
+            <p style="margin: 0; color: {% if kill_switch_active %}#721c24;{% else %}#155724;{% endif %};">
                 {% if kill_switch_active %}
-                Deactivate Kill Switch
+                The kill switch is currently <strong>ACTIVE</strong>. All requests will be blocked.
                 {% else %}
-                Activate Kill Switch
+                The kill switch is currently <strong>INACTIVE</strong>. All requests will be processed normally.
                 {% endif %}
-            </button>
-        </form>
+            </p>
+        </div>
+        <div style="display: flex; align-items: center; gap: 15px;">
+            <label style="display: flex; align-items: center; cursor: pointer;">
+                <input type="checkbox" id="killSwitchToggle" {% if kill_switch_active %}checked{% endif %} onchange="toggleKillSwitch()">
+                <span style="margin-left: 10px; font-weight: bold; {% if kill_switch_active %}color: #dc3545;{% else %}color: #28a745;{% endif %};">
+                    {% if kill_switch_active %}Active{% else %}Inactive{% endif %}
+                </span>
+            </label>
+        </div>
     </div>
-
-    <div class="status-block {% if kill_switch_active %}danger{% else %}warning{% endif %}">
-        {% if kill_switch_active %}
-        <strong>Kill Switch is ACTIVE</strong><br>
-        All requests will be blocked.
-        {% else %}
-        <strong>Kill Switch is INACTIVE</strong><br>
-        Normal operation.
-        {% endif %}
-    </div>
-
-    <h3 style="margin-top: 30px;">Fail Mode</h3>
-    <p>Current fail mode for high-risk findings.</p>
-
-    <div class="status-block">
-        <strong>Fail Mode:</strong> {{ fail_mode }}
-    </div>
-
-    <h3 style="margin-top: 30px;">High-Risk Classes</h3>
-    <p>Classes that trigger block fail mode.</p>
-
-    <ul>
-        {% for class in high_risk_classes %}
-        <li>{{ class }}</li>
-        {% endfor %}
-    </ul>
 </div>
+
+<!-- Fail Mode Section -->
+<div style="margin-top: 30px; padding: 20px; background-color: #f8f9fa; border-radius: 4px;">
+    <h3>Fail Mode</h3>
+    <p><strong>Default:</strong> {{ fail_mode }}</p>
+    <p><strong>High-Risk Classes:</strong> {{ high_risk_classes|join(', ') }}</p>
+</div>
+
+<!-- Configuration Section -->
+<div style="margin-top: 30px; padding: 20px; background-color: #f8f9fa; border-radius: 4px;">
+    <h3>Configuration</h3>
+    <table style="width: 100%; border-collapse: collapse;">
+        <thead>
+            <tr style="background: #e9ecef;">
+                <th style="padding: 10px; text-align: left; border: 1px solid #dee2e6;">Setting</th>
+                <th style="padding: 10px; text-align: left; border: 1px solid #dee2e6;">Value</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td style="padding: 10px; border: 1px solid #dee2e6;">Detection Service URL</td>
+                <td style="padding: 10px; border: 1px solid #dee2e6;">{{ DETECTION_SERVICE_URL }}</td>
+            </tr>
+            <tr>
+                <td style="padding: 10px; border: 1px solid #dee2e6;">Gateway Port</td>
+                <td style="padding: 10px; border: 1px solid #dee2e6;">{{ GATEWAY_PORT }}</td>
+            </tr>
+            <tr>
+                <td style="padding: 10px; border: 1px solid #dee2e6;">Vault TTL</td>
+                <td style="padding: 10px; border: 1px solid #dee2e6;">{{ VAULT_TTL_SECONDS }} seconds</td>
+            </tr>
+            <tr>
+                <td style="padding: 10px; border: 1px solid #dee2e6;">T1 Latency Budget (1KB)</td>
+                <td style="padding: 10px; border: 1px solid #dee2e6;">{{ LATENCY_BUDGET_MS_1KB }}ms</td>
+            </tr>
+            <tr>
+                <td style="padding: 10px; border: 1px solid #dee2e6;">T1 Latency Budget (10KB)</td>
+                <td style="padding: 10px; border: 1px solid #dee2e6;">{{ LATENCY_BUDGET_MS_10KB }}ms</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<!-- Instructions Section -->
+<div style="margin-top: 30px; padding: 20px; background-color: #fff3cd; border-radius: 4px; border: 1px solid #ffeeba;">
+    <h3>Instructions</h3>
+    <ol>
+        <li>Use the toggle above to activate or deactivate the kill switch</li>
+        <li>When active, all incoming requests will be immediately blocked with a 503 error</li>
+        <li>The kill switch is controlled via the KILL_SWITCH_ACTIVE environment variable</li>
+        <li>Changes take effect immediately upon saving</li>
+    </ol>
+</div>
+
+<script>
+async function toggleKillSwitch() {
+    const toggle = document.getElementById('killSwitchToggle');
+    const isActive = toggle.checked;
+
+    // Confirm the action
+    const confirmMessage = isActive
+        ? 'Are you sure you want to ACTIVATE the kill switch? All requests will be blocked.'
+        : 'Are you sure you want to DEACTIVATE the kill switch? All requests will be processed normally.';
+
+    if (!confirm(confirmMessage)) {
+        // Revert toggle if user cancels
+        toggle.checked = !isActive;
+        return;
+    }
+
+    try {
+        // Send toggle request to backend
+        const response = await fetch('/switches/kill', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+                kill_switch_active: isActive,
+            }),
+        });
+
+        if (!response.ok) {
+            throw new Error('Failed to toggle kill switch');
+        }
+
+        // Update UI based on response
+        const data = await response.json();
+        if (data.kill_switch_active !== undefined) {
+            toggle.checked = data.kill_switch_active;
+
+            // Update styling
+            const statusBlock = document.querySelector('.status-block');
+            if (data.kill_switch_active) {
+                statusBlock.style.backgroundColor = '#f8d7da';
+                statusBlock.style.borderColor = '#f5c6cb';
+                statusBlock.innerHTML = `
+                    <strong>Status:</strong> Kill Switch <strong>ACTIVE</strong>
+                `;
+            } else {
+                statusBlock.style.backgroundColor = '#d4edda';
+                statusBlock.style.borderColor = '#c3e6cb';
+                statusBlock.innerHTML = `
+                    <strong>Status:</strong> Kill Switch <strong>INACTIVE</strong>
+                `;
+            }
+
+            // Show success message
+            alert(isActive ? 'Kill switch activated successfully!' : 'Kill switch deactivated successfully!');
+        }
+    } catch (error) {
+        console.error('Error toggling kill switch:', error);
+        alert('Failed to toggle kill switch. Please try again.');
+        // Revert toggle on error
+        toggle.checked = !isActive;
+    }
+}
+</script>
 
 {% endblock %}

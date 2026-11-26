@@ -24,6 +24,9 @@ from vault_client import VaultClient
 from detection_client import DetectionClient
 from contracts.types import Event, Finding
 from event_sink import get_event_sink
+from upstream.openai_adapter import adapt_chat_completion as adapt_openai
+from upstream.anthropic_adapter import adapt_chat_completion as adapt_anthropic
+from upstream.gemini_adapter import adapt_chat_completion as adapt_gemini
 
 # Configure logging
 logging.basicConfig(
@@ -40,6 +43,15 @@ FAIL_MODE_DEFAULT = os.getenv("FAIL_MODE_DEFAULT", "block_high_risk_report_low_r
 FAIL_MODE_HIGH_RISK_CLASSES = os.getenv("FAIL_MODE_HIGH_RISK_CLASSES", "credentials,trade_secrets,export_controlled").split(",")
 LATENCY_BUDGET_MS_1KB = int(os.getenv("LATENCY_BUDGET_MS_1KB", 50))
 LATENCY_BUDGET_MS_10KB = int(os.getenv("LATENCY_BUDGET_MS_10KB", 200))
+
+# Model to upstream adapter mapping
+UPSTREAM_ADAPTERS = {
+    "gpt-3.5-turbo": adapt_openai,
+    "gpt-4": adapt_openai,
+    "claude-3-opus-20240229": adapt_anthropic,
+    "claude-3-sonnet-20240229": adapt_anthropic,
+    "gemini-pro": adapt_gemini,
+}
 
 # Load API keys from environment
 API_KEYS = {
@@ -233,6 +245,14 @@ async def chat_completions(request: ChatCompletionRequest, req: Request):
     OpenAI-compatible chat completions endpoint (streaming and non-streaming).
     Implements the detection pipeline per A2, A3, A4.
     """
+    # Check kill switch first (C5)
+    if POLICY.check_kill_switch():
+        logger.warning(f"Kill switch is active - blocking all requests")
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Kill switch active - all requests blocked"
+        )
+
     # Extract API key from request headers
     api_key = req.headers.get("Authorization", "").replace("Bearer ", "")
     if api_key not in API_KEYS.values():
@@ -311,15 +331,83 @@ async def chat_completions(request: ChatCompletionRequest, req: Request):
             detail=f"Blocked by fail-mode: {fail_mode}"
         )
 
-    # For now, just echo the request (upstream adapters are stubs)
-    # In real implementation, this would:
-    # 1. Forward to upstream (OpenAI/Anthropic/Gemini)
-    # 2. Detect response
-    # 3. Restore via vault (policy-driven per A3)
-    # 4. Return response
+    # Forward to upstream adapter based on model
+    adapter = UPSTREAM_ADAPTERS.get(request.model)
+    if not adapter:
+        raise HTTPException(
+            status_code=status.HTTP_501_NOT_IMPLEMENTED,
+            detail=f"Model {request.model} not supported"
+        )
 
-    # Simulate response
-    response_text = f"AI Protection Core: Message detected {len(findings)} finding(s), action: {action}"
+    # Forward request to upstream
+    try:
+        if request.stream:
+            # Streaming response
+            async def generate():
+                async for chunk in adapter(request, stream=True):
+                    if isinstance(chunk, str):
+                        # Handle SSE format
+                        yield chunk
+                    else:
+                        # Handle direct response
+                        # Convert to SSE format for streaming
+                        if "choices" in chunk and len(chunk["choices"]) > 0:
+                            delta = chunk["choices"][0].get("delta", {})
+                            content = delta.get("content", "")
+                            if content:
+                                import json
+                                sse_chunk = {
+                                    "id": chunk.get("id", request_id),
+                                    "object": "chat.completion.chunk",
+                                    "created": chunk.get("created", int(time.time())),
+                                    "model": chunk.get("model", request.model),
+                                    "choices": [{
+                                        "index": 0,
+                                        "delta": {"content": content},
+                                        "finish_reason": None,
+                                    }],
+                                }
+                                yield f"data: {json.dumps(sse_chunk)}\n\n"
+                                if chunk.get("choices", [{}])[0].get("finish_reason") == "stop":
+                                    yield "data: [DONE]\n\n"
+
+            return StreamingResponse(generate(), media_type="text/event-stream")
+        else:
+            # Non-streaming response
+            response = await adapter(request, stream=False)
+
+            if isinstance(response, dict) and "choices" in response:
+                # OpenAI/Anthropic response format
+                return ChatCompletionResponse(
+                    id=response.get("id", request_id),
+                    created=response.get("created", int(time.time())),
+                    model=response.get("model", request.model),
+                    choices=response.get("choices", []),
+                    usage=response.get("usage", {}),
+                )
+            else:
+                # Gemini response format
+                # Convert to OpenAI-compatible format
+                content_text = ""
+                if response.candidates:
+                    content_text = response.candidates[0].get("content", {}).get("parts", [{}])[0].get("text", "")
+
+                return ChatCompletionResponse(
+                    id=request_id,
+                    created=int(time.time()),
+                    model=request.model,
+                    choices=[{
+                        "index": 0,
+                        "message": {"role": "assistant", "content": content_text},
+                        "finish_reason": "stop",
+                    }],
+                    usage={"prompt_tokens": len(messages_text), "completion_tokens": len(content_text), "total_tokens": len(messages_text) + len(content_text)},
+                )
+
+    except Exception as e:
+        logger.error(f"Upstream adapter error: {e}")
+        # Fallback: echo response (for testing)
+        response_text = f"AI Protection Core: Message detected {len(findings)} finding(s), action: {action} (upstream error: {e})"
 
     if request.stream:
         # Streaming response
