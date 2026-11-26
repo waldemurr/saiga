@@ -1,0 +1,6 @@
+[
+  {"label_id": "lbl_01JD5Z8M3Q7R4T6V9W2X5Y8B01", "schema_version": "0.1", "tenant_id": "ten_01JD5Z8M3Q7R4T6V9W2X5Y8T01",
+   "taxonomy_id": "acme-confidentiality", "taxonomy_version": "2", "name": "Confidential", "rank": 2,
+   "applies_to": {"kind": "api_key", "id": "key_01JD5Z8M3Q7R4T6V9W2X5Y8K01"}, "source": "company_policy",
+   "set_by": {"kind": "user", "id": "ciso"}, "created_at": "2026-12-01T10:00:00.000Z"}
+]

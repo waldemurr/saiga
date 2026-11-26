@@ -1,0 +1,13 @@
+[
+  {"event_id": "evt_01JD5Z8M3Q7R4T6V9W2X5Y8E01", "schema_version": "0.1", "type": "detector_unavailable", "severity": "warn",
+   "occurred_at": "2026-11-30T09:20:11.000Z", "tenant_id": "ten_01JD5Z8M3Q7R4T6V9W2X5Y8T01", "actor": {"kind": "system", "id": "gateway"},
+   "raw_text": "none", "request_id": "req_01JD5Z8M3Q7R4T6V9W2X5Y8Q02", "decision_id": "dec_01JD5Z8M3Q7R4T6V9W2X5Y8D03",
+   "payload": {"detector_id": "presidio-gliner", "covered_classes": ["pii_person", "pii_contact"], "fail_action": "warn_open", "timeout_ms": 400}},
+  {"event_id": "evt_01JD5Z8M3Q7R4T6V9W2X5Y8E02", "schema_version": "0.1", "type": "config_flag_expired", "severity": "warn",
+   "occurred_at": "2027-01-30T00:00:00.000Z", "tenant_id": "ten_01JD5Z8M3Q7R4T6V9W2X5Y8T01", "actor": {"kind": "system", "id": "gateway"},
+   "raw_text": "none", "policy_id": "pol_01JD5Z8M3Q7R4T6V9W2X5Y8P01", "policy_version": 3,
+   "payload": {"flag_id": "fail_mode.v1", "review_by": "2027-01-29"}},
+  {"event_id": "evt_01JD5Z8M3Q7R4T6V9W2X5Y8E03", "schema_version": "0.1", "type": "kill_switch_engaged", "severity": "critical",
+   "occurred_at": "2026-12-20T14:05:00.000Z", "tenant_id": "ten_01JD5Z8M3Q7R4T6V9W2X5Y8T01", "actor": {"kind": "user", "id": "secops-1"},
+   "raw_text": "none", "policy_id": "pol_01JD5Z8M3Q7R4T6V9W2X5Y8P01", "payload": {"effect": "force_audit", "scope_level": "company"}}
+]

@@ -1,0 +1,72 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.saiga.local/v0/reason.schema.json",
+  "title": "Reason",
+  "description": "One machine-readable cause of a Decision. A Decision has 1..n Reasons (separate entity, A5). Parameters are scalars only; no raw text.",
+  "type": "object",
+  "required": [
+    "reason_id",
+    "schema_version",
+    "decision_id",
+    "ordinal",
+    "code",
+    "created_at"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "reason_id": {
+      "$ref": "common.schema.json#/$defs/ReasonId"
+    },
+    "schema_version": {
+      "$ref": "common.schema.json#/$defs/SchemaVersion"
+    },
+    "decision_id": {
+      "$ref": "common.schema.json#/$defs/DecisionId"
+    },
+    "ordinal": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Order within the decision; 0 is the primary reason."
+    },
+    "code": {
+      "type": "string",
+      "enum": [
+        "rule_match",
+        "policy_default",
+        "mode_audit_only",
+        "label_threshold",
+        "detector_unavailable",
+        "detector_timeout",
+        "fail_mode_block",
+        "fail_mode_open",
+        "unrecoverable_placeholder",
+        "foreign_placeholder",
+        "kill_switch",
+        "override_granted",
+        "override_denied",
+        "size_limit_exceeded"
+      ],
+      "description": "Closed list in v0.x. New codes are additive (minor bump); consumers treat unknown codes as 'other'."
+    },
+    "rule_id": {
+      "$ref": "common.schema.json#/$defs/RuleId"
+    },
+    "finding_id": {
+      "$ref": "common.schema.json#/$defs/FindingId"
+    },
+    "message_key": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_.]{1,80}$",
+      "description": "i18n key for the UI text."
+    },
+    "params": {
+      "$ref": "common.schema.json#/$defs/ShortParams"
+    },
+    "created_at": {
+      "$ref": "common.schema.json#/$defs/Timestamp"
+    },
+    "ext": {
+      "$ref": "common.schema.json#/$defs/Ext"
+    }
+  }
+}

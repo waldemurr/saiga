@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.saiga.local/v0/redaction.schema.json",
+  "title": "Redaction",
+  "description": "One transformation applied to text, or one restore attempted on a response. Separate entity (A5). Never contains the original or restored value.",
+  "type": "object",
+  "required": ["redaction_id", "schema_version", "decision_id", "method", "status", "locator", "created_at"],
+  "additionalProperties": false,
+  "properties": {
+    "redaction_id": {"$ref": "common.schema.json#/$defs/RedactionId"},
+    "schema_version": {"$ref": "common.schema.json#/$defs/SchemaVersion"},
+    "decision_id": {"$ref": "common.schema.json#/$defs/DecisionId"},
+    "finding_id": {"$ref": "common.schema.json#/$defs/FindingId", "description": "Required for every method except restore (a foreign placeholder has no finding)."},
+    "method": {"type": "string", "enum": ["pseudonymize", "mask", "remove", "generalize", "rephrase", "restore"], "description": "'rephrase' is reserved for the D2 evaluation and must not be emitted in v0 production."},
+    "status": {"type": "string", "enum": ["applied", "skipped_audit", "failed", "restored", "unrecoverable", "foreign_placeholder"]},
+    "reversible": {"type": "boolean"},
+    "placeholder": {"type": "string", "pattern": "^<[A-Z][A-Z0-9_]{1,30}_[0-9]{1,6}>$", "description": "Working token in LLM-tag style (A3), e.g. <PERSON_7>. Not secret; the mapping to the value is."},
+    "data_class": {"$ref": "common.schema.json#/$defs/DataClass"},
+    "vault_entry_id": {"$ref": "common.schema.json#/$defs/VaultEntryId"},
+    "locator": {"$ref": "common.schema.json#/$defs/Locator", "description": "Position in the OUTGOING text (request: sanitized text sent to the provider; response: provider text before restore)."},
+    "created_at": {"$ref": "common.schema.json#/$defs/Timestamp"},
+    "ext": {"$ref": "common.schema.json#/$defs/Ext"}
+  },
+  "allOf": [
+    {"if": {"properties": {"method": {"not": {"const": "restore"}}}, "required": ["method"]}, "then": {"required": ["finding_id"]}},
+    {"if": {"properties": {"method": {"enum": ["pseudonymize", "restore"]}}, "required": ["method"]}, "then": {"required": ["placeholder"]}},
+    {"if": {"properties": {"method": {"const": "pseudonymize"}, "status": {"const": "applied"}}, "required": ["method", "status"]}, "then": {"required": ["vault_entry_id", "reversible"]}},
+    {"if": {"properties": {"status": {"const": "restored"}}, "required": ["status"]}, "then": {"required": ["vault_entry_id"]}}
+  ]
+}

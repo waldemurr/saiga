@@ -1,0 +1,7 @@
+[
+  {"request_id": "req_01JD5Z8M3Q7R4T6V9W2X5Y8Q01", "schema_version": "0.1", "tenant_id": "ten_01JD5Z8M3Q7R4T6V9W2X5Y8T01", "key_id": "key_01JD5Z8M3Q7R4T6V9W2X5Y8K01",
+   "session_id": "ses_01JD5Z8M3Q7R4T6V9W2X5Y8S01", "label_id": "lbl_01JD5Z8M3Q7R4T6V9W2X5Y8B01", "received_at": "2026-11-30T09:15:02.090Z",
+   "completed_at": "2026-11-30T09:15:05.410Z", "provider": "moonshot", "model": "kimi-k2", "api_surface": "openai_chat",
+   "upstream_credential": "gateway_held", "request_bytes": 912, "size_bucket": "b_1k", "streaming_requested": true,
+   "outcome": "forwarded", "latency": {"added_total_ms": 52.4, "detect_ms": 41.0, "vault_ms": 4.1, "upstream_ms": 3270.0}}
+]

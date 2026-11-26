@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.saiga.local/v0/finding.schema.json",
+  "title": "Finding",
+  "description": "One detection of sensitive content by one detector. Immutable. Contains no raw text; evidence is referenced via evidence_ref.",
+  "type": "object",
+  "required": ["finding_id", "schema_version", "tenant_id", "request_id", "direction", "data_class", "taxonomy_version", "tier", "confidence", "detector_id", "detector_version", "evidence_ref", "created_at"],
+  "additionalProperties": false,
+  "properties": {
+    "finding_id": {"$ref": "common.schema.json#/$defs/FindingId"},
+    "schema_version": {"$ref": "common.schema.json#/$defs/SchemaVersion"},
+    "tenant_id": {"$ref": "common.schema.json#/$defs/TenantId"},
+    "request_id": {"$ref": "common.schema.json#/$defs/RequestId"},
+    "session_id": {"$ref": "common.schema.json#/$defs/SessionId"},
+    "direction": {"$ref": "common.schema.json#/$defs/Direction"},
+    "data_class": {"$ref": "common.schema.json#/$defs/DataClass"},
+    "entity_type": {"type": "string", "pattern": "^[a-z][a-z0-9_]{1,40}$", "description": "Finer type inside the class, e.g. ru_inn, iban, aws_access_key."},
+    "taxonomy_version": {"type": "string", "pattern": "^[0-9]+$", "description": "Version of the data-class taxonomy used for data_class."},
+    "tier": {"type": "string", "enum": ["T1", "T2", "T3"]},
+    "confidence": {"$ref": "common.schema.json#/$defs/Confidence"},
+    "validated": {"type": "boolean", "description": "True when a checksum or structural validator confirmed the match (Luhn, INN checksum, key prefix)."},
+    "detector_id": {"type": "string", "pattern": "^[a-z][a-z0-9_.-]{1,60}$"},
+    "detector_version": {"type": "string", "minLength": 1, "maxLength": 64, "description": "Mandatory (A5). Semver of the detector plus ruleset/model digest suffix, e.g. 0.3.1+rules.9f2c1a. Relational: FK-like pair (detector_id, detector_version)."},
+    "evidence_ref": {"$ref": "common.schema.json#/$defs/EvidenceRef"},
+    "created_at": {"$ref": "common.schema.json#/$defs/Timestamp"},
+    "ext": {"$ref": "common.schema.json#/$defs/Ext"}
+  }
+}

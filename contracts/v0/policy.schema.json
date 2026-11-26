@@ -1,0 +1,96 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.saiga.local/v0/policy.schema.json",
+  "title": "Policy",
+  "description": "Header of an immutable, versioned policy. Rules are separate entities (rule.schema.json) bound by (policy_id, policy_version). Resolution: the most specific ACTIVE policy for a request wins as a whole (key > sprint > team > company); there is no field-level merge in v0.",
+  "type": "object",
+  "required": ["policy_id", "schema_version", "version", "tenant_id", "scope", "state", "mode", "fail_mode", "placeholder_policy", "created_at", "created_by"],
+  "additionalProperties": false,
+  "properties": {
+    "policy_id": {"$ref": "common.schema.json#/$defs/PolicyId"},
+    "schema_version": {"$ref": "common.schema.json#/$defs/SchemaVersion"},
+    "version": {"type": "integer", "minimum": 1, "description": "Monotonic per policy_id. A published version is never edited; changes create version+1."},
+    "tenant_id": {"$ref": "common.schema.json#/$defs/TenantId"},
+    "name": {"type": "string", "maxLength": 120},
+    "scope": {
+      "type": "object",
+      "required": ["level"],
+      "additionalProperties": false,
+      "properties": {
+        "level": {"type": "string", "enum": ["company", "team", "sprint", "key"]},
+        "team_id": {"type": "string", "maxLength": 64},
+        "sprint_id": {"type": "string", "maxLength": 64},
+        "key_id": {"$ref": "common.schema.json#/$defs/KeyId"}
+      },
+      "allOf": [
+        {"if": {"properties": {"level": {"const": "team"}}, "required": ["level"]}, "then": {"required": ["team_id"]}},
+        {"if": {"properties": {"level": {"const": "sprint"}}, "required": ["level"]}, "then": {"required": ["sprint_id"]}},
+        {"if": {"properties": {"level": {"const": "key"}}, "required": ["level"]}, "then": {"required": ["key_id"]}}
+      ]
+    },
+    "state": {"type": "string", "enum": ["draft", "active", "retired"]},
+    "mode": {"$ref": "common.schema.json#/$defs/Mode", "description": "Default mode; a rule's mode_override takes precedence for its matches."},
+    "fail_mode": {
+      "type": "object",
+      "description": "ADR-004. Applies when a detector is unavailable or times out.",
+      "required": ["high_risk_classes", "high_risk_action", "default_action", "flag_id", "review_by"],
+      "additionalProperties": false,
+      "properties": {
+        "high_risk_classes": {"type": "array", "uniqueItems": true, "items": {"$ref": "common.schema.json#/$defs/DataClass"}, "description": "If an unavailable detector covers any of these classes, high_risk_action applies."},
+        "high_risk_action": {"type": "string", "enum": ["block"]},
+        "default_action": {"type": "string", "enum": ["warn_open", "block"], "description": "warn_open = forward, emit detector_unavailable event, warn the user and security."},
+        "flag_id": {"type": "string", "pattern": "^[a-z][a-z0-9_.-]{1,60}$"},
+        "review_by": {"$ref": "common.schema.json#/$defs/Date", "description": "After this date the gateway emits config_flag_expired on every start and daily. Behavior does not change on expiry."}
+      }
+    },
+    "placeholder_policy": {
+      "type": "object",
+      "description": "ADR-003. Behavior when a placeholder in a response cannot be restored. Set at company/team/sprint level via scope.",
+      "required": ["on_unrecoverable", "on_foreign"],
+      "additionalProperties": false,
+      "properties": {
+        "on_unrecoverable": {"type": "string", "enum": ["warn", "block", "pass_with_marker"], "description": "Placeholder was issued by us but the vault entry is expired/destroyed."},
+        "on_foreign": {"type": "string", "enum": ["warn", "block", "pass_with_marker"], "description": "Placeholder-shaped token that the vault never issued in this session (model-generated or user-typed)."},
+        "marker": {"type": "string", "maxLength": 32, "description": "Replacement text for pass_with_marker, e.g. [unrestored]."}
+      }
+    },
+    "kill_switch": {
+      "type": "object",
+      "required": ["engaged"],
+      "additionalProperties": false,
+      "properties": {
+        "engaged": {"type": "boolean"},
+        "effect": {"type": "string", "enum": ["force_audit", "block_all"], "description": "force_audit: all decisions computed, none enforced. block_all: refuse all traffic for the scope."},
+        "engaged_by": {"$ref": "common.schema.json#/$defs/Actor"},
+        "engaged_at": {"$ref": "common.schema.json#/$defs/Timestamp"}
+      }
+    },
+    "limits": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "max_request_bytes": {"type": "integer", "minimum": 1},
+        "detect_deadline_ms": {
+          "type": "object",
+          "description": "C2: separate budgets per payload size bucket.",
+          "required": ["b_1k", "b_10k", "b_large"],
+          "additionalProperties": false,
+          "properties": {"b_1k": {"type": "integer", "minimum": 1}, "b_10k": {"type": "integer", "minimum": 1}, "b_large": {"type": "integer", "minimum": 1}}
+        }
+      }
+    },
+    "rules_digest": {"$ref": "common.schema.json#/$defs/Digest", "description": "sha256 over the canonical JSON of this version's rules, ordered by ordinal. Binds header to rules; part of what is signed."},
+    "signature": {
+      "type": "object",
+      "description": "C5: policies are signed. Optional in v0 DB-local deployments; mandatory before any policy leaves the gateway host.",
+      "required": ["alg", "key_id", "sig"],
+      "additionalProperties": false,
+      "properties": {"alg": {"type": "string", "enum": ["ed25519"]}, "key_id": {"type": "string", "maxLength": 128}, "sig": {"$ref": "common.schema.json#/$defs/Base64Url"}}
+    },
+    "effective_from": {"$ref": "common.schema.json#/$defs/Timestamp"},
+    "retired_at": {"$ref": "common.schema.json#/$defs/Timestamp"},
+    "created_at": {"$ref": "common.schema.json#/$defs/Timestamp"},
+    "created_by": {"$ref": "common.schema.json#/$defs/Actor"},
+    "ext": {"$ref": "common.schema.json#/$defs/Ext"}
+  }
+}

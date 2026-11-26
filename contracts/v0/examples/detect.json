@@ -1,0 +1,8 @@
+[
+  {"def": "DetectRequest", "value": {"request_id": "req_01JD5Z8M3Q7R4T6V9W2X5Y8Q01", "tenant_id": "ten_01JD5Z8M3Q7R4T6V9W2X5Y8T01", "session_id": "ses_01JD5Z8M3Q7R4T6V9W2X5Y8S01",
+    "direction": "request", "deadline_ms": 150, "policy": {"policy_id": "pol_01JD5Z8M3Q7R4T6V9W2X5Y8P01", "policy_version": 3}, "label_rank": 2,
+    "tiers": ["T1", "T2"], "parts": [{"message_index": 1, "part_index": 0, "role": "user", "content_type": "text", "content": "<synthetic example text lives only in corpus, never in contracts>"}]}},
+  {"def": "DetectResponse", "value": {"request_id": "req_01JD5Z8M3Q7R4T6V9W2X5Y8Q01", "direction": "request", "findings": [],
+    "detectors": [{"detector_id": "ru-national-ids", "detector_version": "0.1.0+rules.9f2c1a", "status": "ok", "latency_ms": 3.2, "covered_classes": ["pii_national_id"]}],
+    "total_ms": 3.4}}
+]

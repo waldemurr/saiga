@@ -1,0 +1,2 @@
+{"event_id": "evt_01JD5Z8M3Q7R4T6V9W2X5Y8E09", "schema_version": "0.1", "type": "detector_unavailable", "severity": "warn", "occurred_at": "2026-11-30T09:15:02.123Z",
+ "tenant_id": "ten_01JD5Z8M3Q7R4T6V9W2X5Y8T01", "actor": {"kind": "system", "id": "gateway"}, "raw_text": "none"}
