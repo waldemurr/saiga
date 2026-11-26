@@ -58,6 +58,63 @@ class PresidioRecognizer(PatternRecognizer):
         )
 
 
+class LazyModelLoader:
+    """Lazy loader for GLiNER model to ensure startup time < 5s (C2)."""
+
+    def __init__(self, model_name: str = "xlm-roberta-large"):
+        """
+        Initialize lazy loader.
+
+        Args:
+            model_name: GLiNER model name
+        """
+        self.model_name = model_name
+        self._model = None
+        self._load_time = None
+        self._load_lock = None
+
+    async def load(self):
+        """Load model (lazy initialization)."""
+        if self._model is not None:
+            return  # Already loaded
+
+        if self._load_lock is None:
+            self._load_lock = asyncio.Lock()
+
+        async with self._load_lock:
+            # Double-check after acquiring lock
+            if self._model is not None:
+                return
+
+            logger.info(f"Loading GLiNER model: {self.model_name}")
+            start_time = time.time()
+
+            try:
+                from gliner import GLiNER
+                self._model = GLiNER.from_pretrained(self.model_name)
+                self._load_time = time.time() - start_time
+                logger.info(
+                    f"GLiNER model loaded in {self._load_time:.1f}s "
+                    f"(target: < 5s per C2)"
+                )
+            except Exception as e:
+                logger.error(f"Failed to load GLiNER model: {e}")
+                self._model = None
+                raise
+
+    @property
+    def model(self):
+        """Get model (lazy load)."""
+        if self._model is None:
+            raise RuntimeError("Model not loaded. Call load() first.")
+        return self._model
+
+    @property
+    def load_time(self) -> Optional[float]:
+        """Get model load time."""
+        return self._load_time
+
+
 class T2Detector:
     """T2 detector implementation using Presidio and GLiNER."""
 
@@ -91,30 +148,28 @@ class T2Detector:
         # Initialize anonymizer
         self.anonymizer = AnonymizerEngine()
 
-        # GLiNER model (if enabled)
-        self.gliner_model = None
+        # GLiNER lazy loader (C2 - Performance Optimization)
+        self.gliner_loader = LazyModelLoader(model_name=model_name)
         if use_gliner:
-            try:
-                from gliner import GLiNER
-                self.gliner_model = GLiNER.from_pretrained("xlm-roberta-large")
-                logger.info(f"T2 detector initialized with GLiNER model for {language}")
-            except Exception as e:
-                logger.warning(f"Failed to load GLiNER model: {e}. Using Presidio only.")
-                self.use_gliner = False
+            logger.info(f"T2 detector initialized with GLiNER lazy loader for {language}")
+        else:
+            logger.info(f"T2 detector initialized with Presidio only for {language}")
 
     async def detect(
         self,
         text: str,
         detector_version: str,
         request_id: str,
+        history: Optional[List[Dict[str, str]]] = None,
     ) -> list[Finding]:
         """
-        Run T2 detection on text.
+        Run T2 detection on text with optional session history (D1).
 
         Args:
             text: Text to analyze
             detector_version: Detector version
             request_id: Request ID for logging
+            history: Previous messages for context-aware detection
 
         Returns:
             List of findings
@@ -129,7 +184,7 @@ class T2Detector:
 
         # Detect with GLiNER (if enabled)
         if self.use_gliner:
-            gliner_findings = await self._detect_gliner(text)
+            gliner_findings = await self._detect_gliner(text, history=history)
             findings.extend(gliner_findings)
 
         # Calculate latency
@@ -157,7 +212,7 @@ class T2Detector:
 
         logger.info(
             f"T2 detection complete: {len(finding_objects)} findings, "
-            f"latency={latency_ms:.1f}ms, request={request_id}"
+            f"latency={latency_ms:.1f}ms, request={request_id}, history={len(history) if history else 0}"
         )
 
         return finding_objects
@@ -198,40 +253,64 @@ class T2Detector:
 
         return findings
 
-    async def _detect_gliner(self, text: str) -> list[dict]:
-        """Detect sensitive data using GLiNER."""
+    async def _detect_gliner(self, text: str, history: Optional[List[Dict[str, str]]] = None) -> list[dict]:
+        """
+        Detect sensitive data using GLiNER with optional history (D1).
+
+        Args:
+            text: Text to analyze
+            history: Previous messages for context-aware detection
+
+        Returns:
+            List of findings
+        """
         findings = []
 
         try:
-            if not self.gliner_model:
-                return findings
+            # Load model lazily (C2 - Performance Optimization)
+            await self.gliner_loader.load()
+            model = self.gliner_loader.model
 
-            # Load model (lazy initialization)
-            from gliner import GLiNER
-            model = GLiNER.from_pretrained("xlm-roberta-large")
+            # Use torch.no_grad() for performance optimization (C2)
+            import torch
 
-            # Define labels
-            labels = [
-                "PERSON",
-                "EMAIL",
-                "PHONE",
-                "DOCUMENT",
-                "IDENTIFICATION",
-                "CONTACT",
-            ]
+            with torch.no_grad():
+                # Define labels
+                labels = [
+                    "PERSON",
+                    "EMAIL",
+                    "PHONE",
+                    "DOCUMENT",
+                    "IDENTIFICATION",
+                    "CONTACT",
+                ]
 
-            # Predict
-            predictions = model.predict_entities(text, labels)
+                # Prepare input text (current + history for context-aware detection)
+                input_text = text
+                if history:
+                    # Combine history and current message
+                    history_text = "\n".join([
+                        f"{msg['role'].upper()}: {msg['content']}"
+                        for msg in history[-5:]  # Last 5 messages for context
+                    ])
+                    input_text = f"{history_text}\nUSER: {text}"
 
-            # Convert to findings
-            for pred in predictions:
-                findings.append({
-                    'data_class': self._map_entity_to_class(pred.label),
-                    'start': pred['start'],
-                    'end': pred['end'],
-                    'confidence': float(pred['score']),
-                    'reason': f"{pred.label} detected with {pred['score']:.2f} confidence",
-                })
+                # Predict
+                predictions = model.predict_entities(input_text, labels)
+
+                # Convert to findings (only for current message, not history)
+                current_message_start = len(history_text) if history else 0
+
+                for pred in predictions:
+                    # Check if prediction is within current message
+                    if pred['start'] >= current_message_start:
+                        findings.append({
+                            'data_class': self._map_entity_to_class(pred.label),
+                            'start': pred['start'],
+                            'end': pred['end'],
+                            'confidence': float(pred['score']),
+                            'reason': f"{pred.label} detected with {pred['score']:.2f} confidence",
+                        })
 
         except Exception as e:
             logger.error(f"GLiNER detection error: {e}")

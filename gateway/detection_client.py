@@ -161,9 +161,10 @@ class DetectionClient:
         text: str,
         request_id: str,
         latency_budget_ms: int,
+        history: Optional[List[Dict[str, str]]] = None,
     ) -> Dict[str, Any]:
         """
-        Run T2 detection on text.
+        Run T2 detection on text with session history (D1 - Context-Aware).
 
         T2 is currently a stub returning not_implemented.
         Per A4, gateway must handle this as fail-mode, not crash.
@@ -173,6 +174,7 @@ class DetectionClient:
             text: Text to detect
             request_id: Request identifier
             latency_budget_ms: Latency budget in milliseconds
+            history: Previous messages for context-aware detection
 
         Returns:
             Dict with findings (empty for stub) and optional error info

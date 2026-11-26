@@ -1,0 +1,143 @@
+{% extends "base.html" %}
+
+{% block title %}Feedback Loop - SAIGA{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h1>Feedback Loop & Corpus Tuning (C1)</h1>
+    <p class="subtitle">Review and submit feedback for detected findings to improve corpus quality.</p>
+
+    {% if success %}
+    <div class="alert alert-success">
+        <strong>Feedback submitted successfully!</strong> Thank you for helping improve our detection models.
+    </div>
+    {% endif %}
+
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-value">{{ feedback_entries|length }}</div>
+            <div class="stat-label">Total Feedback Entries</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-value">{{ feedback_entries|selectattr('feedback', 'equalto', 'false_positive')|list|length }}</div>
+            <div class="stat-label">False Positives</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-value">{{ feedback_entries|selectattr('reviewed', 'equalto', True)|list|length }}</div>
+            <div class="stat-label">Reviewed</div>
+        </div>
+    </div>
+
+    <div class="feedback-list">
+        <h2>Recent Feedback</h2>
+
+        {% if feedback_entries %}
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Timestamp</th>
+                    <th>Request ID</th>
+                    <th>Session ID</th>
+                    <th>Feedback</th>
+                    <th>Confidence</th>
+                    <th>Review Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for entry in feedback_entries %}
+                <tr class="{{ 'reviewed' if entry.reviewed else '' }}">
+                    <td><code>{{ entry.id }}</code></td>
+                    <td>{{ entry.timestamp }}</td>
+                    <td><code>{{ entry.request_id }}</code></td>
+                    <td><code>{{ entry.session_id }}</code></td>
+                    <td>
+                        <span class="badge badge-{{ entry.feedback }}">
+                            {{ entry.feedback }}
+                        </span>
+                    </td>
+                    <td>{{ entry.confidence }}</td>
+                    <td>
+                        {% if entry.reviewed %}
+                        <span class="badge badge-success">Reviewed</span>
+                        {% else %}
+                        <span class="badge badge-warning">Pending</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <div class="empty-state">
+            <p>No feedback entries yet. As detections are made, you can review and provide feedback.</p>
+        </div>
+        {% endif %}
+    </div>
+
+    <div class="feedback-form-section">
+        <h2>Submit Feedback for Detection</h2>
+        <p class="subtitle">If you believe a detection was incorrect, submit feedback to help improve the corpus.</p>
+
+        <form method="post" action="/feedback/{{ feedback_id }}/submit" class="feedback-form">
+            <input type="hidden" name="data_class" value="{{ finding.data_class }}" required>
+            <input type="hidden" name="detector" value="{{ finding.detector }}" required>
+            <input type="hidden" name="detector_version" value="{{ finding.detector_version }}" required>
+            <input type="hidden" name="reason" value="{{ finding.reason }}" required>
+            <input type="hidden" name="confidence" value="{{ finding.confidence }}" required>
+
+            <div class="form-group">
+                <label for="feedback">Feedback Type</label>
+                <select id="feedback" name="feedback" required>
+                    <option value="false_positive" selected>False Positive</option>
+                    <option value="true_positive">True Positive</option>
+                    <option value="missed">Missed Detection</option>
+                    <option value="low_confidence">Low Confidence</option>
+                    <option value="other">Other</option>
+                </select>
+                <small class="form-text text-muted">
+                    Select the type of feedback you're providing. This will be used to improve the corpus.
+                </small>
+            </div>
+
+            <div class="form-group">
+                <label for="confidence">Your Confidence</label>
+                <select id="confidence" name="confidence" required>
+                    <option value="low">Low (unsure)</option>
+                    <option value="medium" selected>Medium (somewhat sure)</option>
+                    <option value="high">High (very sure)</option>
+                </select>
+                <small class="form-text text-muted">
+                    How confident are you that your feedback is correct? This helps prioritize feedback review.
+                </small>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">Submit Feedback</button>
+                <a href="/detections" class="btn btn-secondary">Cancel</a>
+            </div>
+        </form>
+    </div>
+
+    <div class="info-section">
+        <h3>How Feedback Improves the Corpus (C1)</h3>
+        <ul>
+            <li><strong>False Positives:</strong> Help remove benign text from the corpus, reducing false alerts</li>
+            <li><strong>True Positives:</strong> Confirm correct detections, reinforcing the corpus</li>
+            <li><strong>Missed Detections:</strong> Identify gaps in detection coverage</li>
+            <li><strong>Low Confidence:</strong> Flag uncertain detections for review</li>
+        </ul>
+
+        <h3>Feedback Processing Pipeline</h3>
+        <ol>
+            <li>Feedback is saved to <code>feedback/</code> directory as JSON files</li>
+            <li>High-confidence feedback (high/medium) is merged into <code>corpus/v0</code> via script</li>
+            <li>Low-confidence feedback is reviewed by security engineers</li>
+            <li>Corpus updates trigger CI gate (C1)</li>
+        </ol>
+
+        <h3>Corpus Merge Script</h3>
+        <pre><code>python scripts/merge_feedback_to_corpus.py --feedback-dir feedback/ --corpus-dir corpus/v0</code></pre>
+    </div>
+</div>
+{% endblock %}

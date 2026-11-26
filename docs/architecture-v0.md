@@ -1,4 +1,4 @@
-# Architecture v0 - AI Protection Core Second Executable Slice
+# Architecture v0 - AI Protection Core Fourth Executable Slice
 
 **Date:** 2026-11-26
 **Status:** Draft (implementation plan)
@@ -6,18 +6,28 @@
 
 ## 1. Overview
 
-This document describes the second executable slice of the AI Protection Core, as authorized by decisions A1-A6, B1-B8, C1-C6, D1-D6, E1-E5.
+This document describes the fourth executable slice of the AI Protection Core, closing the loop between detection, context, and remediation.
 
 **Scope:** v1 Core includes:
 - OpenAI-compatible gateway with streaming/non-streaming
 - T1 detection (regex, checksums, secrets, file-type)
 - Vault Service with PostgreSQL persistence and AES-GCM encryption (A3)
 - T2 detectors with Presidio and GLiNER (D1, A4)
+- Context-Aware T2 Detection with session history (D1)
+- Vault Integration for redaction with working tokens (A3)
+- Feedback Loop & Corpus Tuning (C1)
+- Performance Optimization (Lazy GLiNER loading) (C2)
 - Event Sink with PostgreSQL (C5, A5)
 - Minimal UI with FastAPI + Jinja2 (B5)
 - Signed Control Plane stub (C5)
 - Per-key policy
 - Fail-mode v1 (A4)
+
+**Fourth Executable Slice Specifics:**
+- **Context-Aware T2 (D1):** GLiNER/Presidio with last 5 messages for cross-turn leak detection
+- **Vault Redaction (A3):** Working tokens (`WORKING_<session_id>_<random>`) with session-scoped storage
+- **Feedback Loop (C1):** UI button for false positive feedback, merge script for high-confidence feedback
+- **Performance (C2):** Lazy GLiNER loading (< 5s startup), torch.no_grad() for inference
 
 **Out of scope:**
 - Endpoint agent, browser extension (D4 - Platform 2)
@@ -281,6 +291,248 @@ T2 detectors return `not_implemented` error with typed error code; gateway handl
   - `latency_budget_ms_1kb` - Target for 1KB messages
   - `latency_budget_ms_10kb` - Target for 10KB messages
   - Exceeding budget triggers fail-mode
+
+## 8. Fourth Executable Slice Features (D1, A3, C1, C2)
+
+### Context-Aware T2 Detection (D1)
+
+**Purpose:** Detect cross-turn leaks (e.g., name in turn 1, phone in turn 2)
+
+**Implementation:**
+
+1. **Session History Tracking:**
+   - Gateway stores last 5 messages in vault (placeholder - needs vault storage)
+   - Vault Service stores message history per session
+   - History passed to T2 detector for context-aware detection
+
+2. **T2 Integration:**
+   - `T2Detector.detect()` accepts `history` parameter (Optional[List[Dict[str, str]]])
+   - History combined with current message: `USER: <text>`
+   - Last 5 messages used for context (configurable)
+
+3. **Detection Flow:**
+   ```
+   Gateway → Detection Client → Detection Server → T2 Detector
+         (history)                (history)        (history)
+   ```
+
+**Example:**
+```python
+# Session History
+[
+  {"role": "user", "content": "My name is John Doe"},
+  {"role": "assistant", "content": "Hello John! How can I help?"},
+  {"role": "user", "content": "My email is john@example.com"}
+]
+
+# T2 Detection (context-aware)
+# Detects email in current message, not in history
+```
+
+### Vault Integration for Redaction (A3)
+
+**Purpose:** Secure redaction of sensitive data before LLM processing
+
+**Implementation:**
+
+1. **Working Token Format:**
+   ```
+   WORKING_<session_id>_<random_16_bytes>
+   Example: WORKING_ses_abc123_4f8a9b2c3d1e5f6a
+   ```
+
+2. **Redaction Flow:**
+   ```
+   1. Detect sensitive entities (T1/T2)
+   2. Generate working token
+   3. Store in vault (entity_id, working_token, restore_policy)
+   4. Replace in payload (original value → working_token)
+   5. Send to LLM
+   6. Restore from vault (working_token → original value)
+   7. Send to client
+   ```
+
+3. **Restore Policy:**
+   - `warn`: Log to security team, allow through
+   - `block`: Reject response, require human review
+   - `pass-with-marker`: Allow through with `{{WORKING_<id>}}` marker
+
+4. **Vault API:**
+   - `POST /store`: Store entity with working token
+   - `POST /restore`: Restore entity from working token
+   - `POST /expire`: Expire session
+   - `GET /session/{session_id}`: Get session entries
+
+**Example:**
+```python
+# Request
+{
+  "messages": [
+    {"role": "user", "content": "My phone is +1-555-123-4567"}
+  ]
+}
+
+# Redacted Payload
+{
+  "messages": [
+    {"role": "user", "content": "My phone is WORKING_ses_abc123_4f8a9b2c3d1e5f6a"}
+  ]
+}
+
+# Vault Storage
+{
+  "session_id": "ses_abc123",
+  "entity_id": "+1-555-123-4567",
+  "working_token": "WORKING_ses_abc123_4f8a9b2c3d1e5f6a",
+  "restore_policy": "warn"
+}
+```
+
+### Feedback Loop & Corpus Tuning (C1)
+
+**Purpose:** Continuous improvement of detection models through human feedback
+
+**Implementation:**
+
+1. **Feedback UI:**
+   - `/feedback` route in gateway
+   - List feedback entries with status
+   - Submit feedback form (false_positive, true_positive, missed, low_confidence)
+
+2. **Feedback Storage:**
+   - Saved to `feedback/` directory as JSON files
+   - Format: `{feedback_id}.json`
+   - Fields: timestamp, request_id, session_id, finding, feedback, confidence, reviewed
+
+3. **Feedback Types:**
+   - `false_positive`: Benign text flagged as sensitive → removes from corpus
+   - `true_positive`: Correct detection → reinforces corpus
+   - `missed`: Sensitive text not detected → adds to corpus
+   - `low_confidence`: Uncertain detection → flags for review
+
+4. **Confidence Levels:**
+   - `low`: Unsure
+   - `medium`: Somewhat sure
+   - `high`: Very sure
+
+5. **Corpus Merge Script:**
+   - `scripts/merge_feedback_to_corpus.py`
+   - Merges high/medium confidence feedback into corpus/v0
+   - Generates merge report
+   - CI gate (C1) validates corpus updates
+
+**Example:**
+```python
+# Feedback Entry
+{
+  "id": "fb_4f8a9b2c3d1e5f6a",
+  "timestamp": "2026-11-26T17:00:00",
+  "request_id": "req_abc123",
+  "session_id": "ses_abc123",
+  "finding": {
+    "data_class": "personal_data",
+    "detector": "t2",
+    "detector_version": "1.0.0-stub",
+    "reason": "PHONE_NUMBER detected",
+    "confidence": "low"
+  },
+  "feedback": "false_positive",
+  "confidence": "low",
+  "reviewed": false
+}
+```
+
+**Corpus Merge:**
+```bash
+python scripts/merge_feedback_to_corpus.py \
+  --feedback-dir feedback/ \
+  --corpus-dir corpus/v0
+```
+
+### Performance Optimization (C2)
+
+**Purpose:** Ensure startup time < 5s and meet latency budgets
+
+**Implementation:**
+
+1. **Lazy GLiNER Loading:**
+   - `LazyModelLoader` class in `detection/detectors/t2_ner.py`
+   - Async initialization with double-check lock pattern
+   - Load time tracking to ensure < 5s startup
+   - Used in `T2Detector.__init__()`
+
+2. **Performance Features:**
+   - `torch.no_grad()` for inference speed
+   - Double-check lock pattern for thread safety
+   - Model loaded once, reused across requests
+
+3. **Health Check:**
+   - Detection service health check on startup
+   - Validates GLiNER loads within budget
+   - Logs load time for monitoring
+
+**Example:**
+```python
+# LazyModelLoader
+class LazyModelLoader:
+    """Lazy loader for GLiNER model to ensure startup time < 5s (C2)."""
+
+    def __init__(self, model_name: str = "xlm-roberta-large"):
+        self.model_name = model_name
+        self._model = None
+        self._load_time = None
+        self._load_lock = None
+
+    async def load(self):
+        """Load model (lazy initialization)."""
+        if self._model is not None:
+            return  # Already loaded
+
+        if self._load_lock is None:
+            self._load_lock = asyncio.Lock()
+
+        async with self._load_lock:
+            # Double-check after acquiring lock
+            if self._model is not None:
+                return
+
+            logger.info(f"Loading GLiNER model: {self.model_name}")
+            start_time = time.time()
+
+            try:
+                from gliner import GLiNER
+                self._model = GLiNER.from_pretrained(self.model_name)
+                self._load_time = time.time() - start_time
+                logger.info(
+                    f"GLiNER model loaded in {self._load_time:.1f}s "
+                    f"(target: < 5s per C2)"
+                )
+            except Exception as e:
+                logger.error(f"Failed to load GLiNER model: {e}")
+                self._model = None
+                raise
+```
+
+**Health Check:**
+```python
+async def _health_check_t2(self) -> bool:
+    """Health check for T2 detector to ensure model loads within budget (C2)."""
+    try:
+        detector = get_detector()
+        gliner_loader = detector.gliner_loader
+        await gliner_loader.load()
+
+        if gliner_loader.load_time:
+            logger.info(
+                f"T2 health check passed: GLiNER model loaded in "
+                f"{gliner_loader.load_time:.1f}s (target: < 5s per C2)"
+            )
+            return True
+        return False
+    except Exception as e:
+        logger.error(f"T2 health check failed: {e}")
+        return False
+```
 
 ## 8. Core / Platform 1 / Platform 2 Boundary (D4)
 

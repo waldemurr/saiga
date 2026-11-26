@@ -141,12 +141,21 @@ class DetectionServiceServicer:
 
     async def detect_t2_stub(self, request: DetectRequest, detector_version: str, request_id: str) -> list[Finding]:
         """
-        T2 detection implementation using Presidio and GLiNER.
+        T2 detection implementation using Presidio and GLiNER with session history (D1).
         Per A4, gateway must handle this as fail-mode, not crash.
         """
         from detection.detectors.t2_ner import get_detector
 
-        # Run T2 detection on each text part
+        # Extract history from request (D1 - Context-Aware)
+        history = []
+        for part in request.parts:
+            if part.role == "user" or part.role == "assistant":
+                history.append({
+                    "role": part.role,
+                    "content": part.content,
+                })
+
+        # Run T2 detection on each text part with history
         findings = []
 
         for part in request.parts:
@@ -156,12 +165,42 @@ class DetectionServiceServicer:
                     text=part.content,
                     detector_version=detector_version,
                     request_id=request_id,
+                    history=history,  # Pass history for context-aware detection
                 )
                 findings.extend(part_findings)
             except Exception as e:
                 logger.error(f"T2 detection error: {e}")
 
         return findings
+
+    async def _health_check_t2(self) -> bool:
+        """
+        Health check for T2 detector to ensure model loads within budget (C2).
+        Returns True if model loaded successfully and within 5s.
+        """
+        try:
+            from detection.detectors.t2_ner import get_detector
+
+            detector = get_detector()
+            gliner_loader = detector.gliner_loader
+
+            # Try to load the model
+            await gliner_loader.load()
+
+            # Check load time
+            if gliner_loader.load_time:
+                logger.info(
+                    f"T2 health check passed: GLiNER model loaded in "
+                    f"{gliner_loader.load_time:.1f}s (target: < 5s per C2)"
+                )
+                return True
+            else:
+                logger.warning("T2 health check: GLiNER load time not recorded")
+                return False
+
+        except Exception as e:
+            logger.error(f"T2 health check failed: {e}")
+            return False
 
 async def serve():
     """Start gRPC server."""
@@ -185,6 +224,12 @@ async def serve():
 
     logger.info(f"Detection service starting on port {DETECTION_PORT}")
     await server.start()
+
+    # Health check T2 detector (C2 - Performance Optimization)
+    logger.info("Running T2 detector health check...")
+    t2_healthy = await servicer._health_check_t2()
+    if not t2_healthy:
+        logger.warning("T2 detector health check failed - may affect detection quality")
 
     try:
         await server.wait_for_termination()

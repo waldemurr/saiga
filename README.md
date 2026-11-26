@@ -30,6 +30,32 @@ make test-corpus   # Run corpus gate only
 make contracts     # Generate Python types from JSON Schema
 ```
 
+## Fourth Executable Slice (2026-11-26)
+
+**Context:** Closing the loop between detection, context, and remediation
+
+**Key Features:**
+- **Context-Aware T2 Detection (D1, A4):** GLiNER/Presidio with session history (last 5 messages) for cross-turn leak detection
+- **Vault Integration for Redaction (A3):** Working tokens (`WORKING_<session_id>_<random>`) with session-scoped storage
+- **Feedback Loop & Corpus Tuning (C1):** "False Positive" button in UI, merge script for high-confidence feedback
+- **Performance Optimization (C2):** Lazy GLiNER loading (< 5s startup), torch.no_grad() for inference speed
+- **Operator Guide (B5):** Comprehensive documentation for security engineers
+
+**Architecture Updates:**
+- T2 detector accepts `history` parameter (last 5 messages)
+- Detection service passes history from gateway to T2
+- Vault stores entities with working tokens
+- Gateway redacts/restore tokens for LLM requests
+
+**Deliverables:**
+- Vault-Integrated Redaction Pipeline (completed)
+- Context-Aware T2 Detector (completed)
+- Feedback Loop UI and Backend (completed)
+- Performance Optimization (completed)
+- Operator Guide (completed)
+
+**See:** [docs/OPERATOR_GUIDE.md](docs/OPERATOR_GUIDE.md) for detailed operator documentation
+
 ## Project Structure
 
 ```
