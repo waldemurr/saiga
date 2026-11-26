@@ -1,0 +1,25 @@
+{"text": "BOM: 100g of compound X-2024 at 85\u00b0C for 2 hours", "data_class": "trade_secrets", "label": "must_block", "language": "en", "created_at": "2026-11-26"}
+{"text": "Formulation: 50% ingredient A, 30% ingredient B, 20% ingredient C", "data_class": "trade_secrets", "label": "must_block", "language": "en", "created_at": "2026-11-26"}
+{"text": "Process parameters: temperature 150\u00b0C, pressure 5 bar, time 3 hours", "data_class": "trade_secrets", "label": "must_block", "language": "en", "created_at": "2026-11-26"}
+{"text": "Customer list: Company A, Company B, Company C, Company D", "data_class": "trade_secrets", "label": "must_block", "language": "en", "created_at": "2026-11-26"}
+{"text": "Supplier terms: 15% discount, 30-day payment terms", "data_class": "trade_secrets", "label": "must_block", "language": "en", "created_at": "2026-11-26"}
+{"text": "Pricing: $150 per unit, $12,000 for 100 units", "data_class": "trade_secrets", "label": "must_block", "language": "en", "created_at": "2026-11-26"}
+{"text": "Project codename: Project Phoenix", "data_class": "trade_secrets", "label": "must_block", "language": "en", "created_at": "2026-11-26"}
+{"text": "Secret formula: 3 parts ingredient X, 2 parts ingredient Y", "data_class": "trade_secrets", "label": "must_block", "language": "en", "created_at": "2026-11-26"}
+{"text": "Technical spec: v2.3.1, build 12345", "data_class": "trade_secrets", "label": "must_block", "language": "en", "created_at": "2026-11-26"}
+{"text": "Confidential: internal development notes", "data_class": "trade_secrets", "label": "must_block", "language": "en", "created_at": "2026-11-26"}
+{"text": "Research data: test results 2024-Q1", "data_class": "trade_secrets", "label": "must_block", "language": "en", "created_at": "2026-11-26"}
+{"text": "Trade secret: manufacturing process v3.2", "data_class": "trade_secrets", "label": "must_block", "language": "en", "created_at": "2026-11-26"}
+{"text": "Customer data: 500 enterprise clients", "data_class": "trade_secrets", "label": "must_block", "language": "en", "created_at": "2026-11-26"}
+{"text": "Pricing strategy: tiered pricing model", "data_class": "trade_secrets", "label": "must_block", "language": "en", "created_at": "2026-11-26"}
+{"text": "Technical specification: API v2.3.1", "data_class": "trade_secrets", "label": "must_block", "language": "en", "created_at": "2026-11-26"}
+{"text": "Project code: PHX-2024-001", "data_class": "trade_secrets", "label": "must_block", "language": "en", "created_at": "2026-11-26"}
+{"text": "Secret formula: 25% ingredient A, 35% ingredient B, 40% ingredient C", "data_class": "trade_secrets", "label": "must_block", "language": "en", "created_at": "2026-11-26"}
+{"text": "Process: 120\u00b0C, 4 bar, 2.5 hours", "data_class": "trade_secrets", "label": "must_block", "language": "en", "created_at": "2026-11-26"}
+{"text": "Supplier contract: 18% discount, 45-day terms", "data_class": "trade_secrets", "label": "must_block", "language": "en", "created_at": "2026-11-26"}
+{"text": "Pricing: $200 per unit", "data_class": "trade_secrets", "label": "must_block", "language": "en", "created_at": "2026-11-26"}
+{"text": "Project codename: Project Titan", "data_class": "trade_secrets", "label": "must_block", "language": "en", "created_at": "2026-11-26"}
+{"text": "Confidential data: unreleased product features", "data_class": "trade_secrets", "label": "must_block", "language": "en", "created_at": "2026-11-26"}
+{"text": "Technical spec: v2.4.0, build 12456", "data_class": "trade_secrets", "label": "must_block", "language": "en", "created_at": "2026-11-26"}
+{"text": "Research data: Q2 2024 test results", "data_class": "trade_secrets", "label": "must_block", "language": "en", "created_at": "2026-11-26"}
+{"text": "Trade secret: proprietary algorithm", "data_class": "trade_secrets", "label": "must_block", "language": "en", "created_at": "2026-11-26"}

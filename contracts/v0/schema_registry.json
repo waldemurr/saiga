@@ -1,0 +1,419 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://saiga.ai/contracts/v0/schema_registry.json",
+  "title": "AI Protection Core Contracts v0",
+  "description": "Machine-readable contracts for AI Protection Core first slice",
+  "version": "0.0.1",
+  "entities": {
+    "Finding": {
+      "$ref": "#/definitions/Finding"
+    },
+    "Decision": {
+      "$ref": "#/definitions/Decision"
+    },
+    "Event": {
+      "$ref": "#/definitions/Event"
+    },
+    "Policy": {
+      "$ref": "#/definitions/Policy"
+    },
+    "Label": {
+      "$ref": "#/definitions/Label"
+    },
+    "Redaction": {
+      "$ref": "#/definitions/Redaction"
+    },
+    "Reason": {
+      "$ref": "#/definitions/Reason"
+    },
+    "Rule": {
+      "$ref": "#/definitions/Rule"
+    },
+    "VaultEntry": {
+      "$ref": "#/definitions/VaultEntry"
+    },
+    "Session": {
+      "$ref": "#/definitions/Session"
+    },
+    "DetectorUnavailable": {
+      "$ref": "#/definitions/DetectorUnavailable"
+    }
+  },
+  "definitions": {
+    "Finding": {
+      "type": "object",
+      "required": [
+        "id",
+        "data_class",
+        "detector",
+        "detector_version",
+        "spans",
+        "confidence",
+        "reason",
+        "evidence_ref"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique finding ID"
+        },
+        "data_class": {
+          "type": "string",
+          "description": "Data class (personal_data, credentials, source_code, trade_secrets, customer_data, export_controlled)"
+        },
+        "detector": {
+          "type": "string",
+          "enum": ["t1", "t2"]
+        },
+        "detector_version": {
+          "type": "string",
+          "description": "Detector version (mandatory per A5)"
+        },
+        "spans": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/Span"
+          },
+          "description": "Text spans where detection occurred"
+        },
+        "confidence": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Detection confidence score"
+        },
+        "reason": {
+          "type": "string",
+          "description": "Human-readable reason for detection"
+        },
+        "evidence_ref": {
+          "type": "string",
+          "description": "Reference to evidence (hash/span) (mandatory per A5)"
+        }
+      }
+    },
+    "Span": {
+      "type": "object",
+      "required": ["start", "end", "text"],
+      "properties": {
+        "start": {
+          "type": "integer",
+          "description": "Start byte offset"
+        },
+        "end": {
+          "type": "integer",
+          "description": "End byte offset"
+        },
+        "text": {
+          "type": "string",
+          "description": "Detected text span (no raw text in Event per A5)"
+        }
+      }
+    },
+    "Decision": {
+      "type": "object",
+      "required": [
+        "action",
+        "findings",
+        "policy_version",
+        "latency_ms",
+        "fail_mode_used"
+      ],
+      "properties": {
+        "action": {
+          "type": "string",
+          "enum": ["allow", "redact", "warn", "block"]
+        },
+        "findings": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/Finding"
+          }
+        },
+        "redactions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/Redaction"
+          }
+        },
+        "policy_version": {
+          "type": "string",
+          "description": "Policy version at decision time"
+        },
+        "latency_ms": {
+          "type": "integer",
+          "description": "Total detection latency in milliseconds"
+        },
+        "fail_mode_used": {
+          "type": "string",
+          "description": "Which fail-mode was applied (A4)"
+        },
+        "session_id": {
+          "type": "string",
+          "description": "Session ID for response restoration"
+        }
+      }
+    },
+    "Event": {
+      "type": "object",
+      "required": [
+        "event_id",
+        "timestamp",
+        "actor",
+        "channel",
+        "decision",
+        "evidence_ref"
+      ],
+      "properties": {
+        "event_id": {
+          "type": "string",
+          "description": "Unique event ID"
+        },
+        "timestamp": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "actor": {
+          "type": "string",
+          "description": "Actor (user_id, api_key_id, or 'system')"
+        },
+        "channel": {
+          "type": "string",
+          "description": "Channel (gateway, endpoint, browser)"
+        },
+        "destination": {
+          "type": "string",
+          "description": "Destination (provider/model)"
+        },
+        "decision": {
+          "type": "string",
+          "description": "Decision outcome (allow, redact, warn, block)"
+        },
+        "evidence_ref": {
+          "type": "string",
+          "description": "Reference to evidence (mandatory per A5)"
+        }
+      }
+    },
+    "Policy": {
+      "type": "object",
+      "required": ["version", "api_keys"],
+      "properties": {
+        "version": {
+          "type": "string"
+        },
+        "api_keys": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/ApiKeyPolicy"
+          }
+        },
+        "fail_mode_default": {
+          "type": "string",
+          "enum": ["block_high_risk_report_low_risk", "block_all", "warn_all"]
+        },
+        "fail_mode_high_risk_classes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": ["credentials", "trade_secrets", "export_controlled"]
+        }
+      }
+    },
+    "ApiKeyPolicy": {
+      "type": "object",
+      "required": ["key", "actions"],
+      "properties": {
+        "key": {
+          "type": "string"
+        },
+        "actions": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": ["allow", "redact", "warn", "block"]
+          }
+        },
+        "fail_mode_override": {
+          "type": "string",
+          "enum": ["block_high_risk_report_low_risk", "block_all", "warn_all"]
+        }
+      }
+    },
+    "Label": {
+      "type": "object",
+      "required": ["level", "source"],
+      "properties": {
+        "level": {
+          "type": "string",
+          "enum": ["public", "internal", "confidential", "restricted"]
+        },
+        "source": {
+          "type": "string",
+          "description": "Source of label (file, folder, classifier)"
+        },
+        "document_id": {
+          "type": "string",
+          "description": "Document ID if applicable"
+        },
+        "fingerprint_refs": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "Redaction": {
+      "type": "object",
+      "required": ["original_span", "replacement", "reason"],
+      "properties": {
+        "original_span": {
+          "$ref": "#/definitions/Span"
+        },
+        "replacement": {
+          "type": "string",
+          "description": "Pseudonymized replacement (e.g., PERSON_7)"
+        },
+        "reason": {
+          "type": "string",
+          "description": "Why this was redacted"
+        }
+      }
+    },
+    "Reason": {
+      "type": "object",
+      "required": ["code", "description"],
+      "properties": {
+        "code": {
+          "type": "string",
+          "description": "Reason code (e.g., CRED_PASSWORD, TRADE_SECRET_CODE)"
+        },
+        "description": {
+          "type": "string",
+          "description": "Human-readable description"
+        },
+        "rule_id": {
+          "type": "string",
+          "description": "Rule ID that triggered this reason"
+        }
+      }
+    },
+    "Rule": {
+      "type": "object",
+      "required": ["id", "detector", "data_classes", "actions"],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "detector": {
+          "type": "string",
+          "enum": ["t1", "t2"]
+        },
+        "data_classes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "actions": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": ["allow", "redact", "warn", "block"]
+          }
+        },
+        "pattern": {
+          "type": "string",
+          "description": "Regex pattern for T1"
+        }
+      }
+    },
+    "VaultEntry": {
+      "type": "object",
+      "required": ["session_id", "entity_id", "working_token", "restore_policy"],
+      "properties": {
+        "session_id": {
+          "type": "string",
+          "description": "Session ID"
+        },
+        "entity_id": {
+          "type": "string",
+          "description": "Entity ID (e.g., PERSON_7)"
+        },
+        "working_token": {
+          "type": "string",
+          "description": "Working token for restore (high-entropy prefix + membership check)"
+        },
+        "restore_policy": {
+          "type": "string",
+          "enum": ["warn", "block", "pass_with_marker"],
+          "description": "Restore behavior per A3"
+        },
+        "ttl": {
+          "type": "integer",
+          "description": "Time to live in seconds"
+        }
+      }
+    },
+    "Session": {
+      "type": "object",
+      "required": ["session_id", "created_at", "updated_at"],
+      "properties": {
+        "session_id": {
+          "type": "string"
+        },
+        "created_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updated_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "messages": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/Message"
+          }
+        }
+      }
+    },
+    "Message": {
+      "type": "object",
+      "required": ["role", "content"],
+      "properties": {
+        "role": {
+          "type": "string",
+          "enum": ["user", "assistant", "system"]
+        },
+        "content": {
+          "type": "string"
+        }
+      }
+    },
+    "DetectorUnavailable": {
+      "type": "object",
+      "required": ["detector", "error_code", "error_message"],
+      "properties": {
+        "detector": {
+          "type": "string",
+          "enum": ["t1", "t2"]
+        },
+        "error_code": {
+          "type": "string",
+          "description": "Error code (e.g., TIMEOUT, UNAVAILABLE)"
+        },
+        "error_message": {
+          "type": "string",
+          "description": "Error message"
+        },
+        "timestamp": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    }
+  }
+}

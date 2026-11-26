@@ -1,0 +1,47 @@
+services:
+  gateway:
+    build:
+      context: .
+      dockerfile: Dockerfile.gateway
+    container_name: saiga-gateway
+    ports:
+      - "8000:8000"
+    environment:
+      - GATEWAY_PORT=8000
+      - DETECTION_SERVICE_URL=http://detection:50051
+      - VAULT_TTL_SECONDS=3600
+      - FAIL_MODE_DEFAULT=block_high_risk_report_low_risk
+      - LATENCY_BUDGET_MS_1KB=50
+      - LATENCY_BUDGET_MS_10KB=200
+      - API_KEY_1=sk-ai-protection-test-key-1
+      - API_KEY_2=sk-ai-protection-test-key-2
+      - LOG_LEVEL=INFO
+    depends_on:
+      - detection
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+  detection:
+    build:
+      context: .
+      dockerfile: Dockerfile.detection
+    container_name: saiga-detection
+    ports:
+      - "50051:50051"
+    environment:
+      - DETECTION_PORT=50051
+      - LATENCY_BUDGET_MS_1KB=50
+      - LATENCY_BUDGET_MS_10KB=200
+      - LOG_LEVEL=INFO
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "grpcurl", "-plaintext", "-d", "{}", "localhost:50051", "DetectionService/Detect"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s

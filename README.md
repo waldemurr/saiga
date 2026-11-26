@@ -12,6 +12,22 @@ uv sync
 
 # Run validation
 uv run python contracts/tools/validate.py
+
+# Run all tests
+make test
+
+# Run corpus gate
+make corpus-gate
+
+# Build and start services
+make run
+
+# Run specific target
+make run           # Build and start services
+make test          # Run all tests
+make test-unit     # Run unit tests only
+make test-corpus   # Run corpus gate only
+make contracts     # Generate Python types from JSON Schema
 ```
 
 ## Project Structure
@@ -21,19 +37,55 @@ saiga/
 ├── contracts/           # Data contracts (JSON Schema v0)
 │   ├── v0/             # Current version (major 0)
 │   │   ├── *.schema.json  # Normative contracts
-│   │   ├── FIELDS.md      # Generated field documentation
 │   │   ├── examples/      # Valid/invalid examples
 │   │   └── tools/         # Validation and generation scripts
 │   └── tools/
+├── gateway/             # FastAPI gateway (Python 3.11+)
+│   ├── main.py          # OpenAI-compatible endpoints
+│   ├── detection_client.py   # Detection service client
+│   ├── vault_client.py       # Vault client
+│   └── tests/
+├── detection/           # Detection service (Python 3.11+)
+│   ├── server.py        # gRPC server
+│   ├── detectors/       # T1 detector stubs
+│   └── tests/
+├── vault/               # Vault interface + in-memory impl
+│   ├── interface.py     # Abstract interface
+│   ├── memory_impl.py   # In-memory vault
+│   └── tests/
+├── policy/              # Policy loader
+│   ├── loader.py        # Per-key policy
+│   └── tests/
+├── corpus/v0/           # Evaluation corpus
+│   ├── baseline.json    # Committed baseline
+│   ├── en/              # English examples
+│   │   ├── personal_data/
+│   │   ├── credentials/
+│   │   ├── source_code/
+│   │   └── trade_secrets/
+│   └── ru/              # Russian examples
+│       ├── personal_data/
+│       ├── credentials/
+│       ├── source_code/
+│       └── trade_secrets/
+├── ci/                  # CI scripts
+│   ├── corpus_gate.py   # Corpus regression test
+│   └── contract_gen_check.py
+├── scripts/             # Project utilities
+│   ├── ledger_check.py  # Quality ledger validator
+│   ├── ledger_edit.py   # Edit finding status
+│   └── clean_ledger.py  # Format ledger.yaml
 ├── docs/
 │   ├── adr/            # Architecture Decision Records
 │   ├── quality/        # Quality tracking (ledger)
-│   └── DRAFT.md        # Research and master plan
-├── scripts/            # Project-specific utilities
-│   ├── ledger_check.py # Validate and manage quality ledger
-│   ├── ledger_edit.py  # Edit finding status
-│   └── clean_ledger.py # Format ledger.yaml
-└── [future: agents/, core/, platform1/, platform2/]
+│   ├── DRAFT.md        # Research and master plan
+│   ├── architecture-v0.md  # Implementation plan
+│   └── IMPLEMENTATION_REPORT.md  # This report
+├── docker-compose.yaml  # Single deployment (A2)
+├── .env.example         # Environment variables
+├── Makefile             # Build targets
+├── pyproject.toml       # Python project config
+└── README.md            # This file
 ```
 
 ## Core Concepts
@@ -57,6 +109,46 @@ The system protects against data leakage through common channels:
 - **Trade secrets**: Drawings, BOMs, formulations, process parameters, pricing
 - **Customer/partner confidential data**
 - **Export-controlled or contractually restricted data**
+
+### Quality Management
+
+The project uses a quality ledger to track findings, hypotheses, and decisions.
+
+**Corpus gate (C1):**
+- Corpus is a versioned artifact with CI gate
+- CI fails on recall regression for critical classes
+- Corpus v0 committed with baseline; regenerating requires human-signed commit
+
+**Ledger commands:**
+```bash
+# Validate the ledger
+uv run python scripts/ledger_check.py
+
+# Show summary
+uv run python scripts/ledger_check.py --summary
+
+# List open issues
+uv run python scripts/ledger_check.py --open
+
+# Merge staged findings into the ledger
+uv run python scripts/ledger_check.py --merge docs/quality/staging/x.yaml
+```
+
+### Implementation
+
+See [IMPLEMENTATION_REPORT.md](docs/IMPLEMENTATION_REPORT.md) for:
+- What was built (mapped to decision IDs)
+- What is stubbed and which decision defers it
+- Open findings with proposed verdicts
+- Corpus gate results
+- One-command run/test/gate instructions
+- Next steps with decision IDs
+
+### Documentation
+
+- [architecture-v0.md](docs/architecture-v0.md) - Implementation plan, design decisions, language choices, contract format, detection transport, vault working-token format
+- [IMPLEMENTATION_REPORT.md](docs/IMPLEMENTATION_REPORT.md) - Implementation report with findings and next steps
+- [DRAFT.md](docs/DRAFT.md) - Research and master plan
 
 ### Architecture
 
@@ -98,6 +190,42 @@ extension  agent             |
 
 **Tier 3 (hundreds of milliseconds):** Local LLM judge for ambiguous cases
 - Only for "grey zone" cases
+
+### v1 Core Scope (A1)
+
+**Included:**
+- OpenAI-compatible gateway with streaming/non-streaming
+- T1 detectors (regex, checksums, secrets, file-type)
+- T2 detector stub (returns `not_implemented`)
+- Vault interface with in-memory implementation
+- Per-key policy
+- Fail-mode v1 (block high-risk, report low-risk)
+- Minimal UI (/health, /ready)
+- Contracts v0
+- Corpus v0 with CI gate (C1)
+
+**Excluded (deferred):**
+- Endpoint agent (D4 - Platform 2)
+- Browser extension (D4 - Platform 2)
+- Fingerprint index (C4 - deferred)
+- Local LLM judge (E5 - Phase 2)
+- TLS interception (DRAFT.md recommendation, deferred)
+- Full DLP discovery features (D4 - Platform 2)
+- IdP integration (A6 - deferred)
+
+### Architecture
+
+**Single deployment until trigger (A2):**
+- One repo, one `docker-compose.yaml`, two processes
+- Gateway and detection share Python 3.11+ ecosystem
+- Contracts are the only cross-process contract
+- Split trigger: p95 latency, scaling bottlenecks, GPU pool needs
+
+**Core is inline prevention only (D4):**
+- Gateway with detection service
+- Vault for session-scoped redaction
+- Minimal UI
+- Contracts for Platform 1/2 integration
 - Never overrides deterministic blocks
 - Used for analysis and copilot features
 

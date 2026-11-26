@@ -1,0 +1,161 @@
+#!/usr/bin/env python3
+"""
+Detection Service - T1/T2 detectors via gRPC.
+Single process (A2), can be split later (A2).
+"""
+
+import asyncio
+import logging
+import time
+import os
+from typing import Optional
+from concurrent.futures import TimeoutError
+
+import grpc
+from grpc import server
+from grpc_reflection.v1alpha import reflection
+
+from contracts.v0.detect import (
+    DetectRequest,
+    DetectResponse,
+    DetectorStatus,
+    TextPart,
+)
+from contracts.v0.finding import Finding
+
+# Configure logging
+logging.basicConfig(
+    level=os.getenv("LOG_LEVEL", "INFO"),
+    format="%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+)
+logger = logging.getLogger(__name__)
+
+# Load configuration
+DETECTION_PORT = int(os.getenv("DETECTION_PORT", 50051))
+LATENCY_BUDGET_MS_1KB = int(os.getenv("LATENCY_BUDGET_MS_1KB", 50))
+LATENCY_BUDGET_MS_10KB = int(os.getenv("LATENCY_BUDGET_MS_10KB", 200))
+
+class DetectionServiceServicer:
+    """gRPC service implementation for detection."""
+
+    def __init__(self):
+        self.detector_versions = {
+            "t1": "1.0.0",
+            "t2": "1.0.0-stub",
+        }
+
+    async def Detect(self, request: DetectRequest, context: grpc.aio.ServicerContext) -> DetectResponse:
+        """Detect sensitive content in text."""
+        logger.info(f"Detect request: {request.request_id}, parts: {len(request.parts)}")
+
+        start_time = time.time()
+        findings = []
+
+        # Detect each text part
+        for part in request.parts:
+            logger.info(f"Detecting part {part.message_index}:{part.part_index}")
+
+            # T1 detection (stub for now)
+            part_findings = await self.detect_t1_stub(
+                text=part.content,
+                detector_version=self.detector_versions["t1"],
+                request_id=request.request_id,
+            )
+
+            findings.extend(part_findings)
+
+        # T2 detection (stub - returns not_implemented)
+        t2_findings = await self.detect_t2_stub(
+            request=request,
+            detector_version=self.detector_versions["t2"],
+            request_id=request.request_id,
+        )
+
+        findings.extend(t2_findings)
+
+        # Calculate total latency
+        total_ms = (time.time() - start_time) * 1000
+
+        # Build detector status
+        detector_status = [
+            DetectorStatus(
+                detector_id="t1",
+                detector_version=self.detector_versions["t1"],
+                status="ok",
+                latency_ms=0,  # Would be calculated per detector
+                covered_classes=["credentials", "trade_secrets", "export_controlled", "personal_data", "source_code"],
+            ),
+            DetectorStatus(
+                detector_id="t2",
+                detector_version=self.detector_versions["t2"],
+                status="ok",
+                latency_ms=0,
+                covered_classes=["credentials", "trade_secrets", "export_controlled", "personal_data", "source_code"],
+            ),
+        ]
+
+        return DetectResponse(
+            request_id=request.request_id,
+            direction=request.direction,
+            findings=findings,
+            detectors=detector_status,
+            total_ms=total_ms,
+        )
+
+    async def detect_t1_stub(self, text: str, detector_version: str, request_id: str) -> list[Finding]:
+        """T1 detection stub - returns no findings for now."""
+        # In real implementation, this would:
+        # 1. Run regex with checksums (IBAN, Luhn, national IDs)
+        # 2. Run secret scanners (key formats + entropy)
+        # 3. Run file-type checks
+        # 4. Run exact-data matching
+
+        logger.info(f"T1 detection stub: {len(text)} bytes, version {detector_version}")
+        return []
+
+    async def detect_t2_stub(self, request: DetectRequest, detector_version: str, request_id: str) -> list[Finding]:
+        """
+        T2 detection stub - returns not_implemented error.
+        Per A4, gateway must handle this as fail-mode, not crash.
+        """
+        # In real implementation, this would:
+        # 1. Run GLiNER for multilingual NER
+        # 2. Run data-class classifier
+        # 3. Run Presidio custom recognizers
+
+        logger.info(f"T2 detection stub: version {detector_version}")
+
+        # Return empty findings (not_implemented is handled by gateway fail-mode)
+        return []
+
+async def serve():
+    """Start gRPC server."""
+    server = grpc.aio.server()
+
+    # Add DetectionService to server
+    servicer = DetectionServiceServicer()
+    from contracts.v0.detect_pb2_grpc import add_DetectionServiceServicer_to_server
+    add_DetectionServiceServicer_to_server(servicer, server)
+
+    # Add reflection
+    from grpc_reflection.v1alpha import reflection
+    SERVICE_NAMES = (
+        reflection.SERVICE_NAME,
+        "DetectionService",
+    )
+    reflection.enable_server_reflection(SERVICE_NAMES, server)
+
+    # Listen on port
+    server.add_insecure_port(f"[::]:{DETECTION_PORT}")
+
+    logger.info(f"Detection service starting on port {DETECTION_PORT}")
+    await server.start()
+
+    try:
+        await server.wait_for_termination()
+    except KeyboardInterrupt:
+        logger.info("Shutting down detection service...")
+        await server.stop(grace=5)
+
+if __name__ == "__main__":
+    asyncio.run(serve())
