@@ -9,10 +9,10 @@ services:
     ports:
       - "${POSTGRES_PORT_HOST}:${POSTGRES_PORT_CONTAINER}"
     volumes:
-      - postgres_data:/var/lib/postgresql/data
+      - pgdata:/var/lib/postgresql
     restart: unless-stopped
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER}"]
+      test: [ "CMD-SHELL", "pg_isready -U ${POSTGRES_USER}" ]
       interval: 5s
       timeout: 5s
       retries: 5
@@ -38,7 +38,7 @@ services:
         condition: service_healthy
     restart: unless-stopped
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:${VAULT_PORT_CONTAINER}/health"]
+      test: [ "CMD", "curl", "-f", "http://localhost:${VAULT_PORT_CONTAINER}/health" ]
       interval: 10s
       timeout: 5s
       retries: 3
@@ -64,7 +64,7 @@ services:
         condition: service_healthy
     restart: unless-stopped
     healthcheck:
-      test: ["CMD-SHELL", "python -c \"import grpc; channel = grpc.insecure_channel('localhost:${DETECTION_PORT_CONTAINER}'); try: grpc.channel_ready_future(channel).result(timeout=2); print('OK') except: exit(1)\""]
+      test: [ "CMD-SHELL", "python -c \"import grpc; channel = grpc.insecure_channel('localhost:${DETECTION_PORT_CONTAINER}'); try: grpc.channel_ready_future(channel).result(timeout=2); print('OK') except: exit(1)\"" ]
       interval: 15s
       timeout: 5s
       retries: 3
@@ -100,7 +100,7 @@ services:
         condition: service_healthy
     restart: unless-stopped
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:${GATEWAY_PORT_CONTAINER}/health"]
+      test: [ "CMD", "curl", "-f", "http://localhost:${GATEWAY_PORT_CONTAINER}/health" ]
       interval: 10s
       timeout: 5s
       retries: 3
@@ -109,7 +109,7 @@ services:
       - saiga-net
 
 volumes:
-  postgres_data:
+  pgdata:
 
 networks:
   saiga-net:

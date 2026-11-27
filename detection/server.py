@@ -15,13 +15,13 @@ import grpc
 from grpc import server
 from grpc_reflection.v1alpha import reflection
 
-from contracts.v0.detect import (
+from contracts.types import (
     DetectRequest,
     DetectResponse,
     DetectorStatus,
+    Finding,
     TextPart,
 )
-from contracts.v0.finding import Finding
 
 # Configure logging
 logging.basicConfig(
@@ -214,8 +214,8 @@ async def serve():
 
     # Add DetectionService to server
     servicer = DetectionServiceServicer()
-    from contracts.v0.detect_pb2_grpc import add_DetectionServiceServicer_to_server
-    add_DetectionServiceServicer_to_server(servicer, server)
+    from detection.protos import detection_pb2_grpc
+    detection_pb2_grpc.add_DetectionServiceServicer_to_server(servicer, server)
 
     # Add reflection
     from grpc_reflection.v1alpha import reflection

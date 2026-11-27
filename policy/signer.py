@@ -1,11 +1,11 @@
 """Signed control plane - envelope structure and signing logic (C5)."""
 
 import base64
-import hashlib
 import json
+import os
 import time
 from datetime import datetime, timedelta
-from typing import Optional, Dict, Any
+from typing import Any
 
 from cryptography.hazmat.primitives import hashes, serialization
 from cryptography.hazmat.primitives.asymmetric import padding, rsa
@@ -22,11 +22,11 @@ class ControlPlaneEnvelope:
 
     def __init__(
         self,
-        payload: Dict[str, Any],
+        payload: dict[str, Any],
         signer_id: str,
         key_id: str,
-        issued_at: Optional[datetime] = None,
-        expires_at: Optional[datetime] = None,
+        issued_at: datetime | None = None,
+        expires_at: datetime | None = None,
         algorithm: str = "RS256",
     ):
         """
@@ -47,7 +47,7 @@ class ControlPlaneEnvelope:
         self.expires_at = expires_at or self.issued_at + timedelta(hours=1)
         self.algorithm = algorithm
 
-    def to_dict(self) -> Dict[str, Any]:
+    def to_dict(self) -> dict[str, Any]:
         """Convert envelope to dictionary."""
         return {
             "payload": self.payload,
@@ -63,7 +63,7 @@ class ControlPlaneEnvelope:
         return json.dumps(self.to_dict(), separators=(',', ':'))
 
     @classmethod
-    def from_dict(cls, data: Dict[str, Any]) -> 'ControlPlaneEnvelope':
+    def from_dict(cls, data: dict[str, Any]) -> 'ControlPlaneEnvelope':
         """Create envelope from dictionary."""
         return cls(
             payload=data["payload"],
@@ -78,7 +78,7 @@ class ControlPlaneEnvelope:
 class Signer:
     """Signer for control plane envelopes."""
 
-    def __init__(self, private_key_pem: Optional[str] = None):
+    def __init__(self, private_key_pem: str | None = None):
         """
         Initialize signer.
 
@@ -233,7 +233,7 @@ def sign_policy(policy: 'Policy') -> tuple[str, str, str]:
 class KillSwitchSigner:
     """Specialized signer for kill switch updates."""
 
-    def __init__(self, private_key_pem: Optional[str] = None):
+    def __init__(self, private_key_pem: str | None = None):
         """
         Initialize kill switch signer.
 

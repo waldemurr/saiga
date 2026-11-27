@@ -576,8 +576,22 @@ async def chat_completions(request: ChatCompletionRequest, req: Request):
     if request.stream:
         # Streaming response
         async def generate() -> AsyncGenerator[str, None]:
-            yield f"data: {json.dumps({'id': request_id, 'object': 'chat.completion.chunk', 'created': int(time.time()), 'model': request.model, 'choices': [{'index': 0, 'delta': {'content': response_text}, 'finish_reason': None}])}\n\n"
-            yield f"data: {json.dumps({'id': request_id, 'object': 'chat.completion.chunk', 'created': int(time.time()), 'model': request.model, 'choices': [{'index': 0, 'delta': {}, 'finish_reason': 'stop'}]})}\n\n"
+            chunk1 = {
+                'id': request_id,
+                'object': 'chat.completion.chunk',
+                'created': int(time.time()),
+                'model': request.model,
+                'choices': [{'index': 0, 'delta': {'content': response_text}, 'finish_reason': None}]
+            }
+            chunk2 = {
+                'id': request_id,
+                'object': 'chat.completion.chunk',
+                'created': int(time.time()),
+                'model': request.model,
+                'choices': [{'index': 0, 'delta': {}, 'finish_reason': 'stop'}]
+            }
+            yield f"data: {json.dumps(chunk1)}\n\n"
+            yield f"data: {json.dumps(chunk2)}\n\n"
             yield "data: [DONE]\n\n"
 
         return StreamingResponse(generate(), media_type="text/event-stream")

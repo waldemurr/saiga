@@ -4,7 +4,7 @@ Policy Loader - Load per-key policy from config.
 """
 
 import logging
-from typing import Dict, List
+import os
 
 logger = logging.getLogger(__name__)
 
@@ -14,7 +14,7 @@ class ApiKeyPolicy:
     def __init__(
         self,
         key: str,
-        actions: List[str],
+        actions: list[str],
         fail_mode_override: str | None = None,
     ):
         self.key = key
@@ -40,9 +40,9 @@ class Policy:
     def __init__(
         self,
         version: str,
-        api_keys: Dict[str, ApiKeyPolicy],
+        api_keys: dict[str, ApiKeyPolicy],
         fail_mode_default: str = "block_high_risk_report_low_risk",
-        fail_mode_high_risk_classes: List[str] = None,
+        fail_mode_high_risk_classes: list[str] | None = None,
         kill_switch_active: bool = False,
     ):
         self.version = version
@@ -51,7 +51,7 @@ class Policy:
         self.fail_mode_high_risk_classes = fail_mode_high_risk_classes or []
         self.kill_switch_active = kill_switch_active
 
-    def get_api_key_policy(self, key: str) -> Optional[ApiKeyPolicy]:
+    def get_api_key_policy(self, key: str) -> ApiKeyPolicy | None:
         """Get policy for a specific API key."""
         return self.api_keys.get(key)
 
