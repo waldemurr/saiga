@@ -795,6 +795,90 @@ async def ready_check():
         )
 
 
+# Analytics Routes (B5)
+from gateway.routes_analytics import get_aggregator
+
+@app.get("/analytics")
+async def analytics_dashboard(request: Request):
+    """Analytics dashboard (B5)."""
+    return templates.TemplateResponse("analytics.html", {"request": request})
+
+
+@app.get("/analytics/detections-over-time")
+async def get_detections_over_time(days: int = 7):
+    """Get detections over time (B5)."""
+    try:
+        aggregator = get_aggregator()
+        data = aggregator.get_detections_over_time(period="hourly", days=days)
+        return data
+    except Exception as e:
+        logger.error(f"Error getting detections over time: {e}")
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=str(e)
+        )
+
+
+@app.get("/analytics/top-data-classes")
+async def get_top_data_classes(limit: int = 10):
+    """Get top data classes (B5)."""
+    try:
+        aggregator = get_aggregator()
+        data = aggregator.get_top_data_classes(limit=limit)
+        return data
+    except Exception as e:
+        logger.error(f"Error getting top data classes: {e}")
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=str(e)
+        )
+
+
+@app.get("/analytics/false-positive-rate")
+async def get_false_positive_rate(days: int = 7):
+    """Get false positive rate (B5)."""
+    try:
+        aggregator = get_aggregator()
+        data = aggregator.get_false_positive_rate(days=days)
+        return data
+    except Exception as e:
+        logger.error(f"Error getting false positive rate: {e}")
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=str(e)
+        )
+
+
+@app.get("/analytics/user-key-breakdown")
+async def get_user_key_breakdown(days: int = 7):
+    """Get user/key breakdown (B5)."""
+    try:
+        aggregator = get_aggregator()
+        data = aggregator.get_user_key_breakdown(days=days)
+        return data
+    except Exception as e:
+        logger.error(f"Error getting user/key breakdown: {e}")
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=str(e)
+        )
+
+
+@app.get("/analytics/detection-trend")
+async def get_detection_trend(days: int = 30):
+    """Get detection trend (B5)."""
+    try:
+        aggregator = get_aggregator()
+        data = aggregator.get_detection_trend(days=days)
+        return data
+    except Exception as e:
+        logger.error(f"Error getting detection trend: {e}")
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=str(e)
+        )
+
+
 if __name__ == "__main__":
     import uvicorn
     uvicorn.run(app, host="0.0.0.0", port=GATEWAY_PORT)

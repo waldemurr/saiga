@@ -1031,3 +1031,246 @@ saiga/
 ---
 
 **End of Operator Guide**
+
+---
+
+## Fingerprint Index (C4) — NEW
+
+### Purpose
+
+The fingerprint index enables exact-match protection for known secrets (source code snippets, trade secret formulas) using SimHash.
+
+### Configuration
+
+**Environment Variables:**
+```bash
+FINGERPRINT_DB_URL=postgresql://saiga:saiga@localhost:5432/saiga
+FINGERPRINT_THRESHOLD=3  # Hamming distance threshold (90% similarity)
+```
+
+### Adding Fingerprints
+
+**Via API:**
+```bash
+curl -X POST http://localhost:8000/api/fingerprints \
+  -H "Content-Type: application/json" \
+  -d '{
+    "name": "Trade Secret Formula",
+    "content": "my secret formula is 42+42=84",
+    "data_class": "trade_secrets",
+    "tags": "test"
+  }'
+```
+
+**Via UI:**
+1. Navigate to `/admin/fingerprints`
+2. Enter fingerprint details
+3. Click "Add Fingerprint"
+
+### Detection
+
+Fingerprints are checked in the T1 detection pipeline. If a match exceeds the threshold (default 90%), the finding is flagged with `confidence` > 0.90.
+
+### Performance
+
+- Fingerprint check latency: < 5ms
+- SimHash algorithm: 64-bit
+- Threshold: 3-bit Hamming distance (90% similarity)
+
+---
+
+## Policy-as-Code (B4, C5) — NEW
+
+### Purpose
+
+Policy-as-Code enables structured, versioned policy management with cryptographic signing.
+
+### Policy Structure
+
+**Schema:** `policy/schema.json`
+
+**Required Fields:**
+- `version`: Semver format (e.g., 1.0.0)
+- `api_keys`: Per-API-key configuration
+- `fail_mode_default`: Default fail-mode
+- `fail_mode_high_risk_classes`: High-risk data classes
+
+**Fail Modes:**
+- `block_high_risk_report_low_risk`: Default - block high-risk, warn low-risk
+- `block_low_risk`: Block all detections
+- `warn_only`: Only warn on detections
+- `pass_through`: Allow all traffic
+
+### Creating Policies
+
+**Via API:**
+```bash
+curl -X POST http://localhost:8000/api/policies \
+  -H "Content-Type: application/json" \
+  -d '{
+    "version": "1.0.0",
+    "api_keys": {
+      "key_1": {
+        "actions": ["allow"],
+        "fail_mode_override": null
+      }
+    },
+    "fail_mode_default": "block_high_risk_report_low_risk",
+    "fail_mode_high_risk_classes": ["credentials", "trade_secrets"],
+    "kill_switch_active": false
+  }'
+```
+
+**Via UI:**
+1. Navigate to `/policy-editor`
+2. Configure policy settings
+3. Click "Validate & Save"
+4. Policy is automatically signed with RSA
+
+### Policy Signing (C5)
+
+- Algorithm: RSA 2048 with SHA-256
+- Signer: Admin (configurable)
+- Verification: Gateway verifies signature before applying policy
+
+**Environment Variables:**
+```bash
+POLICY_SIGNER_PRIVATE_KEY=<PEM-encoded private key>
+POLICY_SIGNER_PUBLIC_KEY=<PEM-encoded public key>
+```
+
+### Applying Policies
+
+Policies are applied on startup. To apply a new policy:
+1. Sign the policy
+2. Store in database
+3. Restart gateway service
+
+---
+
+## Analytics Dashboard (B5) — NEW
+
+### Purpose
+
+Analytics dashboard provides visibility into detection activity, false positive rates, and trends.
+
+### Access
+
+Navigate to `/analytics`
+
+### Metrics
+
+1. **Total Detections:** Number of detections in selected period
+2. **False Positives:** Warnings that were incorrect
+3. **FP Rate:** False positive rate percentage
+4. **Top Data Class:** Most detected data class
+
+### Charts
+
+1. **Detections Over Time:** Line chart showing detections per hour/day
+2. **Top Data Classes:** Bar chart of data class distribution
+3. **False Positive Rate:** Doughnut chart of TP vs FP
+4. **Detection Trend:** Multi-line chart of detections, FP, and TP over time
+
+### Configuration
+
+```bash
+EVENTS_DB_URL=postgresql://saiga:saiga@localhost:5432/saiga
+```
+
+---
+
+## Troubleshooting — UPDATED
+
+### Fingerprint Detection Not Working
+
+**Symptoms:** Fingerprints not being detected
+
+**Possible Causes:**
+1. Fingerprint not added to database
+2. Threshold too high
+3. Database connection error
+
+**Solutions:**
+```bash
+# Check fingerprint list
+curl http://localhost:8000/api/fingerprints
+
+# Test SimHash directly
+python detection/detectors/t1_fingerprint.py
+
+# Check database connection
+psql -h localhost -U saiga -d saiga -c "SELECT * FROM fingerprints;"
+```
+
+### Policy Verification Failed
+
+**Symptoms:** Policy signing/verification errors
+
+**Possible Causes:**
+1. Private/public key mismatch
+2. Invalid policy structure
+3. Signature expired
+
+**Solutions:**
+```bash
+# Check keys
+echo $POLICY_SIGNER_PRIVATE_KEY
+echo $POLICY_SIGNER_PUBLIC_KEY
+
+# Test verification
+python policy/verifier.py
+
+# Regenerate keys
+python -c "from policy.signer import Signer; p, pu = Signer().generate_key_pair(); print(p); print(pu)"
+```
+
+### Analytics Not Loading
+
+**Symptoms:** Charts showing "No data" or errors
+
+**Possible Causes:**
+1. No events in database
+2. Database connection error
+3. SQL query error
+
+**Solutions:**
+```bash
+# Check events
+psql -h localhost -U saiga -d saiga -c "SELECT COUNT(*) FROM decisions;"
+
+# Check database connection
+psql -h localhost -U saiga -d saiga
+
+# Test analytics directly
+python gateway/routes_analytics.py
+```
+
+### High Latency
+
+**Symptoms:** Detection latency exceeding 5ms
+
+**Possible Causes:**
+1. Database query slow
+2. Too many fingerprints
+3. Network latency
+
+**Solutions:**
+```bash
+# Check fingerprint count
+psql -h localhost -U saiga -d saiga -c "SELECT COUNT(*) FROM fingerprints;"
+
+# Optimize queries (add indexes)
+psql -h localhost -U saiga -d saiga -c "
+CREATE INDEX IF NOT EXISTS idx_fingerprints_simhash ON fingerprints(simhash);
+CREATE INDEX IF NOT EXISTS idx_fingerprints_data_class ON fingerprints(data_class);
+"
+
+# Check detection latency
+curl http://localhost:8000/ready
+```
+
+---
+
+**Last Updated:** 2026-11-26 (Fifth Executable Slice)
+**Maintainer:** SAIGA Team
