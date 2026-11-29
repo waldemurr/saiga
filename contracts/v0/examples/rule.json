@@ -1,0 +1,10 @@
+[
+  {"rule_id": "rul_01JD5Z8M3Q7R4T6V9W2X5Y8R01", "rule_key": "block-credentials", "schema_version": "0.1",
+   "policy_id": "pol_01JD5Z8M3Q7R4T6V9W2X5Y8P01", "policy_version": 3, "ordinal": 0, "enabled": true,
+   "match": {"data_classes": ["credential"], "min_confidence": 0.5, "directions": ["request", "response"]},
+   "action": "block", "risk_tier": "high", "reason_message_key": "reason.rule_match.credential"},
+  {"rule_id": "rul_01JD5Z8M3Q7R4T6V9W2X5Y8R02", "rule_key": "pseudonymize-person", "schema_version": "0.1",
+   "policy_id": "pol_01JD5Z8M3Q7R4T6V9W2X5Y8P01", "policy_version": 3, "ordinal": 10, "enabled": true,
+   "match": {"data_classes": ["pii_person", "pii_contact"], "min_confidence": 0.6, "directions": ["request"], "providers": ["moonshot"]},
+   "action": "pseudonymize", "mode_override": "audit", "risk_tier": "low", "review_by": "2027-01-29"}
+]

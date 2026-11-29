@@ -1,0 +1,259 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h2>Override Queue</h2>
+
+<div class="status-block">
+    <strong>Status:</strong> Monitoring active
+</div>
+
+{% if decisions %}
+<table>
+    <thead>
+        <tr>
+            <th>Decision ID</th>
+            <th>Session ID</th>
+            <th>Action</th>
+            <th>Fail Mode</th>
+            <th>Latency</th>
+            <th>Findings</th>
+            <th>Time</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for decision in decisions %}
+        <tr>
+            <td><code>{{ decision.decision_id }}</code></td>
+            <td>{{ decision.session_id }}</td>
+            <td>
+                <span style="font-weight: bold; color: #dc3545;">
+                    {{ decision.action }}
+                </span>
+            </td>
+            <td>{{ decision.fail_mode_used }}</td>
+            <td>{{ decision.latency_ms }}ms</td>
+            <td>
+                <a href="#" onclick="showDetails('{{ decision.decision_id }}'); return false;">View Details</a>
+            </td>
+            <td>{{ decision.created_at }}</td>
+            <td>
+                <button onclick="approveDecision('{{ decision.decision_id }}')" style="padding: 5px 10px; background-color: #28a745; color: white; border: none; border-radius: 4px; cursor: pointer; margin-right: 5px;">Approve</button>
+                <button onclick="rejectDecision('{{ decision.decision_id }}')" style="padding: 5px 10px; background-color: #dc3545; color: white; border: none; border-radius: 4px; cursor: pointer;">Reject</button>
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% else %}
+<div class="status-block" style="margin-top: 20px; padding: 20px; background-color: #d4edda; border-radius: 4px;">
+    <strong>Status:</strong> No blocked items awaiting review
+</div>
+{% endif %}
+
+<!-- Detail Modal -->
+<div id="detailModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.5); z-index: 1000;">
+    <div style="background: white; margin: 50px auto; padding: 20px; border-radius: 8px; max-width: 800px; max-height: 80vh; overflow-y: auto;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+            <h3>Decision Details: {{ decision.decision_id }}</h3>
+            <button onclick="closeModal()" style="padding: 5px 10px; cursor: pointer;">Close</button>
+        </div>
+
+        <div style="margin-bottom: 20px;">
+            <strong>Session ID:</strong> {{ decision.session_id }}
+        </div>
+
+        <div style="margin-bottom: 20px;">
+            <strong>Action:</strong>
+            <span style="font-weight: bold; color: #dc3545;">
+                {{ decision.action }}
+            </span>
+        </div>
+
+        <div style="margin-bottom: 20px;">
+            <strong>Fail Mode:</strong> {{ decision.fail_mode_used }}
+        </div>
+
+        <div style="margin-bottom: 20px;">
+            <strong>Latency:</strong> {{ decision.latency_ms }}ms
+        </div>
+
+        <div style="margin-bottom: 20px;">
+            <strong>Policy Version:</strong> {{ decision.policy_version }}
+        </div>
+
+        {% if findings %}
+        <div>
+            <h4 style="margin-top: 20px;">Findings ({{ findings|length }})</h4>
+            <table style="width: 100%; border-collapse: collapse; margin-top: 10px;">
+                <thead>
+                    <tr style="background: #f8f9fa;">
+                        <th style="padding: 8px; text-align: left; border: 1px solid #ddd;">Data Class</th>
+                        <th style="padding: 8px; text-align: left; border: 1px solid #ddd;">Confidence</th>
+                        <th style="padding: 8px; text-align: left; border: 1px solid #ddd;">Reason</th>
+                        <th style="padding: 8px; text-align: left; border: 1px solid #ddd;">Spans</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for finding in findings %}
+                    <tr style="{% if finding.data_class in ['credentials', 'trade_secrets', 'export_controlled'] %}background: #fff3cd;{% endif %}">
+                        <td style="padding: 8px; border: 1px solid #ddd;">
+                            <strong>{{ finding.data_class }}</strong>
+                            {% if finding.data_class in ['credentials', 'trade_secrets', 'export_controlled'] %}
+                            <span style="font-size: 12px; color: #dc3545;">(High Risk)</span>
+                            {% endif %}
+                        </td>
+                        <td style="padding: 8px; border: 1px solid #ddd;">{{ finding.confidence }}</td>
+                        <td style="padding: 8px; border: 1px solid #ddd;">{{ finding.reason }}</td>
+                        <td style="padding: 8px; border: 1px solid #ddd;">{{ finding.spans|length }} span(s)</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<script>
+function showDetails(decisionId) {
+    // Fetch details via AJAX
+    fetch(`/detections/${decisionId}/details`)
+        .then(response => response.text())
+        .then(html => {
+            const parser = new DOMParser();
+            const doc = parser.parseFromString(html, 'text/html');
+            const decision = doc.querySelector('.decision');
+            const findings = doc.querySelector('.findings');
+
+            if (decision) {
+                document.querySelector('#detailModal .modal-content').innerHTML = `
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                        <h3>Decision Details: ${decisionId}</h3>
+                        <button onclick="closeModal()" style="padding: 5px 10px; cursor: pointer;">Close</button>
+                    </div>
+
+                    <div style="margin-bottom: 20px;">
+                        <strong>Session ID:</strong> ${decision.session_id}
+                    </div>
+
+                    <div style="margin-bottom: 20px;">
+                        <strong>Action:</strong>
+                        <span style="font-weight: bold; color: #dc3545;">
+                            ${decision.action}
+                        </span>
+                    </div>
+
+                    <div style="margin-bottom: 20px;">
+                        <strong>Fail Mode:</strong> ${decision.fail_mode_used}
+                    </div>
+
+                    <div style="margin-bottom: 20px;">
+                        <strong>Latency:</strong> ${decision.latency_ms}ms
+                    </div>
+
+                    <div style="margin-bottom: 20px;">
+                        <strong>Policy Version:</strong> ${decision.policy_version}
+                    </div>
+
+                    ${findings ? `
+                        <div>
+                            <h4 style="margin-top: 20px;">Findings (${findings.length})</h4>
+                            <table style="width: 100%; border-collapse: collapse; margin-top: 10px;">
+                                <thead>
+                                    <tr style="background: #f8f9fa;">
+                                        <th style="padding: 8px; text-align: left; border: 1px solid #ddd;">Data Class</th>
+                                        <th style="padding: 8px; text-align: left; border: 1px solid #ddd;">Confidence</th>
+                                        <th style="padding: 8px; text-align: left; border: 1px solid #ddd;">Reason</th>
+                                        <th style="padding: 8px; text-align: left; border: 1px solid #ddd;">Spans</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    ${findings.map(finding => `
+                                        <tr style="${finding.data_class in ['credentials', 'trade_secrets', 'export_controlled'] ? 'background: #fff3cd;' : ''}">
+                                            <td style="padding: 8px; border: 1px solid #ddd;">
+                                                <strong>${finding.data_class}</strong>
+                                                ${finding.data_class in ['credentials', 'trade_secrets', 'export_controlled'] ? '<span style="font-size: 12px; color: #dc3545;">(High Risk)</span>' : ''}
+                                            </td>
+                                            <td style="padding: 8px; border: 1px solid #ddd;">${finding.confidence}</td>
+                                            <td style="padding: 8px; border: 1px solid #ddd;">${finding.reason}</td>
+                                            <td style="padding: 8px; border: 1px solid #ddd;">${finding.spans.length} span(s)</td>
+                                        </tr>
+                                    `).join('')}
+                                </tbody>
+                            </table>
+                        </div>
+                    ` : ''}
+                `;
+            }
+
+            document.getElementById('detailModal').style.display = 'block';
+        })
+        .catch(error => {
+            console.error('Error fetching details:', error);
+            alert('Failed to load details. Please try again.');
+        });
+}
+
+function approveDecision(decisionId) {
+    if (confirm(`Are you sure you want to approve decision ${decisionId}? This will allow the blocked request to proceed.`)) {
+        fetch(`/overrides/${decisionId}/approve`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({ action: 'approve' }),
+        })
+        .then(response => {
+            if (response.ok) {
+                alert('Decision approved successfully!');
+                location.reload();
+            } else {
+                alert('Failed to approve decision.');
+            }
+        })
+        .catch(error => {
+            console.error('Error approving decision:', error);
+            alert('Failed to approve decision.');
+        });
+    }
+}
+
+function rejectDecision(decisionId) {
+    if (confirm(`Are you sure you want to reject decision ${decisionId}? This will log the rejection and clear the decision.`)) {
+        fetch(`/overrides/${decisionId}/reject`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({ action: 'reject' }),
+        })
+        .then(response => {
+            if (response.ok) {
+                alert('Decision rejected successfully!');
+                location.reload();
+            } else {
+                alert('Failed to reject decision.');
+            }
+        })
+        .catch(error => {
+            console.error('Error rejecting decision:', error);
+            alert('Failed to reject decision.');
+        });
+    }
+}
+
+function closeModal() {
+    document.getElementById('detailModal').style.display = 'none';
+}
+
+// Close modal when clicking outside
+window.onclick = function(event) {
+    const modal = document.getElementById('detailModal');
+    if (event.target == modal) {
+        closeModal();
+    }
+}
+</script>
+
+{% endblock %}

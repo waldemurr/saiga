@@ -1,0 +1,19 @@
+[
+  {"policy_id": "pol_01JD5Z8M3Q7R4T6V9W2X5Y8P01", "schema_version": "0.1", "version": 3, "tenant_id": "ten_01JD5Z8M3Q7R4T6V9W2X5Y8T01",
+   "name": "Company default (pilot)", "scope": {"level": "company"}, "state": "active", "mode": "audit",
+   "fail_mode": {"high_risk_classes": ["credential", "pii_national_id", "pii_financial", "source_code"],
+                 "high_risk_action": "block", "default_action": "warn_open",
+                 "flag_id": "fail_mode.v1", "review_by": "2027-01-29"},
+   "placeholder_policy": {"on_unrecoverable": "warn", "on_foreign": "pass_with_marker", "marker": "[unrestored]"},
+   "kill_switch": {"engaged": false},
+   "limits": {"max_request_bytes": 1048576, "detect_deadline_ms": {"b_1k": 150, "b_10k": 400, "b_large": 1500}},
+   "rules_digest": "sha256:0f3a9c4be1d27a58c6f0e2b9d4a1737c8e5b6f2a90d3c1e47b8a5f6d2c9e0b13",
+   "effective_from": "2026-12-14T08:00:00.000Z", "created_at": "2026-12-10T12:00:00.000Z",
+   "created_by": {"kind": "user", "id": "secops-1"}},
+  {"policy_id": "pol_01JD5Z8M3Q7R4T6V9W2X5Y8P02", "schema_version": "0.1", "version": 1, "tenant_id": "ten_01JD5Z8M3Q7R4T6V9W2X5Y8T01",
+   "scope": {"level": "team", "team_id": "plant-engineering"}, "state": "draft", "mode": "warn",
+   "fail_mode": {"high_risk_classes": ["credential"], "high_risk_action": "block", "default_action": "block",
+                 "flag_id": "fail_mode.v1", "review_by": "2027-01-29"},
+   "placeholder_policy": {"on_unrecoverable": "block", "on_foreign": "block"},
+   "created_at": "2026-12-10T12:30:00.000Z", "created_by": {"kind": "user", "id": "secops-1"}}
+]

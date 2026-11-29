@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.saiga.local/v0/decision.schema.json",
+  "title": "Decision",
+  "description": "The outcome of evaluating one direction of one request. At most one decision per (request_id, direction) is 'final'. Reasons and Redactions point at the decision (decision_id FK); findings are linked by finding_ids (many-to-many).",
+  "type": "object",
+  "required": ["decision_id", "schema_version", "tenant_id", "request_id", "direction", "policy_id", "policy_version", "mode", "action", "enforced", "state", "finding_ids", "latency", "created_at"],
+  "additionalProperties": false,
+  "properties": {
+    "decision_id": {"$ref": "common.schema.json#/$defs/DecisionId"},
+    "schema_version": {"$ref": "common.schema.json#/$defs/SchemaVersion"},
+    "tenant_id": {"$ref": "common.schema.json#/$defs/TenantId"},
+    "request_id": {"$ref": "common.schema.json#/$defs/RequestId"},
+    "session_id": {"$ref": "common.schema.json#/$defs/SessionId"},
+    "key_id": {"$ref": "common.schema.json#/$defs/KeyId"},
+    "direction": {"$ref": "common.schema.json#/$defs/Direction"},
+    "policy_id": {"$ref": "common.schema.json#/$defs/PolicyId"},
+    "policy_version": {"type": "integer", "minimum": 1},
+    "label_id": {"$ref": "common.schema.json#/$defs/LabelId"},
+    "mode": {"$ref": "common.schema.json#/$defs/Mode", "description": "Effective mode after rule overrides and kill switch."},
+    "action": {"type": "string", "enum": ["allow", "redact", "warn", "block"], "description": "What the policy says should happen. 'redact' covers pseudonymize/mask/remove."},
+    "enforced": {"type": "boolean", "description": "False in audit mode or under force_audit: 'action' is what WOULD have happened."},
+    "state": {"type": "string", "enum": ["final", "pending_override", "overridden", "superseded"]},
+    "overrides_decision_id": {"$ref": "common.schema.json#/$defs/DecisionId"},
+    "fail_mode_applied": {"type": "string", "enum": ["none", "block", "warn_open"]},
+    "finding_ids": {"type": "array", "uniqueItems": true, "items": {"$ref": "common.schema.json#/$defs/FindingId"}, "description": "Authoritative link, stored as a junction table (decision_id, finding_id)."},
+    "risk_tier": {"$ref": "common.schema.json#/$defs/RiskTier", "description": "Highest tier among matched rules; denormalized for dashboards."},
+    "latency": {
+      "type": "object",
+      "required": ["total_ms"],
+      "additionalProperties": false,
+      "properties": {
+        "total_ms": {"type": "number", "minimum": 0},
+        "detect_ms": {"type": "number", "minimum": 0},
+        "vault_ms": {"type": "number", "minimum": 0},
+        "t1_ms": {"type": "number", "minimum": 0},
+        "t2_ms": {"type": "number", "minimum": 0}
+      }
+    },
+    "created_at": {"$ref": "common.schema.json#/$defs/Timestamp"},
+    "ext": {"$ref": "common.schema.json#/$defs/Ext"}
+  }
+}

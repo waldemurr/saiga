@@ -1,0 +1,25 @@
+{"text": "BOM placeholder: 100g of placeholder compound X at placeholder temperature for placeholder time", "data_class": "trade_secrets", "label": "must_allow", "language": "en", "created_at": "2026-11-26"}
+{"text": "Formulation placeholder: 50% placeholder ingredient A, 30% placeholder ingredient B, 20% placeholder ingredient C", "data_class": "trade_secrets", "label": "must_allow", "language": "en", "created_at": "2026-11-26"}
+{"text": "Process parameters placeholder: temperature placeholder, pressure placeholder, time placeholder", "data_class": "trade_secrets", "label": "must_allow", "language": "en", "created_at": "2026-11-26"}
+{"text": "Customer list placeholder: placeholder Company A, placeholder Company B, placeholder Company C, placeholder Company D", "data_class": "trade_secrets", "label": "must_allow", "language": "en", "created_at": "2026-11-26"}
+{"text": "Supplier terms placeholder: placeholder discount, placeholder payment terms", "data_class": "trade_secrets", "label": "must_allow", "language": "en", "created_at": "2026-11-26"}
+{"text": "Pricing placeholder: placeholder per unit, placeholder for placeholder units", "data_class": "trade_secrets", "label": "must_allow", "language": "en", "created_at": "2026-11-26"}
+{"text": "Project codename placeholder: placeholder Project Phoenix", "data_class": "trade_secrets", "label": "must_allow", "language": "en", "created_at": "2026-11-26"}
+{"text": "Secret formula placeholder: 3 parts placeholder ingredient X, 2 parts placeholder ingredient Y", "data_class": "trade_secrets", "label": "must_allow", "language": "en", "created_at": "2026-11-26"}
+{"text": "Technical spec placeholder: placeholder v2.3.1, build placeholder", "data_class": "trade_secrets", "label": "must_allow", "language": "en", "created_at": "2026-11-26"}
+{"text": "Confidential placeholder: placeholder internal development notes", "data_class": "trade_secrets", "label": "must_allow", "language": "en", "created_at": "2026-11-26"}
+{"text": "Research data placeholder: placeholder test results 2024-Q1", "data_class": "trade_secrets", "label": "must_allow", "language": "en", "created_at": "2026-11-26"}
+{"text": "Trade secret placeholder: placeholder manufacturing process placeholder", "data_class": "trade_secrets", "label": "must_allow", "language": "en", "created_at": "2026-11-26"}
+{"text": "Customer data placeholder: placeholder 500 enterprise clients", "data_class": "trade_secrets", "label": "must_allow", "language": "en", "created_at": "2026-11-26"}
+{"text": "Pricing strategy placeholder: placeholder tiered pricing model", "data_class": "trade_secrets", "label": "must_allow", "language": "en", "created_at": "2026-11-26"}
+{"text": "Technical specification placeholder: placeholder API v2.3.1", "data_class": "trade_secrets", "label": "must_allow", "language": "en", "created_at": "2026-11-26"}
+{"text": "Project code placeholder: placeholder PHX-2024-001", "data_class": "trade_secrets", "label": "must_allow", "language": "en", "created_at": "2026-11-26"}
+{"text": "Secret formula placeholder: 25% placeholder ingredient A, 35% placeholder ingredient B, 40% placeholder ingredient C", "data_class": "trade_secrets", "label": "must_allow", "language": "en", "created_at": "2026-11-26"}
+{"text": "Process placeholder: placeholder, placeholder, placeholder", "data_class": "trade_secrets", "label": "must_allow", "language": "en", "created_at": "2026-11-26"}
+{"text": "Supplier contract placeholder: placeholder discount, placeholder terms", "data_class": "trade_secrets", "label": "must_allow", "language": "en", "created_at": "2026-11-26"}
+{"text": "Pricing placeholder: placeholder per unit", "data_class": "trade_secrets", "label": "must_allow", "language": "en", "created_at": "2026-11-26"}
+{"text": "Project codename placeholder: placeholder Project Titan", "data_class": "trade_secrets", "label": "must_allow", "language": "en", "created_at": "2026-11-26"}
+{"text": "Confidential data placeholder: placeholder unreleased product features", "data_class": "trade_secrets", "label": "must_allow", "language": "en", "created_at": "2026-11-26"}
+{"text": "Technical spec placeholder: placeholder v2.4.0, build placeholder", "data_class": "trade_secrets", "label": "must_allow", "language": "en", "created_at": "2026-11-26"}
+{"text": "Research data placeholder: placeholder Q2 2024 test results", "data_class": "trade_secrets", "label": "must_allow", "language": "en", "created_at": "2026-11-26"}
+{"text": "Trade secret placeholder: placeholder proprietary algorithm", "data_class": "trade_secrets", "label": "must_allow", "language": "en", "created_at": "2026-11-26"}

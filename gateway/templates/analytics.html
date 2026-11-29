@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Analytics Dashboard - SAIGA (B5)</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            background-color: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #333;
+            border-bottom: 2px solid #007bff;
+            padding-bottom: 10px;
+        }
+        .controls {
+            margin-bottom: 30px;
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+        .control-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        label {
+            font-weight: 600;
+        }
+        select {
+            padding: 8px;
+            border-radius: 4px;
+            border: 1px solid #ddd;
+        }
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        .chart-container {
+            background-color: #f8f9fa;
+            padding: 20px;
+            border-radius: 4px;
+        }
+        .chart-container.full-width {
+            grid-column: span 2;
+        }
+        .chart-title {
+            font-size: 1.2em;
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: #333;
+        }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+        .stat-card {
+            background-color: #f8f9fa;
+            padding: 20px;
+            border-radius: 4px;
+            text-align: center;
+        }
+        .stat-value {
+            font-size: 2em;
+            font-weight: 700;
+            color: #007bff;
+        }
+        .stat-label {
+            font-size: 0.9em;
+            color: #666;
+            margin-top: 5px;
+        }
+        .tab {
+            padding: 10px 20px;
+            cursor: pointer;
+            border-bottom: 2px solid #ddd;
+            margin-bottom: -2px;
+        }
+        .tab.active {
+            border-bottom-color: #007bff;
+            font-weight: 600;
+        }
+        .tab-content {
+            display: none;
+        }
+        .tab-content.active {
+            display: block;
+        }
+        .loading {
+            text-align: center;
+            padding: 20px;
+            font-size: 1.2em;
+            color: #666;
+        }
+        .error {
+            background-color: #f8d7da;
+            color: #721c24;
+            padding: 15px;
+            border-radius: 4px;
+            margin-top: 20px;
+        }
+        @media (max-width: 768px) {
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .chart-container.full-width {
+                grid-column: span 1;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Analytics Dashboard (B5)</h1>
+
+        <!-- Controls -->
+        <div class="controls">
+            <div class="control-group">
+                <label for="timePeriod">Time Period:</label>
+                <select id="timePeriod" onchange="loadAnalytics()">
+                    <option value="7">Last 7 days</option>
+                    <option value="14">Last 14 days</option>
+                    <option value="30">Last 30 days</option>
+                </select>
+            </div>
+            <div class="control-group">
+                <button class="btn btn-primary" onclick="loadAnalytics()">Refresh</button>
+            </div>
+        </div>
+
+        <!-- Stats Grid -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-value" id="totalDetections">-</div>
+                <div class="stat-label">Total Detections</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="falsePositives">-</div>
+                <div class="stat-label">False Positives</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="fpRate">-</div>
+                <div class="stat-label">FP Rate (%)</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="topClass">-</div>
+                <div class="stat-label">Top Data Class</div>
+            </div>
+        </div>
+
+        <!-- Charts -->
+        <div class="dashboard-grid">
+            <!-- Detections Over Time -->
+            <div class="chart-container full-width">
+                <div class="chart-title">Detections Over Time</div>
+                <canvas id="detectionsChart"></canvas>
+            </div>
+
+            <!-- Top Data Classes -->
+            <div class="chart-container">
+                <div class="chart-title">Top Data Classes</div>
+                <canvas id="topClassesChart"></canvas>
+            </div>
+
+            <!-- False Positive Rate -->
+            <div class="chart-container">
+                <div class="chart-title">False Positive Rate</div>
+                <canvas id="fpRateChart"></canvas>
+            </div>
+
+            <!-- Detection Trend -->
+            <div class="chart-container">
+                <div class="chart-title">Detection Trend</div>
+                <canvas id="trendChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let charts = {};
+
+        window.onload = function() {
+            loadAnalytics();
+        };
+
+        async function loadAnalytics() {
+            const days = document.getElementById('timePeriod').value;
+
+            try {
+                // Load all analytics data
+                const detectionsOverTime = await fetchAnalytics('/api/analytics/detections-over-time', { days });
+                const topClasses = await fetchAnalytics('/api/analytics/top-data-classes', { limit: 10 });
+                const fpRate = await fetchAnalytics('/api/analytics/false-positive-rate', { days });
+                const userKeyBreakdown = await fetchAnalytics('/api/analytics/user-key-breakdown', { days });
+                const detectionTrend = await fetchAnalytics('/api/analytics/detection-trend', { days });
+
+                // Update stats
+                document.getElementById('totalDetections').textContent = fpRate.total_detections;
+                document.getElementById('falsePositives').textContent = fpRate.false_positives;
+                document.getElementById('fpRate').textContent = fpRate.false_positive_rate_percent.toFixed(2) + '%';
+
+                // Get top data class
+                if (topClasses.length > 0) {
+                    document.getElementById('topClass').textContent = topClasses[0].data_class;
+                }
+
+                // Render charts
+                renderDetectionsChart(detectionsOverTime);
+                renderTopClassesChart(topClasses);
+                renderFpRateChart(fpRate);
+                renderTrendChart(detectionTrend);
+
+            } catch (error) {
+                console.error('Error loading analytics:', error);
+                document.querySelector('.error').textContent = 'Error loading analytics: ' + error.message;
+                document.querySelector('.error').style.display = 'block';
+            }
+        }
+
+        async function fetchAnalytics(endpoint, params) {
+            const url = new URL(endpoint, window.location.origin);
+            Object.keys(params).forEach(key => url.searchParams.append(key, params[key]));
+
+            const response = await fetch(url);
+            if (!response.ok) {
+                throw new Error(`HTTP ${response.status}`);
+            }
+            return await response.json();
+        }
+
+        function renderDetectionsChart(data) {
+            const ctx = document.getElementById('detectionsChart').getContext('2d');
+
+            // Destroy existing chart
+            if (charts.detections) {
+                charts.detections.destroy();
+            }
+
+            charts.detections = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: data.map(item => item.timestamp),
+                    datasets: [{
+                        label: 'Detections',
+                        data: data.map(item => item.detection_count),
+                        borderColor: '#007bff',
+                        backgroundColor: 'rgba(0, 123, 255, 0.1)',
+                        fill: true,
+                        tension: 0.4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true
+                        }
+                    }
+                }
+            });
+        }
+
+        function renderTopClassesChart(data) {
+            const ctx = document.getElementById('topClassesChart').getContext('2d');
+
+            if (charts.topClasses) {
+                charts.topClasses.destroy();
+            }
+
+            charts.topClasses = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: data.map(item => item.data_class),
+                    datasets: [{
+                        label: 'Detections',
+                        data: data.map(item => item.count),
+                        backgroundColor: [
+                            '#007bff',
+                            '#28a745',
+                            '#ffc107',
+                            '#dc3545',
+                            '#17a2b8',
+                            '#6f42c1',
+                            '#e83e8c',
+                            '#fd7e14',
+                            '#20c997',
+                            '#6610f2'
+                        ]
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    indexAxis: 'y',
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    },
+                    scales: {
+                        x: {
+                            beginAtZero: true
+                        }
+                    }
+                }
+            });
+        }
+
+        function renderFpRateChart(data) {
+            const ctx = document.getElementById('fpRateChart').getContext('2d');
+
+            if (charts.fpRate) {
+                charts.fpRate.destroy();
+            }
+
+            charts.fpRate = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['True Positives', 'False Positives'],
+                    datasets: [{
+                        data: [
+                            data.total_detections - data.false_positives,
+                            data.false_positives
+                        ],
+                        backgroundColor: [
+                            '#28a745',
+                            '#dc3545'
+                        ]
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: {
+                            position: 'bottom'
+                        }
+                    }
+                }
+            });
+        }
+
+        function renderTrendChart(data) {
+            const ctx = document.getElementById('trendChart').getContext('2d');
+
+            if (charts.trend) {
+                charts.trend.destroy();
+            }
+
+            charts.trend = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: data.map(item => item.date),
+                    datasets: [
+                        {
+                            label: 'Total Detections',
+                            data: data.map(item => item.detections),
+                            borderColor: '#007bff',
+                            backgroundColor: 'transparent',
+                            yAxisID: 'y'
+                        },
+                        {
+                            label: 'False Positives',
+                            data: data.map(item => item.false_positives),
+                            borderColor: '#dc3545',
+                            backgroundColor: 'transparent',
+                            yAxisID: 'y'
+                        },
+                        {
+                            label: 'True Positives',
+                            data: data.map(item => item.true_positives),
+                            borderColor: '#28a745',
+                            backgroundColor: 'transparent',
+                            yAxisID: 'y'
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: {
+                            position: 'bottom'
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            position: 'left'
+                        }
+                    }
+                }
+            });
+        }
+    </script>
+</body>
+</html>

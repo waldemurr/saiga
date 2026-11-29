@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.saiga.local/v0/request.schema.json",
+  "title": "Request",
+  "description": "ADDED beyond the original list (see README, 'Additions'). One gateway request. It is the join key for Findings, Decisions and Events and the carrier of latency by size bucket (C2). Metadata only: no prompt text.",
+  "type": "object",
+  "required": ["request_id", "schema_version", "tenant_id", "key_id", "received_at", "provider", "api_surface", "request_bytes", "size_bucket", "streaming_requested", "outcome"],
+  "additionalProperties": false,
+  "properties": {
+    "request_id": {"$ref": "common.schema.json#/$defs/RequestId"},
+    "schema_version": {"$ref": "common.schema.json#/$defs/SchemaVersion"},
+    "tenant_id": {"$ref": "common.schema.json#/$defs/TenantId"},
+    "key_id": {"$ref": "common.schema.json#/$defs/KeyId"},
+    "session_id": {"$ref": "common.schema.json#/$defs/SessionId"},
+    "label_id": {"$ref": "common.schema.json#/$defs/LabelId"},
+    "received_at": {"$ref": "common.schema.json#/$defs/Timestamp"},
+    "completed_at": {"$ref": "common.schema.json#/$defs/Timestamp"},
+    "provider": {"type": "string", "pattern": "^[a-z][a-z0-9_-]{1,40}$", "description": "anthropic, openai, google, moonshot, ... (B3)."},
+    "model": {"type": "string", "maxLength": 80},
+    "api_surface": {"type": "string", "enum": ["openai_chat", "openai_responses", "openai_embeddings"]},
+    "upstream_credential": {"type": "string", "enum": ["gateway_held", "passthrough"], "description": "ADR-006."},
+    "request_bytes": {"type": "integer", "minimum": 0},
+    "size_bucket": {"type": "string", "enum": ["b_1k", "b_10k", "b_large"], "description": "<=1 KiB, <=10 KiB, larger. Latency budgets are tracked per bucket."},
+    "streaming_requested": {"type": "boolean", "description": "Client asked for stream=true. In the pilot the response is buffered regardless (C3)."},
+    "outcome": {"type": "string", "enum": ["forwarded", "blocked", "pending_override", "upstream_error", "gateway_error"]},
+    "latency": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {"added_total_ms": {"type": "number", "minimum": 0}, "detect_ms": {"type": "number", "minimum": 0}, "vault_ms": {"type": "number", "minimum": 0}, "upstream_ms": {"type": "number", "minimum": 0}}
+    },
+    "ext": {"$ref": "common.schema.json#/$defs/Ext"}
+  }
+}

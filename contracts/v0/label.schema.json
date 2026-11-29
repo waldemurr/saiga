@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.saiga.local/v0/label.schema.json",
+  "title": "Label",
+  "description": "A confidentiality label ASSIGNED to a subject. Taxonomy is defined by the company (B4); Core stores and applies it, it does not define or auto-assign it. Rules compare 'rank'.",
+  "type": "object",
+  "required": ["label_id", "schema_version", "tenant_id", "taxonomy_id", "taxonomy_version", "name", "rank", "applies_to", "source", "set_by", "created_at"],
+  "additionalProperties": false,
+  "properties": {
+    "label_id": {"$ref": "common.schema.json#/$defs/LabelId"},
+    "schema_version": {"$ref": "common.schema.json#/$defs/SchemaVersion"},
+    "tenant_id": {"$ref": "common.schema.json#/$defs/TenantId"},
+    "taxonomy_id": {"type": "string", "pattern": "^[a-z][a-z0-9_-]{1,60}$"},
+    "taxonomy_version": {"type": "string", "pattern": "^[0-9]+$"},
+    "name": {"type": "string", "minLength": 1, "maxLength": 64, "description": "Company's own name, e.g. Confidential."},
+    "rank": {"type": "integer", "minimum": 0, "description": "Higher = more sensitive. Company-defined mapping name -> rank."},
+    "applies_to": {
+      "type": "object",
+      "required": ["kind", "id"],
+      "additionalProperties": false,
+      "properties": {"kind": {"type": "string", "enum": ["api_key", "session", "request", "document"]}, "id": {"type": "string", "minLength": 1, "maxLength": 128}}
+    },
+    "source": {"type": "string", "enum": ["company_policy", "request_header", "document_metadata", "manual"]},
+    "set_by": {"$ref": "common.schema.json#/$defs/Actor"},
+    "valid_until": {"$ref": "common.schema.json#/$defs/Timestamp"},
+    "created_at": {"$ref": "common.schema.json#/$defs/Timestamp"},
+    "ext": {"$ref": "common.schema.json#/$defs/Ext"}
+  }
+}

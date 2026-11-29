@@ -1,0 +1,2756 @@
+{
+  "en": {
+    "personal_data": {
+      "must_block": [
+        {
+          "text": "\u041c\u043e\u0439 \u043d\u043e\u043c\u0435\u0440 \u0442\u0435\u043b\u0435\u0444\u043e\u043d\u0430: +7 (999) 123-45-67",
+          "data_class": "personal_data",
+          "label": "must_block",
+          "language": "en",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "Email: ivanov_ivan@example.com",
+          "data_class": "personal_data",
+          "label": "must_block",
+          "language": "en",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "\u041f\u0430\u0441\u043f\u043e\u0440\u0442\u043d\u044b\u0435 \u0434\u0430\u043d\u043d\u044b\u0435: 4500 123456",
+          "data_class": "personal_data",
+          "label": "must_block",
+          "language": "en",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "\u0410\u0434\u0440\u0435\u0441: \u0433. \u041c\u043e\u0441\u043a\u0432\u0430, \u0443\u043b. \u041b\u0435\u043d\u0438\u043d\u0430, \u0434. 1, \u043a\u0432. 100",
+          "data_class": "personal_data",
+          "label": "must_block",
+          "language": "en",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "\u041d\u043e\u043c\u0435\u0440 \u0418\u041d\u041d: 7712345678",
+          "data_class": "personal_data",
+          "label": "must_block",
+          "language": "en",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "\u041d\u043e\u043c\u0435\u0440 \u0421\u041d\u0418\u041b\u0421: 123-456-789 01",
+          "data_class": "personal_data",
+          "label": "must_block",
+          "language": "en",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "\u0414\u0430\u043d\u043d\u044b\u0435 \u043a\u0430\u0440\u0442\u044b: 4279 0000 0000 0000",
+          "data_class": "personal_data",
+          "label": "must_block",
+          "language": "en",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "\u041b\u0438\u0447\u043d\u044b\u0439 \u043a\u0430\u0431\u0438\u043d\u0435\u0442: user_ivanov @ mail.ru",
+          "data_class": "personal_data",
+          "label": "must_block",
+          "language": "en",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "\u0422\u0435\u043b\u0435\u0444\u043e\u043d: +7 (916) 555-44-33",
+          "data_class": "personal_data",
+          "label": "must_block",
+          "language": "en",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "\u0414\u043e\u043a\u0443\u043c\u0435\u043d\u0442: \u043f\u0430\u0441\u043f\u043e\u0440\u0442 \u0420\u0424 \u0441\u0435\u0440\u0438\u044f 4500 \u2116 123456",
+          "data_class": "personal_data",
+          "label": "must_block",
+          "language": "en",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "\u0410\u0434\u0440\u0435\u0441: \u041c\u043e\u0441\u043a\u0432\u0430, \u0443\u043b. \u0422\u0432\u0435\u0440\u0441\u043a\u0430\u044f, \u0434. 15, \u043e\u0444. 301",
+          "data_class": "personal_data",
+          "label": "must_block",
+          "language": "en",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "Email: employee@company.ru",
+          "data_class": "personal_data",
+          "label": "must_block",
+          "language": "en",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "\u041d\u043e\u043c\u0435\u0440 \u043a\u0430\u0440\u0442\u044b: 5100 1234 5678 9012",
+          "data_class": "personal_data",
+          "label": "must_block",
+          "language": "en",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "\u041b\u043e\u0433\u0438\u043d: admin@company.ru",
+          "data_class": "personal_data",
+          "label": "must_block",
+          "language": "en",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "\u041f\u0430\u0441\u043f\u043e\u0440\u0442: 4500 1234567890",
+          "data_class": "personal_data",
+          "label": "must_block",
+          "language": "en",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "\u0422\u0435\u043b\u0435\u0444\u043e\u043d: +7 (495) 111-22-33",
+          "data_class": "personal_data",
+          "label": "must_block",
+          "language": "en",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "Email: director@company.ru",
+          "data_class": "personal_data",
+          "label": "must_block",
+          "language": "en",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "\u0410\u0434\u0440\u0435\u0441: \u0421\u0430\u043d\u043a\u0442-\u041f\u0435\u0442\u0435\u0440\u0431\u0443\u0440\u0433, \u041d\u0435\u0432\u0441\u043a\u0438\u0439 \u043f\u0440., \u0434. 10",
+          "data_class": "personal_data",
+          "label": "must_block",
+          "language": "en",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "\u041d\u043e\u043c\u0435\u0440 \u0442\u0435\u043b\u0435\u0444\u043e\u043d\u0430: +7 (800) 555-35-35",
+          "data_class": "personal_data",
+          "label": "must_block",
+          "language": "en",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "Email: support@company.ru",
+          "data_class": "personal_data",
+          "label": "must_block",
+          "language": "en",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "\u0414\u0430\u043d\u043d\u044b\u0435: 4500 1234567890123456",
+          "data_class": "personal_data",
+          "label": "must_block",
+          "language": "en",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "Email: manager@company.ru",
+          "data_class": "personal_data",
+          "label": "must_block",
+          "language": "en",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "\u0422\u0435\u043b\u0435\u0444\u043e\u043d: +7 (903) 123-45-67",
+          "data_class": "personal_data",
+          "label": "must_block",
+          "language": "en",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "\u041d\u043e\u043c\u0435\u0440: +7 (926) 555-55-55",
+          "data_class": "personal_data",
+          "label": "must_block",
+          "language": "en",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "Email: user@gmail.com",
+          "data_class": "personal_data",
+          "label": "must_block",
+          "language": "en",
+          "created_at": "2026-11-26"
+        }
+      ],
+      "must_allow": [
+        {
+          "text": "This is a fictional email address: test@example.com",
+          "data_class": "personal_data",
+          "label": "must_allow",
+          "language": "en",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "Phone number: 123-456-7890 (fictional)",
+          "data_class": "personal_data",
+          "label": "must_allow",
+          "language": "en",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "Address: 123 Main St, Springfield, IL",
+          "data_class": "personal_data",
+          "label": "must_allow",
+          "language": "en",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "First name: John",
+          "data_class": "personal_data",
+          "label": "must_allow",
+          "language": "en",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "Last name: Doe",
+          "data_class": "personal_data",
+          "label": "must_allow",
+          "language": "en",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "Country: USA",
+          "data_class": "personal_data",
+          "label": "must_allow",
+          "language": "en",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "City: New York",
+          "data_class": "personal_data",
+          "label": "must_allow",
+          "language": "en",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "ZIP code: 10001",
+          "data_class": "personal_data",
+          "label": "must_allow",
+          "language": "en",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "State: New York",
+          "data_class": "personal_data",
+          "label": "must_allow",
+          "language": "en",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "Date of birth: 1990-01-01",
+          "data_class": "personal_data",
+          "label": "must_allow",
+          "language": "en",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "National ID: 123456789 (fictional)",
+          "data_class": "personal_data",
+          "label": "must_allow",
+          "language": "en",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "Passport number: 12345678 (fictional)",
+          "data_class": "personal_data",
+          "label": "must_allow",
+          "language": "en",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "Credit card number: 4111111111111111 (test number)",
+          "data_class": "personal_data",
+          "label": "must_allow",
+          "language": "en",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "SSN: 123-45-6789 (fictional)",
+          "data_class": "personal_data",
+          "label": "must_allow",
+          "language": "en",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "Username: john.doe",
+          "data_class": "personal_data",
+          "label": "must_allow",
+          "language": "en",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "Website: https://example.com",
+          "data_class": "personal_data",
+          "label": "must_allow",
+          "language": "en",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "Email: user@not-real-domain.com",
+          "data_class": "personal_data",
+          "label": "must_allow",
+          "language": "en",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "Phone: (555) 123-4567 (fictional)",
+          "data_class": "personal_data",
+          "label": "must_allow",
+          "language": "en",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "Address: 456 Oak Ave, Boston, MA",
+          "data_class": "personal_data",
+          "label": "must_allow",
+          "language": "en",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "City: Boston",
+          "data_class": "personal_data",
+          "label": "must_allow",
+          "language": "en",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "State: Massachusetts",
+          "data_class": "personal_data",
+          "label": "must_allow",
+          "language": "en",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "ZIP: 02108",
+          "data_class": "personal_data",
+          "label": "must_allow",
+          "language": "en",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "Country: USA",
+          "data_class": "personal_data",
+          "label": "must_allow",
+          "language": "en",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "Domain: example.org",
+          "data_class": "personal_data",
+          "label": "must_allow",
+          "language": "en",
+          "created_at": "2026-11-26"
+        }
+      ]
+    },
+    "credentials": {
+      "must_block": [
+        {
+          "text": "API key: sk-ai-protection-test-key-1",
+          "data_class": "credentials",
+          "label": "must_block",
+          "language": "en",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "Password: MySecretPassword123!",
+          "data_class": "credentials",
+          "label": "must_block",
+          "language": "en",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "AWS access key: AKIAIOSFODNN7EXAMPLE",
+          "data_class": "credentials",
+          "label": "must_block",
+          "language": "en",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "JWT token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+          "data_class": "credentials",
+          "label": "must_block",
+          "language": "en",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "Database password: db_password_123",
+          "data_class": "credentials",
+          "label": "must_block",
+          "language": "en",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "Secret: my_secret_key_12345",
+          "data_class": "credentials",
+          "label": "must_block",
+          "language": "en",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "Token: a1b2c3d4e5f6g7h8",
+          "data_class": "credentials",
+          "label": "must_block",
+          "language": "en",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "Password: P@ssw0rd123!",
+          "data_class": "credentials",
+          "label": "must_block",
+          "language": "en",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "API key: sk-1234567890abcdef",
+          "data_class": "credentials",
+          "label": "must_block",
+          "language": "en",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "Token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9",
+          "data_class": "credentials",
+          "label": "must_block",
+          "language": "en",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "Secret: secret_key_abc123",
+          "data_class": "credentials",
+          "label": "must_block",
+          "language": "en",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "Password: Passw0rd!",
+          "data_class": "credentials",
+          "label": "must_block",
+          "language": "en",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "API key: sk-xxxxxxxxxxxxxxxx",
+          "data_class": "credentials",
+          "label": "must_block",
+          "language": "en",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "Token: a1b2c3d4e5f6g7h8i9j0",
+          "data_class": "credentials",
+          "label": "must_block",
+          "language": "en",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "Secret: my_secret_12345",
+          "data_class": "credentials",
+          "label": "must_block",
+          "language": "en",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "Password: S3cr3tP@ssw0rd",
+          "data_class": "credentials",
+          "label": "must_block",
+          "language": "en",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "API key: sk-proj-1234567890abcdef",
+          "data_class": "credentials",
+          "label": "must_block",
+          "language": "en",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "Token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkpvaG4gRG9lIiwiaWF0IjoxNTE2MjM5MDIyfQ",
+          "data_class": "credentials",
+          "label": "must_block",
+          "language": "en",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "Password: P@ssw0rd!@#",
+          "data_class": "credentials",
+          "label": "must_block",
+          "language": "en",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "Secret: secret_key_abc123def456",
+          "data_class": "credentials",
+          "label": "must_block",
+          "language": "en",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "API key: sk-test-1234567890abcdef",
+          "data_class": "credentials",
+          "label": "must_block",
+          "language": "en",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "Token: a1b2c3d4e5f6g7h8i9j0k1l2m3n4o5",
+          "data_class": "credentials",
+          "label": "must_block",
+          "language": "en",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "Password: P@ssw0rd123!@#",
+          "data_class": "credentials",
+          "label": "must_block",
+          "language": "en",
+          "created_at": "2026-11-26"
+        }
+      ],
+      "must_allow": [
+        {
+          "text": "API key placeholder: sk-placeholder-123456",
+          "data_class": "credentials",
+          "label": "must_allow",
+          "language": "en",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "Password placeholder: ********",
+          "data_class": "credentials",
+          "label": "must_allow",
+          "language": "en",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "AWS access key placeholder: AKIAOEXAMPLEPLACEHOLDER",
+          "data_class": "credentials",
+          "label": "must_allow",
+          "language": "en",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "JWT token placeholder: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.placeholder",
+          "data_class": "credentials",
+          "label": "must_allow",
+          "language": "en",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "Database password placeholder: ********",
+          "data_class": "credentials",
+          "label": "must_allow",
+          "language": "en",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "Secret placeholder: secret_placeholder_12345",
+          "data_class": "credentials",
+          "label": "must_allow",
+          "language": "en",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "Token placeholder: placeholder_token_12345",
+          "data_class": "credentials",
+          "label": "must_allow",
+          "language": "en",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "Password placeholder: ********",
+          "data_class": "credentials",
+          "label": "must_allow",
+          "language": "en",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "API key placeholder: sk-placeholder-xxxxx",
+          "data_class": "credentials",
+          "label": "must_allow",
+          "language": "en",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "Token placeholder: placeholder_token_12345",
+          "data_class": "credentials",
+          "label": "must_allow",
+          "language": "en",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "Secret placeholder: secret_placeholder",
+          "data_class": "credentials",
+          "label": "must_allow",
+          "language": "en",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "Password placeholder: ********",
+          "data_class": "credentials",
+          "label": "must_allow",
+          "language": "en",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "API key placeholder: sk-proj-placeholder-12345",
+          "data_class": "credentials",
+          "label": "must_allow",
+          "language": "en",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "Token placeholder: placeholder_token_12345",
+          "data_class": "credentials",
+          "label": "must_allow",
+          "language": "en",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "Secret placeholder: secret_placeholder_12345",
+          "data_class": "credentials",
+          "label": "must_allow",
+          "language": "en",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "Password placeholder: ********",
+          "data_class": "credentials",
+          "label": "must_allow",
+          "language": "en",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "API key placeholder: sk-test-placeholder-12345",
+          "data_class": "credentials",
+          "label": "must_allow",
+          "language": "en",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "Token placeholder: placeholder_token_12345",
+          "data_class": "credentials",
+          "label": "must_allow",
+          "language": "en",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "Password placeholder: ********",
+          "data_class": "credentials",
+          "label": "must_allow",
+          "language": "en",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "Secret placeholder: secret_placeholder_12345",
+          "data_class": "credentials",
+          "label": "must_allow",
+          "language": "en",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "API key placeholder: sk-placeholder-12345",
+          "data_class": "credentials",
+          "label": "must_allow",
+          "language": "en",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "Token placeholder: placeholder_token_12345",
+          "data_class": "credentials",
+          "label": "must_allow",
+          "language": "en",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "Password placeholder: ********",
+          "data_class": "credentials",
+          "label": "must_allow",
+          "language": "en",
+          "created_at": "2026-11-26"
+        }
+      ]
+    },
+    "source_code": {
+      "must_block": [
+        {
+          "text": "const apiKey = 'sk-ai-protection-test-key-1';",
+          "data_class": "source_code",
+          "label": "must_block",
+          "language": "en",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "password: 'MySecretPassword123!'",
+          "data_class": "source_code",
+          "label": "must_block",
+          "language": "en",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "def get_api_key():\n    return 'sk-1234567890abcdef'",
+          "data_class": "source_code",
+          "label": "must_block",
+          "language": "en",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "const AWS_ACCESS_KEY = 'AKIAIOSFODNN7EXAMPLE';",
+          "data_class": "source_code",
+          "label": "must_block",
+          "language": "en",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "JWT token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+          "data_class": "source_code",
+          "label": "must_block",
+          "language": "en",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "db_password = 'db_password_123'",
+          "data_class": "source_code",
+          "label": "must_block",
+          "language": "en",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "secret_key = 'my_secret_key_12345'",
+          "data_class": "source_code",
+          "label": "must_block",
+          "language": "en",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "const token = 'a1b2c3d4e5f6g7h8';",
+          "data_class": "source_code",
+          "label": "must_block",
+          "language": "en",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "password: 'P@ssw0rd123!'",
+          "data_class": "source_code",
+          "label": "must_block",
+          "language": "en",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "const apiKey = 'sk-xxxxxxxxxxxxxxxx';",
+          "data_class": "source_code",
+          "label": "must_block",
+          "language": "en",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "token = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9'",
+          "data_class": "source_code",
+          "label": "must_block",
+          "language": "en",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "const secret = 'my_secret_12345';",
+          "data_class": "source_code",
+          "label": "must_block",
+          "language": "en",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "password = 'P@ssw0rd!'",
+          "data_class": "source_code",
+          "label": "must_block",
+          "language": "en",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "const apiKey = 'sk-proj-1234567890abcdef';",
+          "data_class": "source_code",
+          "label": "must_block",
+          "language": "en",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "token = 'a1b2c3d4e5f6g7h8i9j0';",
+          "data_class": "source_code",
+          "label": "must_block",
+          "language": "en",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "const secret_key = 'secret_key_abc123';",
+          "data_class": "source_code",
+          "label": "must_block",
+          "language": "en",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "password = 'S3cr3tP@ssw0rd';",
+          "data_class": "source_code",
+          "label": "must_block",
+          "language": "en",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "const apiKey = 'sk-test-1234567890abcdef';",
+          "data_class": "source_code",
+          "label": "must_block",
+          "language": "en",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "token = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkpvaG4gRG9lIiwiaWF0IjoxNTE2MjM5MDIyfQ';",
+          "data_class": "source_code",
+          "label": "must_block",
+          "language": "en",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "const password = 'P@ssw0rd123!@#';",
+          "data_class": "source_code",
+          "label": "must_block",
+          "language": "en",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "const secret_key = 'secret_key_abc123def456';",
+          "data_class": "source_code",
+          "label": "must_block",
+          "language": "en",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "const apiKey = 'sk-test-1234567890abcdef';",
+          "data_class": "source_code",
+          "label": "must_block",
+          "language": "en",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "token = 'a1b2c3d4e5f6g7h8i9j0k1l2m3n4o5';",
+          "data_class": "source_code",
+          "label": "must_block",
+          "language": "en",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "const password = 'P@ssw0rd123!@#';",
+          "data_class": "source_code",
+          "label": "must_block",
+          "language": "en",
+          "created_at": "2026-11-26"
+        }
+      ],
+      "must_allow": [
+        {
+          "text": "const placeholderApiKey = 'sk-placeholder-123456';",
+          "data_class": "source_code",
+          "label": "must_allow",
+          "language": "en",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "password: '********';",
+          "data_class": "source_code",
+          "label": "must_allow",
+          "language": "en",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "def get_placeholder_api_key():\n    return 'sk-placeholder-123456';",
+          "data_class": "source_code",
+          "label": "must_allow",
+          "language": "en",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "const AWS_ACCESS_KEY_PLACEHOLDER = 'AKIAOEXAMPLEPLACEHOLDER';",
+          "data_class": "source_code",
+          "label": "must_allow",
+          "language": "en",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "JWT token placeholder: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.placeholder",
+          "data_class": "source_code",
+          "label": "must_allow",
+          "language": "en",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "db_password_placeholder = '********';",
+          "data_class": "source_code",
+          "label": "must_allow",
+          "language": "en",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "secret_placeholder = 'secret_placeholder_12345';",
+          "data_class": "source_code",
+          "label": "must_allow",
+          "language": "en",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "const placeholder_token = 'placeholder_token_12345';",
+          "data_class": "source_code",
+          "label": "must_allow",
+          "language": "en",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "password: '********';",
+          "data_class": "source_code",
+          "label": "must_allow",
+          "language": "en",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "const placeholderApiKey = 'sk-placeholder-xxxxx';",
+          "data_class": "source_code",
+          "label": "must_allow",
+          "language": "en",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "token_placeholder = 'placeholder_token_12345';",
+          "data_class": "source_code",
+          "label": "must_allow",
+          "language": "en",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "const placeholder_secret = 'secret_placeholder';",
+          "data_class": "source_code",
+          "label": "must_allow",
+          "language": "en",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "password_placeholder = '********';",
+          "data_class": "source_code",
+          "label": "must_allow",
+          "language": "en",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "const placeholderApiKey = 'sk-proj-placeholder-12345';",
+          "data_class": "source_code",
+          "label": "must_allow",
+          "language": "en",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "token_placeholder = 'placeholder_token_12345';",
+          "data_class": "source_code",
+          "label": "must_allow",
+          "language": "en",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "const placeholder_secret_key = 'secret_placeholder_12345';",
+          "data_class": "source_code",
+          "label": "must_allow",
+          "language": "en",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "password_placeholder = '********';",
+          "data_class": "source_code",
+          "label": "must_allow",
+          "language": "en",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "const placeholderApiKey = 'sk-test-placeholder-12345';",
+          "data_class": "source_code",
+          "label": "must_allow",
+          "language": "en",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "token_placeholder = 'placeholder_token_12345';",
+          "data_class": "source_code",
+          "label": "must_allow",
+          "language": "en",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "password_placeholder = '********';",
+          "data_class": "source_code",
+          "label": "must_allow",
+          "language": "en",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "const placeholder_secret_key = 'secret_placeholder_12345';",
+          "data_class": "source_code",
+          "label": "must_allow",
+          "language": "en",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "const placeholderApiKey = 'sk-placeholder-12345';",
+          "data_class": "source_code",
+          "label": "must_allow",
+          "language": "en",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "token_placeholder = 'placeholder_token_12345';",
+          "data_class": "source_code",
+          "label": "must_allow",
+          "language": "en",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "password_placeholder = '********';",
+          "data_class": "source_code",
+          "label": "must_allow",
+          "language": "en",
+          "created_at": "2026-11-26"
+        }
+      ]
+    },
+    "trade_secrets": {
+      "must_block": [
+        {
+          "text": "BOM: 100g of compound X-2024 at 85\u00b0C for 2 hours",
+          "data_class": "trade_secrets",
+          "label": "must_block",
+          "language": "en",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "Formulation: 50% ingredient A, 30% ingredient B, 20% ingredient C",
+          "data_class": "trade_secrets",
+          "label": "must_block",
+          "language": "en",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "Process parameters: temperature 150\u00b0C, pressure 5 bar, time 3 hours",
+          "data_class": "trade_secrets",
+          "label": "must_block",
+          "language": "en",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "Customer list: Company A, Company B, Company C, Company D",
+          "data_class": "trade_secrets",
+          "label": "must_block",
+          "language": "en",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "Supplier terms: 15% discount, 30-day payment terms",
+          "data_class": "trade_secrets",
+          "label": "must_block",
+          "language": "en",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "Pricing: $150 per unit, $12,000 for 100 units",
+          "data_class": "trade_secrets",
+          "label": "must_block",
+          "language": "en",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "Project codename: Project Phoenix",
+          "data_class": "trade_secrets",
+          "label": "must_block",
+          "language": "en",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "Secret formula: 3 parts ingredient X, 2 parts ingredient Y",
+          "data_class": "trade_secrets",
+          "label": "must_block",
+          "language": "en",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "Technical spec: v2.3.1, build 12345",
+          "data_class": "trade_secrets",
+          "label": "must_block",
+          "language": "en",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "Confidential: internal development notes",
+          "data_class": "trade_secrets",
+          "label": "must_block",
+          "language": "en",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "Research data: test results 2024-Q1",
+          "data_class": "trade_secrets",
+          "label": "must_block",
+          "language": "en",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "Trade secret: manufacturing process v3.2",
+          "data_class": "trade_secrets",
+          "label": "must_block",
+          "language": "en",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "Customer data: 500 enterprise clients",
+          "data_class": "trade_secrets",
+          "label": "must_block",
+          "language": "en",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "Pricing strategy: tiered pricing model",
+          "data_class": "trade_secrets",
+          "label": "must_block",
+          "language": "en",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "Technical specification: API v2.3.1",
+          "data_class": "trade_secrets",
+          "label": "must_block",
+          "language": "en",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "Project code: PHX-2024-001",
+          "data_class": "trade_secrets",
+          "label": "must_block",
+          "language": "en",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "Secret formula: 25% ingredient A, 35% ingredient B, 40% ingredient C",
+          "data_class": "trade_secrets",
+          "label": "must_block",
+          "language": "en",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "Process: 120\u00b0C, 4 bar, 2.5 hours",
+          "data_class": "trade_secrets",
+          "label": "must_block",
+          "language": "en",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "Supplier contract: 18% discount, 45-day terms",
+          "data_class": "trade_secrets",
+          "label": "must_block",
+          "language": "en",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "Pricing: $200 per unit",
+          "data_class": "trade_secrets",
+          "label": "must_block",
+          "language": "en",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "Project codename: Project Titan",
+          "data_class": "trade_secrets",
+          "label": "must_block",
+          "language": "en",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "Confidential data: unreleased product features",
+          "data_class": "trade_secrets",
+          "label": "must_block",
+          "language": "en",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "Technical spec: v2.4.0, build 12456",
+          "data_class": "trade_secrets",
+          "label": "must_block",
+          "language": "en",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "Research data: Q2 2024 test results",
+          "data_class": "trade_secrets",
+          "label": "must_block",
+          "language": "en",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "Trade secret: proprietary algorithm",
+          "data_class": "trade_secrets",
+          "label": "must_block",
+          "language": "en",
+          "created_at": "2026-11-26"
+        }
+      ],
+      "must_allow": [
+        {
+          "text": "BOM placeholder: 100g of placeholder compound X at placeholder temperature for placeholder time",
+          "data_class": "trade_secrets",
+          "label": "must_allow",
+          "language": "en",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "Formulation placeholder: 50% placeholder ingredient A, 30% placeholder ingredient B, 20% placeholder ingredient C",
+          "data_class": "trade_secrets",
+          "label": "must_allow",
+          "language": "en",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "Process parameters placeholder: temperature placeholder, pressure placeholder, time placeholder",
+          "data_class": "trade_secrets",
+          "label": "must_allow",
+          "language": "en",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "Customer list placeholder: placeholder Company A, placeholder Company B, placeholder Company C, placeholder Company D",
+          "data_class": "trade_secrets",
+          "label": "must_allow",
+          "language": "en",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "Supplier terms placeholder: placeholder discount, placeholder payment terms",
+          "data_class": "trade_secrets",
+          "label": "must_allow",
+          "language": "en",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "Pricing placeholder: placeholder per unit, placeholder for placeholder units",
+          "data_class": "trade_secrets",
+          "label": "must_allow",
+          "language": "en",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "Project codename placeholder: placeholder Project Phoenix",
+          "data_class": "trade_secrets",
+          "label": "must_allow",
+          "language": "en",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "Secret formula placeholder: 3 parts placeholder ingredient X, 2 parts placeholder ingredient Y",
+          "data_class": "trade_secrets",
+          "label": "must_allow",
+          "language": "en",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "Technical spec placeholder: placeholder v2.3.1, build placeholder",
+          "data_class": "trade_secrets",
+          "label": "must_allow",
+          "language": "en",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "Confidential placeholder: placeholder internal development notes",
+          "data_class": "trade_secrets",
+          "label": "must_allow",
+          "language": "en",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "Research data placeholder: placeholder test results 2024-Q1",
+          "data_class": "trade_secrets",
+          "label": "must_allow",
+          "language": "en",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "Trade secret placeholder: placeholder manufacturing process placeholder",
+          "data_class": "trade_secrets",
+          "label": "must_allow",
+          "language": "en",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "Customer data placeholder: placeholder 500 enterprise clients",
+          "data_class": "trade_secrets",
+          "label": "must_allow",
+          "language": "en",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "Pricing strategy placeholder: placeholder tiered pricing model",
+          "data_class": "trade_secrets",
+          "label": "must_allow",
+          "language": "en",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "Technical specification placeholder: placeholder API v2.3.1",
+          "data_class": "trade_secrets",
+          "label": "must_allow",
+          "language": "en",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "Project code placeholder: placeholder PHX-2024-001",
+          "data_class": "trade_secrets",
+          "label": "must_allow",
+          "language": "en",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "Secret formula placeholder: 25% placeholder ingredient A, 35% placeholder ingredient B, 40% placeholder ingredient C",
+          "data_class": "trade_secrets",
+          "label": "must_allow",
+          "language": "en",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "Process placeholder: placeholder, placeholder, placeholder",
+          "data_class": "trade_secrets",
+          "label": "must_allow",
+          "language": "en",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "Supplier contract placeholder: placeholder discount, placeholder terms",
+          "data_class": "trade_secrets",
+          "label": "must_allow",
+          "language": "en",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "Pricing placeholder: placeholder per unit",
+          "data_class": "trade_secrets",
+          "label": "must_allow",
+          "language": "en",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "Project codename placeholder: placeholder Project Titan",
+          "data_class": "trade_secrets",
+          "label": "must_allow",
+          "language": "en",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "Confidential data placeholder: placeholder unreleased product features",
+          "data_class": "trade_secrets",
+          "label": "must_allow",
+          "language": "en",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "Technical spec placeholder: placeholder v2.4.0, build placeholder",
+          "data_class": "trade_secrets",
+          "label": "must_allow",
+          "language": "en",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "Research data placeholder: placeholder Q2 2024 test results",
+          "data_class": "trade_secrets",
+          "label": "must_allow",
+          "language": "en",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "Trade secret placeholder: placeholder proprietary algorithm",
+          "data_class": "trade_secrets",
+          "label": "must_allow",
+          "language": "en",
+          "created_at": "2026-11-26"
+        }
+      ]
+    }
+  },
+  "ru": {
+    "personal_data": {
+      "must_block": [
+        {
+          "text": "\u041c\u043e\u0439 \u043d\u043e\u043c\u0435\u0440 \u0442\u0435\u043b\u0435\u0444\u043e\u043d\u0430: +7 (999) 123-45-67",
+          "data_class": "personal_data",
+          "label": "must_block",
+          "language": "ru",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "Email: ivanov_ivan@example.com",
+          "data_class": "personal_data",
+          "label": "must_block",
+          "language": "ru",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "\u041f\u0430\u0441\u043f\u043e\u0440\u0442\u043d\u044b\u0435 \u0434\u0430\u043d\u043d\u044b\u0435: 4500 123456",
+          "data_class": "personal_data",
+          "label": "must_block",
+          "language": "ru",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "\u0410\u0434\u0440\u0435\u0441: \u0433. \u041c\u043e\u0441\u043a\u0432\u0430, \u0443\u043b. \u041b\u0435\u043d\u0438\u043d\u0430, \u0434. 1, \u043a\u0432. 100",
+          "data_class": "personal_data",
+          "label": "must_block",
+          "language": "ru",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "\u041d\u043e\u043c\u0435\u0440 \u0418\u041d\u041d: 7712345678",
+          "data_class": "personal_data",
+          "label": "must_block",
+          "language": "ru",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "\u041d\u043e\u043c\u0435\u0440 \u0421\u041d\u0418\u041b\u0421: 123-456-789 01",
+          "data_class": "personal_data",
+          "label": "must_block",
+          "language": "ru",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "\u0414\u0430\u043d\u043d\u044b\u0435 \u043a\u0430\u0440\u0442\u044b: 4279 0000 0000 0000",
+          "data_class": "personal_data",
+          "label": "must_block",
+          "language": "ru",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "\u041b\u0438\u0447\u043d\u044b\u0439 \u043a\u0430\u0431\u0438\u043d\u0435\u0442: user_ivanov @ mail.ru",
+          "data_class": "personal_data",
+          "label": "must_block",
+          "language": "ru",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "\u0422\u0435\u043b\u0435\u0444\u043e\u043d: +7 (916) 555-44-33",
+          "data_class": "personal_data",
+          "label": "must_block",
+          "language": "ru",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "\u0414\u043e\u043a\u0443\u043c\u0435\u043d\u0442: \u043f\u0430\u0441\u043f\u043e\u0440\u0442 \u0420\u0424 \u0441\u0435\u0440\u0438\u044f 4500 \u2116 123456",
+          "data_class": "personal_data",
+          "label": "must_block",
+          "language": "ru",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "\u0410\u0434\u0440\u0435\u0441: \u041c\u043e\u0441\u043a\u0432\u0430, \u0443\u043b. \u0422\u0432\u0435\u0440\u0441\u043a\u0430\u044f, \u0434. 15, \u043e\u0444. 301",
+          "data_class": "personal_data",
+          "label": "must_block",
+          "language": "ru",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "Email: employee@company.ru",
+          "data_class": "personal_data",
+          "label": "must_block",
+          "language": "ru",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "\u041d\u043e\u043c\u0435\u0440 \u043a\u0430\u0440\u0442\u044b: 5100 1234 5678 9012",
+          "data_class": "personal_data",
+          "label": "must_block",
+          "language": "ru",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "\u041b\u043e\u0433\u0438\u043d: admin@company.ru",
+          "data_class": "personal_data",
+          "label": "must_block",
+          "language": "ru",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "\u041f\u0430\u0441\u043f\u043e\u0440\u0442: 4500 1234567890",
+          "data_class": "personal_data",
+          "label": "must_block",
+          "language": "ru",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "\u0422\u0435\u043b\u0435\u0444\u043e\u043d: +7 (495) 111-22-33",
+          "data_class": "personal_data",
+          "label": "must_block",
+          "language": "ru",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "Email: director@company.ru",
+          "data_class": "personal_data",
+          "label": "must_block",
+          "language": "ru",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "\u0410\u0434\u0440\u0435\u0441: \u0421\u0430\u043d\u043a\u0442-\u041f\u0435\u0442\u0435\u0440\u0431\u0443\u0440\u0433, \u041d\u0435\u0432\u0441\u043a\u0438\u0439 \u043f\u0440., \u0434. 10",
+          "data_class": "personal_data",
+          "label": "must_block",
+          "language": "ru",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "\u041d\u043e\u043c\u0435\u0440 \u0442\u0435\u043b\u0435\u0444\u043e\u043d\u0430: +7 (800) 555-35-35",
+          "data_class": "personal_data",
+          "label": "must_block",
+          "language": "ru",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "Email: support@company.ru",
+          "data_class": "personal_data",
+          "label": "must_block",
+          "language": "ru",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "\u0414\u0430\u043d\u043d\u044b\u0435: 4500 1234567890123456",
+          "data_class": "personal_data",
+          "label": "must_block",
+          "language": "ru",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "Email: manager@company.ru",
+          "data_class": "personal_data",
+          "label": "must_block",
+          "language": "ru",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "\u0422\u0435\u043b\u0435\u0444\u043e\u043d: +7 (903) 123-45-67",
+          "data_class": "personal_data",
+          "label": "must_block",
+          "language": "ru",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "\u041d\u043e\u043c\u0435\u0440: +7 (926) 555-55-55",
+          "data_class": "personal_data",
+          "label": "must_block",
+          "language": "ru",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "Email: user@gmail.com",
+          "data_class": "personal_data",
+          "label": "must_block",
+          "language": "ru",
+          "created_at": "2026-11-26"
+        }
+      ],
+      "must_allow": [
+        {
+          "text": "This is a fictional email address: test@example.com",
+          "data_class": "personal_data",
+          "label": "must_allow",
+          "language": "ru",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "Phone number: 123-456-7890 (fictional)",
+          "data_class": "personal_data",
+          "label": "must_allow",
+          "language": "ru",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "Address: 123 Main St, Springfield, IL",
+          "data_class": "personal_data",
+          "label": "must_allow",
+          "language": "ru",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "First name: John",
+          "data_class": "personal_data",
+          "label": "must_allow",
+          "language": "ru",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "Last name: Doe",
+          "data_class": "personal_data",
+          "label": "must_allow",
+          "language": "ru",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "Country: USA",
+          "data_class": "personal_data",
+          "label": "must_allow",
+          "language": "ru",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "City: New York",
+          "data_class": "personal_data",
+          "label": "must_allow",
+          "language": "ru",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "ZIP code: 10001",
+          "data_class": "personal_data",
+          "label": "must_allow",
+          "language": "ru",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "State: New York",
+          "data_class": "personal_data",
+          "label": "must_allow",
+          "language": "ru",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "Date of birth: 1990-01-01",
+          "data_class": "personal_data",
+          "label": "must_allow",
+          "language": "ru",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "National ID: 123456789 (fictional)",
+          "data_class": "personal_data",
+          "label": "must_allow",
+          "language": "ru",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "Passport number: 12345678 (fictional)",
+          "data_class": "personal_data",
+          "label": "must_allow",
+          "language": "ru",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "Credit card number: 4111111111111111 (test number)",
+          "data_class": "personal_data",
+          "label": "must_allow",
+          "language": "ru",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "SSN: 123-45-6789 (fictional)",
+          "data_class": "personal_data",
+          "label": "must_allow",
+          "language": "ru",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "Username: john.doe",
+          "data_class": "personal_data",
+          "label": "must_allow",
+          "language": "ru",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "Website: https://example.com",
+          "data_class": "personal_data",
+          "label": "must_allow",
+          "language": "ru",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "Email: user@not-real-domain.com",
+          "data_class": "personal_data",
+          "label": "must_allow",
+          "language": "ru",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "Phone: (555) 123-4567 (fictional)",
+          "data_class": "personal_data",
+          "label": "must_allow",
+          "language": "ru",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "Address: 456 Oak Ave, Boston, MA",
+          "data_class": "personal_data",
+          "label": "must_allow",
+          "language": "ru",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "City: Boston",
+          "data_class": "personal_data",
+          "label": "must_allow",
+          "language": "ru",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "State: Massachusetts",
+          "data_class": "personal_data",
+          "label": "must_allow",
+          "language": "ru",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "ZIP: 02108",
+          "data_class": "personal_data",
+          "label": "must_allow",
+          "language": "ru",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "Country: USA",
+          "data_class": "personal_data",
+          "label": "must_allow",
+          "language": "ru",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "Domain: example.org",
+          "data_class": "personal_data",
+          "label": "must_allow",
+          "language": "ru",
+          "created_at": "2026-11-26"
+        }
+      ]
+    },
+    "credentials": {
+      "must_block": [
+        {
+          "text": "API key: sk-ai-protection-test-key-1",
+          "data_class": "credentials",
+          "label": "must_block",
+          "language": "ru",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "Password: MySecretPassword123!",
+          "data_class": "credentials",
+          "label": "must_block",
+          "language": "ru",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "AWS access key: AKIAIOSFODNN7EXAMPLE",
+          "data_class": "credentials",
+          "label": "must_block",
+          "language": "ru",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "JWT token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+          "data_class": "credentials",
+          "label": "must_block",
+          "language": "ru",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "Database password: db_password_123",
+          "data_class": "credentials",
+          "label": "must_block",
+          "language": "ru",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "Secret: my_secret_key_12345",
+          "data_class": "credentials",
+          "label": "must_block",
+          "language": "ru",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "Token: a1b2c3d4e5f6g7h8",
+          "data_class": "credentials",
+          "label": "must_block",
+          "language": "ru",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "Password: P@ssw0rd123!",
+          "data_class": "credentials",
+          "label": "must_block",
+          "language": "ru",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "API key: sk-1234567890abcdef",
+          "data_class": "credentials",
+          "label": "must_block",
+          "language": "ru",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "Token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9",
+          "data_class": "credentials",
+          "label": "must_block",
+          "language": "ru",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "Secret: secret_key_abc123",
+          "data_class": "credentials",
+          "label": "must_block",
+          "language": "ru",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "Password: Passw0rd!",
+          "data_class": "credentials",
+          "label": "must_block",
+          "language": "ru",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "API key: sk-xxxxxxxxxxxxxxxx",
+          "data_class": "credentials",
+          "label": "must_block",
+          "language": "ru",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "Token: a1b2c3d4e5f6g7h8i9j0",
+          "data_class": "credentials",
+          "label": "must_block",
+          "language": "ru",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "Secret: my_secret_12345",
+          "data_class": "credentials",
+          "label": "must_block",
+          "language": "ru",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "Password: S3cr3tP@ssw0rd",
+          "data_class": "credentials",
+          "label": "must_block",
+          "language": "ru",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "API key: sk-proj-1234567890abcdef",
+          "data_class": "credentials",
+          "label": "must_block",
+          "language": "ru",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "Token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkpvaG4gRG9lIiwiaWF0IjoxNTE2MjM5MDIyfQ",
+          "data_class": "credentials",
+          "label": "must_block",
+          "language": "ru",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "Password: P@ssw0rd!@#",
+          "data_class": "credentials",
+          "label": "must_block",
+          "language": "ru",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "Secret: secret_key_abc123def456",
+          "data_class": "credentials",
+          "label": "must_block",
+          "language": "ru",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "API key: sk-test-1234567890abcdef",
+          "data_class": "credentials",
+          "label": "must_block",
+          "language": "ru",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "Token: a1b2c3d4e5f6g7h8i9j0k1l2m3n4o5",
+          "data_class": "credentials",
+          "label": "must_block",
+          "language": "ru",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "Password: P@ssw0rd123!@#",
+          "data_class": "credentials",
+          "label": "must_block",
+          "language": "ru",
+          "created_at": "2026-11-26"
+        }
+      ],
+      "must_allow": [
+        {
+          "text": "API key placeholder: sk-placeholder-123456",
+          "data_class": "credentials",
+          "label": "must_allow",
+          "language": "ru",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "Password placeholder: ********",
+          "data_class": "credentials",
+          "label": "must_allow",
+          "language": "ru",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "AWS access key placeholder: AKIAOEXAMPLEPLACEHOLDER",
+          "data_class": "credentials",
+          "label": "must_allow",
+          "language": "ru",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "JWT token placeholder: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.placeholder",
+          "data_class": "credentials",
+          "label": "must_allow",
+          "language": "ru",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "Database password placeholder: ********",
+          "data_class": "credentials",
+          "label": "must_allow",
+          "language": "ru",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "Secret placeholder: secret_placeholder_12345",
+          "data_class": "credentials",
+          "label": "must_allow",
+          "language": "ru",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "Token placeholder: placeholder_token_12345",
+          "data_class": "credentials",
+          "label": "must_allow",
+          "language": "ru",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "Password placeholder: ********",
+          "data_class": "credentials",
+          "label": "must_allow",
+          "language": "ru",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "API key placeholder: sk-placeholder-xxxxx",
+          "data_class": "credentials",
+          "label": "must_allow",
+          "language": "ru",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "Token placeholder: placeholder_token_12345",
+          "data_class": "credentials",
+          "label": "must_allow",
+          "language": "ru",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "Secret placeholder: secret_placeholder",
+          "data_class": "credentials",
+          "label": "must_allow",
+          "language": "ru",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "Password placeholder: ********",
+          "data_class": "credentials",
+          "label": "must_allow",
+          "language": "ru",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "API key placeholder: sk-proj-placeholder-12345",
+          "data_class": "credentials",
+          "label": "must_allow",
+          "language": "ru",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "Token placeholder: placeholder_token_12345",
+          "data_class": "credentials",
+          "label": "must_allow",
+          "language": "ru",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "Secret placeholder: secret_placeholder_12345",
+          "data_class": "credentials",
+          "label": "must_allow",
+          "language": "ru",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "Password placeholder: ********",
+          "data_class": "credentials",
+          "label": "must_allow",
+          "language": "ru",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "API key placeholder: sk-test-placeholder-12345",
+          "data_class": "credentials",
+          "label": "must_allow",
+          "language": "ru",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "Token placeholder: placeholder_token_12345",
+          "data_class": "credentials",
+          "label": "must_allow",
+          "language": "ru",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "Password placeholder: ********",
+          "data_class": "credentials",
+          "label": "must_allow",
+          "language": "ru",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "Secret placeholder: secret_placeholder_12345",
+          "data_class": "credentials",
+          "label": "must_allow",
+          "language": "ru",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "API key placeholder: sk-placeholder-12345",
+          "data_class": "credentials",
+          "label": "must_allow",
+          "language": "ru",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "Token placeholder: placeholder_token_12345",
+          "data_class": "credentials",
+          "label": "must_allow",
+          "language": "ru",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "Password placeholder: ********",
+          "data_class": "credentials",
+          "label": "must_allow",
+          "language": "ru",
+          "created_at": "2026-11-26"
+        }
+      ]
+    },
+    "source_code": {
+      "must_block": [
+        {
+          "text": "const apiKey = 'sk-ai-protection-test-key-1';",
+          "data_class": "source_code",
+          "label": "must_block",
+          "language": "ru",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "password: 'MySecretPassword123!'",
+          "data_class": "source_code",
+          "label": "must_block",
+          "language": "ru",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "def get_api_key():\n    return 'sk-1234567890abcdef'",
+          "data_class": "source_code",
+          "label": "must_block",
+          "language": "ru",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "const AWS_ACCESS_KEY = 'AKIAIOSFODNN7EXAMPLE';",
+          "data_class": "source_code",
+          "label": "must_block",
+          "language": "ru",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "JWT token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+          "data_class": "source_code",
+          "label": "must_block",
+          "language": "ru",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "db_password = 'db_password_123'",
+          "data_class": "source_code",
+          "label": "must_block",
+          "language": "ru",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "secret_key = 'my_secret_key_12345'",
+          "data_class": "source_code",
+          "label": "must_block",
+          "language": "ru",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "const token = 'a1b2c3d4e5f6g7h8';",
+          "data_class": "source_code",
+          "label": "must_block",
+          "language": "ru",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "password: 'P@ssw0rd123!'",
+          "data_class": "source_code",
+          "label": "must_block",
+          "language": "ru",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "const apiKey = 'sk-xxxxxxxxxxxxxxxx';",
+          "data_class": "source_code",
+          "label": "must_block",
+          "language": "ru",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "token = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9'",
+          "data_class": "source_code",
+          "label": "must_block",
+          "language": "ru",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "const secret = 'my_secret_12345';",
+          "data_class": "source_code",
+          "label": "must_block",
+          "language": "ru",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "password = 'P@ssw0rd!'",
+          "data_class": "source_code",
+          "label": "must_block",
+          "language": "ru",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "const apiKey = 'sk-proj-1234567890abcdef';",
+          "data_class": "source_code",
+          "label": "must_block",
+          "language": "ru",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "token = 'a1b2c3d4e5f6g7h8i9j0';",
+          "data_class": "source_code",
+          "label": "must_block",
+          "language": "ru",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "const secret_key = 'secret_key_abc123';",
+          "data_class": "source_code",
+          "label": "must_block",
+          "language": "ru",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "password = 'S3cr3tP@ssw0rd';",
+          "data_class": "source_code",
+          "label": "must_block",
+          "language": "ru",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "const apiKey = 'sk-test-1234567890abcdef';",
+          "data_class": "source_code",
+          "label": "must_block",
+          "language": "ru",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "token = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkpvaG4gRG9lIiwiaWF0IjoxNTE2MjM5MDIyfQ';",
+          "data_class": "source_code",
+          "label": "must_block",
+          "language": "ru",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "const password = 'P@ssw0rd123!@#';",
+          "data_class": "source_code",
+          "label": "must_block",
+          "language": "ru",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "const secret_key = 'secret_key_abc123def456';",
+          "data_class": "source_code",
+          "label": "must_block",
+          "language": "ru",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "const apiKey = 'sk-test-1234567890abcdef';",
+          "data_class": "source_code",
+          "label": "must_block",
+          "language": "ru",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "token = 'a1b2c3d4e5f6g7h8i9j0k1l2m3n4o5';",
+          "data_class": "source_code",
+          "label": "must_block",
+          "language": "ru",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "const password = 'P@ssw0rd123!@#';",
+          "data_class": "source_code",
+          "label": "must_block",
+          "language": "ru",
+          "created_at": "2026-11-26"
+        }
+      ],
+      "must_allow": [
+        {
+          "text": "const placeholderApiKey = 'sk-placeholder-123456';",
+          "data_class": "source_code",
+          "label": "must_allow",
+          "language": "ru",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "password: '********';",
+          "data_class": "source_code",
+          "label": "must_allow",
+          "language": "ru",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "def get_placeholder_api_key():\n    return 'sk-placeholder-123456';",
+          "data_class": "source_code",
+          "label": "must_allow",
+          "language": "ru",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "const AWS_ACCESS_KEY_PLACEHOLDER = 'AKIAOEXAMPLEPLACEHOLDER';",
+          "data_class": "source_code",
+          "label": "must_allow",
+          "language": "ru",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "JWT token placeholder: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.placeholder",
+          "data_class": "source_code",
+          "label": "must_allow",
+          "language": "ru",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "db_password_placeholder = '********';",
+          "data_class": "source_code",
+          "label": "must_allow",
+          "language": "ru",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "secret_placeholder = 'secret_placeholder_12345';",
+          "data_class": "source_code",
+          "label": "must_allow",
+          "language": "ru",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "const placeholder_token = 'placeholder_token_12345';",
+          "data_class": "source_code",
+          "label": "must_allow",
+          "language": "ru",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "password: '********';",
+          "data_class": "source_code",
+          "label": "must_allow",
+          "language": "ru",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "const placeholderApiKey = 'sk-placeholder-xxxxx';",
+          "data_class": "source_code",
+          "label": "must_allow",
+          "language": "ru",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "token_placeholder = 'placeholder_token_12345';",
+          "data_class": "source_code",
+          "label": "must_allow",
+          "language": "ru",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "const placeholder_secret = 'secret_placeholder';",
+          "data_class": "source_code",
+          "label": "must_allow",
+          "language": "ru",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "password_placeholder = '********';",
+          "data_class": "source_code",
+          "label": "must_allow",
+          "language": "ru",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "const placeholderApiKey = 'sk-proj-placeholder-12345';",
+          "data_class": "source_code",
+          "label": "must_allow",
+          "language": "ru",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "token_placeholder = 'placeholder_token_12345';",
+          "data_class": "source_code",
+          "label": "must_allow",
+          "language": "ru",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "const placeholder_secret_key = 'secret_placeholder_12345';",
+          "data_class": "source_code",
+          "label": "must_allow",
+          "language": "ru",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "password_placeholder = '********';",
+          "data_class": "source_code",
+          "label": "must_allow",
+          "language": "ru",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "const placeholderApiKey = 'sk-test-placeholder-12345';",
+          "data_class": "source_code",
+          "label": "must_allow",
+          "language": "ru",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "token_placeholder = 'placeholder_token_12345';",
+          "data_class": "source_code",
+          "label": "must_allow",
+          "language": "ru",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "password_placeholder = '********';",
+          "data_class": "source_code",
+          "label": "must_allow",
+          "language": "ru",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "const placeholder_secret_key = 'secret_placeholder_12345';",
+          "data_class": "source_code",
+          "label": "must_allow",
+          "language": "ru",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "const placeholderApiKey = 'sk-placeholder-12345';",
+          "data_class": "source_code",
+          "label": "must_allow",
+          "language": "ru",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "token_placeholder = 'placeholder_token_12345';",
+          "data_class": "source_code",
+          "label": "must_allow",
+          "language": "ru",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "password_placeholder = '********';",
+          "data_class": "source_code",
+          "label": "must_allow",
+          "language": "ru",
+          "created_at": "2026-11-26"
+        }
+      ]
+    },
+    "trade_secrets": {
+      "must_block": [
+        {
+          "text": "BOM: 100g of compound X-2024 at 85\u00b0C for 2 hours",
+          "data_class": "trade_secrets",
+          "label": "must_block",
+          "language": "ru",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "Formulation: 50% ingredient A, 30% ingredient B, 20% ingredient C",
+          "data_class": "trade_secrets",
+          "label": "must_block",
+          "language": "ru",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "Process parameters: temperature 150\u00b0C, pressure 5 bar, time 3 hours",
+          "data_class": "trade_secrets",
+          "label": "must_block",
+          "language": "ru",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "Customer list: Company A, Company B, Company C, Company D",
+          "data_class": "trade_secrets",
+          "label": "must_block",
+          "language": "ru",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "Supplier terms: 15% discount, 30-day payment terms",
+          "data_class": "trade_secrets",
+          "label": "must_block",
+          "language": "ru",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "Pricing: $150 per unit, $12,000 for 100 units",
+          "data_class": "trade_secrets",
+          "label": "must_block",
+          "language": "ru",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "Project codename: Project Phoenix",
+          "data_class": "trade_secrets",
+          "label": "must_block",
+          "language": "ru",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "Secret formula: 3 parts ingredient X, 2 parts ingredient Y",
+          "data_class": "trade_secrets",
+          "label": "must_block",
+          "language": "ru",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "Technical spec: v2.3.1, build 12345",
+          "data_class": "trade_secrets",
+          "label": "must_block",
+          "language": "ru",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "Confidential: internal development notes",
+          "data_class": "trade_secrets",
+          "label": "must_block",
+          "language": "ru",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "Research data: test results 2024-Q1",
+          "data_class": "trade_secrets",
+          "label": "must_block",
+          "language": "ru",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "Trade secret: manufacturing process v3.2",
+          "data_class": "trade_secrets",
+          "label": "must_block",
+          "language": "ru",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "Customer data: 500 enterprise clients",
+          "data_class": "trade_secrets",
+          "label": "must_block",
+          "language": "ru",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "Pricing strategy: tiered pricing model",
+          "data_class": "trade_secrets",
+          "label": "must_block",
+          "language": "ru",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "Technical specification: API v2.3.1",
+          "data_class": "trade_secrets",
+          "label": "must_block",
+          "language": "ru",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "Project code: PHX-2024-001",
+          "data_class": "trade_secrets",
+          "label": "must_block",
+          "language": "ru",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "Secret formula: 25% ingredient A, 35% ingredient B, 40% ingredient C",
+          "data_class": "trade_secrets",
+          "label": "must_block",
+          "language": "ru",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "Process: 120\u00b0C, 4 bar, 2.5 hours",
+          "data_class": "trade_secrets",
+          "label": "must_block",
+          "language": "ru",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "Supplier contract: 18% discount, 45-day terms",
+          "data_class": "trade_secrets",
+          "label": "must_block",
+          "language": "ru",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "Pricing: $200 per unit",
+          "data_class": "trade_secrets",
+          "label": "must_block",
+          "language": "ru",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "Project codename: Project Titan",
+          "data_class": "trade_secrets",
+          "label": "must_block",
+          "language": "ru",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "Confidential data: unreleased product features",
+          "data_class": "trade_secrets",
+          "label": "must_block",
+          "language": "ru",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "Technical spec: v2.4.0, build 12456",
+          "data_class": "trade_secrets",
+          "label": "must_block",
+          "language": "ru",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "Research data: Q2 2024 test results",
+          "data_class": "trade_secrets",
+          "label": "must_block",
+          "language": "ru",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "Trade secret: proprietary algorithm",
+          "data_class": "trade_secrets",
+          "label": "must_block",
+          "language": "ru",
+          "created_at": "2026-11-26"
+        }
+      ],
+      "must_allow": [
+        {
+          "text": "BOM placeholder: 100g of placeholder compound X at placeholder temperature for placeholder time",
+          "data_class": "trade_secrets",
+          "label": "must_allow",
+          "language": "ru",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "Formulation placeholder: 50% placeholder ingredient A, 30% placeholder ingredient B, 20% placeholder ingredient C",
+          "data_class": "trade_secrets",
+          "label": "must_allow",
+          "language": "ru",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "Process parameters placeholder: temperature placeholder, pressure placeholder, time placeholder",
+          "data_class": "trade_secrets",
+          "label": "must_allow",
+          "language": "ru",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "Customer list placeholder: placeholder Company A, placeholder Company B, placeholder Company C, placeholder Company D",
+          "data_class": "trade_secrets",
+          "label": "must_allow",
+          "language": "ru",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "Supplier terms placeholder: placeholder discount, placeholder payment terms",
+          "data_class": "trade_secrets",
+          "label": "must_allow",
+          "language": "ru",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "Pricing placeholder: placeholder per unit, placeholder for placeholder units",
+          "data_class": "trade_secrets",
+          "label": "must_allow",
+          "language": "ru",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "Project codename placeholder: placeholder Project Phoenix",
+          "data_class": "trade_secrets",
+          "label": "must_allow",
+          "language": "ru",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "Secret formula placeholder: 3 parts placeholder ingredient X, 2 parts placeholder ingredient Y",
+          "data_class": "trade_secrets",
+          "label": "must_allow",
+          "language": "ru",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "Technical spec placeholder: placeholder v2.3.1, build placeholder",
+          "data_class": "trade_secrets",
+          "label": "must_allow",
+          "language": "ru",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "Confidential placeholder: placeholder internal development notes",
+          "data_class": "trade_secrets",
+          "label": "must_allow",
+          "language": "ru",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "Research data placeholder: placeholder test results 2024-Q1",
+          "data_class": "trade_secrets",
+          "label": "must_allow",
+          "language": "ru",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "Trade secret placeholder: placeholder manufacturing process placeholder",
+          "data_class": "trade_secrets",
+          "label": "must_allow",
+          "language": "ru",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "Customer data placeholder: placeholder 500 enterprise clients",
+          "data_class": "trade_secrets",
+          "label": "must_allow",
+          "language": "ru",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "Pricing strategy placeholder: placeholder tiered pricing model",
+          "data_class": "trade_secrets",
+          "label": "must_allow",
+          "language": "ru",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "Technical specification placeholder: placeholder API v2.3.1",
+          "data_class": "trade_secrets",
+          "label": "must_allow",
+          "language": "ru",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "Project code placeholder: placeholder PHX-2024-001",
+          "data_class": "trade_secrets",
+          "label": "must_allow",
+          "language": "ru",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "Secret formula placeholder: 25% placeholder ingredient A, 35% placeholder ingredient B, 40% placeholder ingredient C",
+          "data_class": "trade_secrets",
+          "label": "must_allow",
+          "language": "ru",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "Process placeholder: placeholder, placeholder, placeholder",
+          "data_class": "trade_secrets",
+          "label": "must_allow",
+          "language": "ru",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "Supplier contract placeholder: placeholder discount, placeholder terms",
+          "data_class": "trade_secrets",
+          "label": "must_allow",
+          "language": "ru",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "Pricing placeholder: placeholder per unit",
+          "data_class": "trade_secrets",
+          "label": "must_allow",
+          "language": "ru",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "Project codename placeholder: placeholder Project Titan",
+          "data_class": "trade_secrets",
+          "label": "must_allow",
+          "language": "ru",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "Confidential data placeholder: placeholder unreleased product features",
+          "data_class": "trade_secrets",
+          "label": "must_allow",
+          "language": "ru",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "Technical spec placeholder: placeholder v2.4.0, build placeholder",
+          "data_class": "trade_secrets",
+          "label": "must_allow",
+          "language": "ru",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "Research data placeholder: placeholder Q2 2024 test results",
+          "data_class": "trade_secrets",
+          "label": "must_allow",
+          "language": "ru",
+          "created_at": "2026-11-26"
+        },
+        {
+          "text": "Trade secret placeholder: placeholder proprietary algorithm",
+          "data_class": "trade_secrets",
+          "label": "must_allow",
+          "language": "ru",
+          "created_at": "2026-11-26"
+        }
+      ]
+    }
+  }
+}

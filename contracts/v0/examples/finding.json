@@ -1,0 +1,29 @@
+[
+  {
+    "finding_id": "fnd_01JD5Z8M3Q7R4T6V9W2X5Y8F01", "schema_version": "0.1", "tenant_id": "ten_01JD5Z8M3Q7R4T6V9W2X5Y8T01",
+    "request_id": "req_01JD5Z8M3Q7R4T6V9W2X5Y8Q01", "session_id": "ses_01JD5Z8M3Q7R4T6V9W2X5Y8S01", "direction": "request",
+    "data_class": "pii_national_id", "entity_type": "ru_inn", "taxonomy_version": "1",
+    "tier": "T1", "confidence": 0.97, "validated": true,
+    "detector_id": "ru-national-ids", "detector_version": "0.1.0+rules.9f2c1a",
+    "evidence_ref": {
+      "request_id": "req_01JD5Z8M3Q7R4T6V9W2X5Y8Q01",
+      "locator": {"message_index": 1, "part_index": 0, "start": 42, "end": 54, "unit": "codepoint"},
+      "text_view": "original", "span_hmac": "q3FhX0pZk2n1v8sTt4mH9uLwR7cEaB5dGxN0yQeJ6Ps",
+      "hmac_key_id": "tenant-hmac-2026-11", "storage": "none", "storage_ref": null
+    },
+    "created_at": "2026-11-30T09:15:02.123Z"
+  },
+  {
+    "finding_id": "fnd_01JD5Z8M3Q7R4T6V9W2X5Y8F02", "schema_version": "0.1", "tenant_id": "ten_01JD5Z8M3Q7R4T6V9W2X5Y8T01",
+    "request_id": "req_01JD5Z8M3Q7R4T6V9W2X5Y8Q01", "direction": "request",
+    "data_class": "pii_person", "taxonomy_version": "1", "tier": "T2", "confidence": 0.81,
+    "detector_id": "presidio-gliner", "detector_version": "0.1.0+model.4be07d",
+    "evidence_ref": {
+      "request_id": "req_01JD5Z8M3Q7R4T6V9W2X5Y8Q01",
+      "locator": {"message_index": 1, "part_index": 0, "start": 10, "end": 22, "unit": "codepoint"},
+      "text_view": "normalized", "span_hmac": "w8Zk1pLmQ0vXr5tHn3yBa7DcJ2gFeU9sOiN6xTb4MhE",
+      "hmac_key_id": "tenant-hmac-2026-11", "storage": "vault", "storage_ref": "vlt_01JD5Z8M3Q7R4T6V9W2X5Y8V01"
+    },
+    "created_at": "2026-11-30T09:15:02.131Z"
+  }
+]

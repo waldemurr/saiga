@@ -1,0 +1,130 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.saiga.local/v0/rule.schema.json",
+  "title": "Rule",
+  "description": "One match -> action entry of a Policy version. Separate entity (A5). rule_id is globally unique: publishing a new policy version copies rules with NEW rule_ids; rule_key is the stable cross-version identity used by dashboards. Rules of a published version are immutable.",
+  "type": "object",
+  "required": [
+    "rule_id",
+    "rule_key",
+    "schema_version",
+    "policy_id",
+    "policy_version",
+    "ordinal",
+    "enabled",
+    "match",
+    "action",
+    "risk_tier"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "rule_id": {
+      "$ref": "common.schema.json#/$defs/RuleId"
+    },
+    "schema_version": {
+      "$ref": "common.schema.json#/$defs/SchemaVersion"
+    },
+    "policy_id": {
+      "$ref": "common.schema.json#/$defs/PolicyId"
+    },
+    "policy_version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "ordinal": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Evaluation order; first matching rule per finding wins."
+    },
+    "enabled": {
+      "type": "boolean"
+    },
+    "match": {
+      "type": "object",
+      "required": [
+        "data_classes"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "data_classes": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "common.schema.json#/$defs/DataClass"
+          }
+        },
+        "entity_types": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string"
+          }
+        },
+        "min_confidence": {
+          "$ref": "common.schema.json#/$defs/Confidence"
+        },
+        "directions": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "common.schema.json#/$defs/Direction"
+          }
+        },
+        "detector_ids": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string"
+          }
+        },
+        "min_label_rank": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Rule applies only when the request label rank >= this (B4: labels come from the company)."
+        },
+        "providers": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string"
+          },
+          "description": "Restrict to destination providers, e.g. kimi, gpt."
+        }
+      }
+    },
+    "action": {
+      "type": "string",
+      "enum": [
+        "allow",
+        "pseudonymize",
+        "mask",
+        "remove",
+        "warn",
+        "block"
+      ]
+    },
+    "mode_override": {
+      "$ref": "common.schema.json#/$defs/Mode"
+    },
+    "risk_tier": {
+      "$ref": "common.schema.json#/$defs/RiskTier"
+    },
+    "reason_message_key": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_.]{1,80}$"
+    },
+    "review_by": {
+      "$ref": "common.schema.json#/$defs/Date"
+    },
+    "ext": {
+      "$ref": "common.schema.json#/$defs/Ext"
+    },
+    "rule_key": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_-]{1,60}$",
+      "description": "Stable slug across policy versions, e.g. block-credentials."
+    }
+  }
+}

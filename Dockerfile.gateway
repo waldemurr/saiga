@@ -1,0 +1,25 @@
+FROM python:3.13-slim
+
+WORKDIR /app
+
+# Install dependencies
+COPY pyproject.toml ./
+RUN pip install --no-cache-dir -e .
+
+# Copy application code
+COPY gateway/ ./gateway/
+COPY contracts/ ./contracts/
+COPY policy/ ./policy/
+COPY vault/ ./vault/
+COPY db/ ./db/
+COPY detection/ ./detection/
+
+# Create non-root user
+RUN useradd -m -u 1000 appuser && chown -R appuser:appuser /app
+USER appuser
+
+# Expose gateway port
+EXPOSE 8000
+
+# Run gateway
+CMD ["python", "-m", "uvicorn", "gateway.main:app", "--host", "0.0.0.0", "--port", "8000"]

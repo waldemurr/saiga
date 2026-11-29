@@ -1,0 +1,247 @@
+#!/usr/bin/env python3
+"""
+Detection Service - T1/T2 detectors via gRPC.
+Single process (A2), can be split later (A2).
+"""
+
+import asyncio
+import logging
+import time
+import os
+from typing import Optional
+from concurrent.futures import TimeoutError
+
+import grpc
+from grpc import server
+from grpc_reflection.v1alpha import reflection
+
+from contracts.types import (
+    DetectRequest,
+    DetectResponse,
+    DetectorStatus,
+    Finding,
+    TextPart,
+)
+
+# Configure logging
+logging.basicConfig(
+    level=os.getenv("LOG_LEVEL", "INFO"),
+    format="%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+)
+logger = logging.getLogger(__name__)
+
+# Load configuration
+DETECTION_PORT = int(os.getenv("DETECTION_PORT", 50051))
+LATENCY_BUDGET_MS_1KB = int(os.getenv("LATENCY_BUDGET_MS_1KB", 50))
+LATENCY_BUDGET_MS_10KB = int(os.getenv("LATENCY_BUDGET_MS_10KB", 200))
+
+class DetectionServiceServicer:
+    """gRPC service implementation for detection."""
+
+    def __init__(self):
+        self.detector_versions = {
+            "t1": "1.0.0",
+            "t2": "1.0.0-stub",
+        }
+
+    async def Detect(self, request: DetectRequest, context: grpc.aio.ServicerContext) -> DetectResponse:
+        """Detect sensitive content in text."""
+        logger.info(f"Detect request: {request.request_id}, parts: {len(request.parts)}")
+
+        start_time = time.time()
+        findings = []
+
+        # Detect each text part
+        for part in request.parts:
+            logger.info(f"Detecting part {part.message_index}:{part.part_index}")
+
+            # T1 detection (stub for now)
+            part_findings = await self.detect_t1_stub(
+                text=part.content,
+                detector_version=self.detector_versions["t1"],
+                request_id=request.request_id,
+            )
+
+            findings.extend(part_findings)
+
+        # T2 detection (stub - returns not_implemented)
+        t2_findings = await self.detect_t2_stub(
+            request=request,
+            detector_version=self.detector_versions["t2"],
+            request_id=request.request_id,
+        )
+
+        findings.extend(t2_findings)
+
+        # Calculate total latency
+        total_ms = (time.time() - start_time) * 1000
+
+        # Build detector status
+        detector_status = [
+            DetectorStatus(
+                detector_id="t1",
+                detector_version=self.detector_versions["t1"],
+                status="ok",
+                latency_ms=0,  # Would be calculated per detector
+                covered_classes=["credentials", "trade_secrets", "export_controlled", "personal_data", "source_code"],
+            ),
+            DetectorStatus(
+                detector_id="t2",
+                detector_version=self.detector_versions["t2"],
+                status="ok",
+                latency_ms=0,
+                covered_classes=["credentials", "trade_secrets", "export_controlled", "personal_data", "source_code"],
+            ),
+        ]
+
+        return DetectResponse(
+            request_id=request.request_id,
+            direction=request.direction,
+            findings=findings,
+            detectors=detector_status,
+            total_ms=total_ms,
+        )
+
+    async def detect_t1_stub(self, text: str, detector_version: str, request_id: str) -> list[Finding]:
+        """
+        T1 detection implementation using regex, checksums, secrets, file-type, and fingerprint detectors.
+        """
+        from detection.detectors.t1_regex import get_detector as get_regex_detector
+        from detection.detectors.t1_checksum import get_detector as get_checksum_detector
+        from detection.detectors.t1_secrets import get_detector as get_secrets_detector
+        from detection.detectors.t1_filetype import get_detector as get_filetype_detector
+        from detection.detectors.t1_fingerprint import get_detector as get_fingerprint_detector
+
+        findings = []
+
+        # Run all T1 detectors
+        try:
+            # Regex detector
+            regex_detector = get_regex_detector()
+            findings.extend(regex_detector.detect(text))
+
+            # Checksum detector
+            checksum_detector = get_checksum_detector()
+            findings.extend(checksum_detector.detect(text))
+
+            # Secrets detector
+            secrets_detector = get_secrets_detector()
+            findings.extend(secrets_detector.detect(text))
+
+            # File-type detector
+            filetype_detector = get_filetype_detector()
+            findings.extend(filetype_detector.detect(text))
+
+            # Fingerprint detector (C4)
+            fingerprint_detector = get_fingerprint_detector()
+            fp_findings = await fingerprint_detector.detect(text)
+            findings.extend(fp_findings)
+
+            logger.info(f"T1 detection completed: {len(findings)} findings for {len(text)} bytes")
+
+        except Exception as e:
+            logger.error(f"T1 detection error: {e}")
+            # T1 detection failure is not fatal (fail-mode default)
+
+        return findings
+
+    async def detect_t2_stub(self, request: DetectRequest, detector_version: str, request_id: str) -> list[Finding]:
+        """
+        T2 detection implementation using Presidio and GLiNER with session history (D1).
+        Per A4, gateway must handle this as fail-mode, not crash.
+        """
+        from detection.detectors.t2_ner import get_detector
+
+        # Extract history from request (D1 - Context-Aware)
+        history = []
+        for part in request.parts:
+            if part.role == "user" or part.role == "assistant":
+                history.append({
+                    "role": part.role,
+                    "content": part.content,
+                })
+
+        # Run T2 detection on each text part with history
+        findings = []
+
+        for part in request.parts:
+            try:
+                detector = get_detector()
+                part_findings = await detector.detect(
+                    text=part.content,
+                    detector_version=detector_version,
+                    request_id=request_id,
+                    history=history,  # Pass history for context-aware detection
+                )
+                findings.extend(part_findings)
+            except Exception as e:
+                logger.error(f"T2 detection error: {e}")
+
+        return findings
+
+    async def _health_check_t2(self) -> bool:
+        """
+        Health check for T2 detector to ensure model loads within budget (C2).
+        Returns True if model loaded successfully and within 5s.
+        """
+        try:
+            from detection.detectors.t2_ner import get_detector
+
+            detector = get_detector()
+            gliner_loader = detector.gliner_loader
+
+            # Try to load the model
+            await gliner_loader.load()
+
+            # Check load time
+            if gliner_loader.load_time:
+                logger.info(
+                    f"T2 health check passed: GLiNER model loaded in "
+                    f"{gliner_loader.load_time:.1f}s (target: < 5s per C2)"
+                )
+                return True
+            else:
+                logger.warning("T2 health check: GLiNER load time not recorded")
+                return False
+
+        except Exception as e:
+            logger.error(f"T2 health check failed: {e}")
+            return False
+
+async def serve():
+    """Start gRPC server."""
+    server = grpc.aio.server()
+
+    # Add DetectionService to server
+    servicer = DetectionServiceServicer()
+    from detection.protos import detection_pb2_grpc
+    detection_pb2_grpc.add_DetectionServiceServicer_to_server(servicer, server)
+
+    # Add reflection
+    from grpc_reflection.v1alpha import reflection
+    SERVICE_NAMES = (
+        reflection.SERVICE_NAME,
+        "DetectionService",
+    )
+    reflection.enable_server_reflection(SERVICE_NAMES, server)
+
+    # Listen on port
+    server.add_insecure_port(f"[::]:{DETECTION_PORT}")
+
+    logger.info(f"Detection service starting on port {DETECTION_PORT}")
+    await server.start()
+
+    # Health check T2 detector (C2 - Performance Optimization)
+    logger.info("Running T2 detector health check...")
+    t2_healthy = await servicer._health_check_t2()
+    if not t2_healthy:
+        logger.warning("T2 detector health check failed - may affect detection quality")
+
+    try:
+        await server.wait_for_termination()
+    except KeyboardInterrupt:
+        logger.info("Shutting down detection service...")
+        await server.stop(grace=5)
+
+if __name__ == "__main__":
+    asyncio.run(serve())

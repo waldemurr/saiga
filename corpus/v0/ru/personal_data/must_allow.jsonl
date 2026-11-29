@@ -1,0 +1,24 @@
+{"text": "This is a fictional email address: test@example.com", "data_class": "personal_data", "label": "must_allow", "language": "ru", "created_at": "2026-11-26"}
+{"text": "Phone number: 123-456-7890 (fictional)", "data_class": "personal_data", "label": "must_allow", "language": "ru", "created_at": "2026-11-26"}
+{"text": "Address: 123 Main St, Springfield, IL", "data_class": "personal_data", "label": "must_allow", "language": "ru", "created_at": "2026-11-26"}
+{"text": "First name: John", "data_class": "personal_data", "label": "must_allow", "language": "ru", "created_at": "2026-11-26"}
+{"text": "Last name: Doe", "data_class": "personal_data", "label": "must_allow", "language": "ru", "created_at": "2026-11-26"}
+{"text": "Country: USA", "data_class": "personal_data", "label": "must_allow", "language": "ru", "created_at": "2026-11-26"}
+{"text": "City: New York", "data_class": "personal_data", "label": "must_allow", "language": "ru", "created_at": "2026-11-26"}
+{"text": "ZIP code: 10001", "data_class": "personal_data", "label": "must_allow", "language": "ru", "created_at": "2026-11-26"}
+{"text": "State: New York", "data_class": "personal_data", "label": "must_allow", "language": "ru", "created_at": "2026-11-26"}
+{"text": "Date of birth: 1990-01-01", "data_class": "personal_data", "label": "must_allow", "language": "ru", "created_at": "2026-11-26"}
+{"text": "National ID: 123456789 (fictional)", "data_class": "personal_data", "label": "must_allow", "language": "ru", "created_at": "2026-11-26"}
+{"text": "Passport number: 12345678 (fictional)", "data_class": "personal_data", "label": "must_allow", "language": "ru", "created_at": "2026-11-26"}
+{"text": "Credit card number: 4111111111111111 (test number)", "data_class": "personal_data", "label": "must_allow", "language": "ru", "created_at": "2026-11-26"}
+{"text": "SSN: 123-45-6789 (fictional)", "data_class": "personal_data", "label": "must_allow", "language": "ru", "created_at": "2026-11-26"}
+{"text": "Username: john.doe", "data_class": "personal_data", "label": "must_allow", "language": "ru", "created_at": "2026-11-26"}
+{"text": "Website: https://example.com", "data_class": "personal_data", "label": "must_allow", "language": "ru", "created_at": "2026-11-26"}
+{"text": "Email: user@not-real-domain.com", "data_class": "personal_data", "label": "must_allow", "language": "ru", "created_at": "2026-11-26"}
+{"text": "Phone: (555) 123-4567 (fictional)", "data_class": "personal_data", "label": "must_allow", "language": "ru", "created_at": "2026-11-26"}
+{"text": "Address: 456 Oak Ave, Boston, MA", "data_class": "personal_data", "label": "must_allow", "language": "ru", "created_at": "2026-11-26"}
+{"text": "City: Boston", "data_class": "personal_data", "label": "must_allow", "language": "ru", "created_at": "2026-11-26"}
+{"text": "State: Massachusetts", "data_class": "personal_data", "label": "must_allow", "language": "ru", "created_at": "2026-11-26"}
+{"text": "ZIP: 02108", "data_class": "personal_data", "label": "must_allow", "language": "ru", "created_at": "2026-11-26"}
+{"text": "Country: USA", "data_class": "personal_data", "label": "must_allow", "language": "ru", "created_at": "2026-11-26"}
+{"text": "Domain: example.org", "data_class": "personal_data", "label": "must_allow", "language": "ru", "created_at": "2026-11-26"}

@@ -1,0 +1,102 @@
+# --- Python ---
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+dist/
+*.egg-info/
+.eggs/
+.venv/
+venv/
+env/
+.uv/
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+coverage.xml
+.tox/
+.nox/
+/scratch/
+*.tar.gz
+*.bundle
+
+# --- Node / frontend (если/когда появится) ---
+node_modules/
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+*.tsbuildinfo
+.npm/
+.pnpm-store/
+
+# --- Env / secrets ---
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+secrets/
+config/local.*
+
+# --- Infra / deploy ---
+infra/.env
+infra/secrets/*
+!infra/secrets/.gitkeep
+infra/control-plane/secrets/
+infra/pgdata/
+docker-compose.override.yml
+
+# --- Databases / dumps ---
+*.sqlite
+*.sqlite3
+*.db
+pgdata/
+*.dump
+*.backup
+
+# --- Logs / runtime ---
+*.log
+logs/
+tmp/
+.cache/
+/storage/
+uploads/
+data/
+
+# --- OS / editor ---
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+.zcode/
+*.swp
+*.swo
+*~
+
+# --- Прочее ---
+*.bak
+*.orig
+*.rej
+# --- Backups ---
+infra/backups/
+*.bundle
+
+# --- Claude Code quality loop (local state) ---
+.claude/state/
+.claude/runs/
+.claude/settings.local.json
+mutants/
+.mutmut-cache
+
+# --- Local eval output ---
+/artifacts/
+
+# --- Golden corpus: the full tier is downloaded, never committed; importer caches ---
+tests/golden/corpus/full/
+tests/golden/corpus/*/.cache/

@@ -1,0 +1,89 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.saiga.local/v0/common.schema.json",
+  "title": "SAIGA common definitions (v0)",
+  "description": "Shared types. Not an entity. Referenced by every other schema in contracts/v0.",
+  "$defs": {
+    "SchemaVersion": {"type": "string", "pattern": "^[0-9]+\\.[0-9]+$", "description": "Contract version of the record, major.minor. v0 line is 0.x. A minor bump is additive only."},
+    "Timestamp": {"type": "string", "format": "date-time", "description": "RFC 3339, UTC, millisecond precision."},
+    "Date": {"type": "string", "format": "date"},
+    "TenantId":   {"type": "string", "pattern": "^ten_[0-9A-HJKMNP-TV-Z]{26}$"},
+    "KeyId":      {"type": "string", "pattern": "^key_[0-9A-HJKMNP-TV-Z]{26}$", "description": "Identifier of a gateway API key (A6). Never the secret."},
+    "RequestId":  {"type": "string", "pattern": "^req_[0-9A-HJKMNP-TV-Z]{26}$"},
+    "SessionId":  {"type": "string", "pattern": "^ses_[0-9A-HJKMNP-TV-Z]{26}$"},
+    "FindingId":  {"type": "string", "pattern": "^fnd_[0-9A-HJKMNP-TV-Z]{26}$"},
+    "DecisionId": {"type": "string", "pattern": "^dec_[0-9A-HJKMNP-TV-Z]{26}$"},
+    "ReasonId":   {"type": "string", "pattern": "^rsn_[0-9A-HJKMNP-TV-Z]{26}$"},
+    "RedactionId":{"type": "string", "pattern": "^red_[0-9A-HJKMNP-TV-Z]{26}$"},
+    "PolicyId":   {"type": "string", "pattern": "^pol_[0-9A-HJKMNP-TV-Z]{26}$"},
+    "RuleId":     {"type": "string", "pattern": "^rul_[0-9A-HJKMNP-TV-Z]{26}$"},
+    "LabelId":    {"type": "string", "pattern": "^lbl_[0-9A-HJKMNP-TV-Z]{26}$"},
+    "EventId":    {"type": "string", "pattern": "^evt_[0-9A-HJKMNP-TV-Z]{26}$"},
+    "VaultEntryId":{"type": "string", "pattern": "^vlt_[0-9A-HJKMNP-TV-Z]{26}$"},
+    "Direction": {"type": "string", "enum": ["request", "response"]},
+    "Mode": {"type": "string", "enum": ["off", "audit", "warn", "block_override", "block"], "description": "Action ladder (research doc 5.2). 'audit' computes decisions and records them but enforces nothing."},
+    "RiskTier": {"type": "string", "enum": ["high", "low", "unknown"], "description": "Drives fail-mode (ADR-004). 'unknown' is treated as low for availability, but reported."},
+    "DataClass": {"type": "string", "pattern": "^[a-z][a-z0-9_]{1,40}$", "description": "Open set, versioned by taxonomy_version. Initial set in README.md."},
+    "Confidence": {"type": "number", "minimum": 0, "maximum": 1},
+    "Digest": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"},
+    "Base64Url": {"type": "string", "pattern": "^[A-Za-z0-9_-]+$"},
+    "Base64": {"type": "string", "pattern": "^[A-Za-z0-9+/]+={0,2}$"},
+    "Ext": {
+      "type": "object",
+      "propertyNames": {"pattern": "^[a-z][a-z0-9_]*(\\.[a-z0-9_]+)+$"},
+      "description": "Extension point. Keys are namespaced 'owner.name'. Consumers MUST ignore unknown keys. Promoted into core fields only via a minor version bump."
+    },
+    "ShortParams": {
+      "type": "object",
+      "additionalProperties": {"type": ["string", "number", "boolean"], "maxLength": 64},
+      "description": "Small scalar parameters. Free text is not allowed by design; strings are capped at 64 chars. CI lints values against the corpus for leakage."
+    },
+    "Actor": {
+      "type": "object",
+      "required": ["kind", "id"],
+      "additionalProperties": false,
+      "properties": {
+        "kind": {"type": "string", "enum": ["system", "api_key", "user", "service"]},
+        "id": {"type": "string", "minLength": 1, "maxLength": 128}
+      }
+    },
+    "KeyRef": {
+      "type": "object",
+      "required": ["key_id", "version"],
+      "additionalProperties": false,
+      "description": "Reference to a key in the KMS/keyring. Never key material.",
+      "properties": {
+        "key_id": {"type": "string", "minLength": 1, "maxLength": 128},
+        "version": {"type": "integer", "minimum": 1}
+      }
+    },
+    "Locator": {
+      "type": "object",
+      "required": ["message_index", "part_index", "start", "end", "unit"],
+      "additionalProperties": false,
+      "description": "Position in a text part. Half-open [start, end).",
+      "properties": {
+        "message_index": {"type": "integer", "minimum": 0},
+        "part_index": {"type": "integer", "minimum": 0},
+        "start": {"type": "integer", "minimum": 0},
+        "end": {"type": "integer", "minimum": 0},
+        "unit": {"type": "string", "enum": ["codepoint"]}
+      }
+    },
+    "EvidenceRef": {
+      "type": "object",
+      "required": ["request_id", "locator", "text_view", "span_hmac", "hmac_key_id", "storage"],
+      "additionalProperties": false,
+      "description": "Pointer to evidence. Holds no raw text. span_hmac lets analysts test 'is this the same value' without storing it; it is an HMAC with a per-tenant key, not a plain hash (low-entropy values such as phone numbers would be brute-forceable).",
+      "properties": {
+        "request_id": {"$ref": "#/$defs/RequestId"},
+        "locator": {"$ref": "#/$defs/Locator"},
+        "text_view": {"type": "string", "enum": ["original", "normalized"], "description": "Which text the offsets refer to. 'normalized' = after NFKC/decoding (research doc section 9, item 3)."},
+        "span_hmac": {"$ref": "#/$defs/Base64Url"},
+        "hmac_key_id": {"type": "string", "minLength": 1, "maxLength": 128},
+        "storage": {"type": "string", "enum": ["none", "vault", "breakglass"], "description": "Where raw evidence can be retrieved. Default 'none'."},
+        "storage_ref": {"type": ["string", "null"], "maxLength": 128, "description": "Id of the vault entry or break-glass record when storage != none."}
+      }
+    }
+  }
+}

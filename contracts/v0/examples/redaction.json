@@ -1,0 +1,11 @@
+[
+  {"redaction_id": "red_01JD5Z8M3Q7R4T6V9W2X5Y8E01", "schema_version": "0.1", "decision_id": "dec_01JD5Z8M3Q7R4T6V9W2X5Y8D01",
+   "finding_id": "fnd_01JD5Z8M3Q7R4T6V9W2X5Y8F02", "method": "pseudonymize", "status": "skipped_audit", "reversible": true,
+   "placeholder": "<PERSON_7>", "data_class": "pii_person", "vault_entry_id": "vlt_01JD5Z8M3Q7R4T6V9W2X5Y8V01",
+   "locator": {"message_index": 1, "part_index": 0, "start": 10, "end": 20, "unit": "codepoint"},
+   "created_at": "2026-11-30T09:15:02.150Z"},
+  {"redaction_id": "red_01JD5Z8M3Q7R4T6V9W2X5Y8E02", "schema_version": "0.1", "decision_id": "dec_01JD5Z8M3Q7R4T6V9W2X5Y8D02",
+   "method": "restore", "status": "foreign_placeholder", "placeholder": "<PERSON_9>",
+   "locator": {"message_index": 0, "part_index": 0, "start": 88, "end": 98, "unit": "codepoint"},
+   "created_at": "2026-11-30T09:15:03.900Z"}
+]

@@ -1,0 +1,14 @@
+[
+  {"decision_id": "dec_01JD5Z8M3Q7R4T6V9W2X5Y8D01", "schema_version": "0.1", "tenant_id": "ten_01JD5Z8M3Q7R4T6V9W2X5Y8T01",
+   "request_id": "req_01JD5Z8M3Q7R4T6V9W2X5Y8Q01", "session_id": "ses_01JD5Z8M3Q7R4T6V9W2X5Y8S01", "key_id": "key_01JD5Z8M3Q7R4T6V9W2X5Y8K01", "direction": "request",
+   "policy_id": "pol_01JD5Z8M3Q7R4T6V9W2X5Y8P01", "policy_version": 3, "label_id": "lbl_01JD5Z8M3Q7R4T6V9W2X5Y8B01",
+   "mode": "audit", "action": "redact", "enforced": false, "state": "final", "fail_mode_applied": "none",
+   "finding_ids": ["fnd_01JD5Z8M3Q7R4T6V9W2X5Y8F01", "fnd_01JD5Z8M3Q7R4T6V9W2X5Y8F02"], "risk_tier": "high",
+   "latency": {"total_ms": 48.2, "detect_ms": 41.0, "vault_ms": 4.1, "t1_ms": 3.2, "t2_ms": 37.8},
+   "created_at": "2026-11-30T09:15:02.140Z"},
+  {"decision_id": "dec_01JD5Z8M3Q7R4T6V9W2X5Y8D03", "schema_version": "0.1", "tenant_id": "ten_01JD5Z8M3Q7R4T6V9W2X5Y8T01",
+   "request_id": "req_01JD5Z8M3Q7R4T6V9W2X5Y8Q02", "key_id": "key_01JD5Z8M3Q7R4T6V9W2X5Y8K01", "direction": "request",
+   "policy_id": "pol_01JD5Z8M3Q7R4T6V9W2X5Y8P01", "policy_version": 3, "mode": "block", "action": "block", "enforced": true,
+   "state": "final", "fail_mode_applied": "block", "finding_ids": [], "risk_tier": "high",
+   "latency": {"total_ms": 151.0, "detect_ms": 150.0}, "created_at": "2026-11-30T09:20:11.000Z"}
+]

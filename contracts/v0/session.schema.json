@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.saiga.local/v0/session.schema.json",
+  "title": "Session",
+  "description": "A conversation with history (A3). Scope of one vault key and one placeholder namespace. Destroying the session key crypto-shreds every VaultEntry of the session.",
+  "type": "object",
+  "required": ["session_id", "schema_version", "tenant_id", "key_id", "binding", "state", "created_at", "last_activity_at", "expires_at", "turn_count", "vault_key_ref", "placeholder_counters", "policy"],
+  "additionalProperties": false,
+  "properties": {
+    "session_id": {"$ref": "common.schema.json#/$defs/SessionId"},
+    "schema_version": {"$ref": "common.schema.json#/$defs/SchemaVersion"},
+    "tenant_id": {"$ref": "common.schema.json#/$defs/TenantId"},
+    "key_id": {"$ref": "common.schema.json#/$defs/KeyId", "description": "Gateway API key that opened the session. A session is never shared across keys."},
+    "binding": {
+      "type": "object",
+      "required": ["method", "fingerprint"],
+      "additionalProperties": false,
+      "description": "How an incoming request is mapped to this session. Chat clients resend the whole history, so a header is optional.",
+      "properties": {
+        "method": {"type": "string", "enum": ["header", "history_hash"]},
+        "fingerprint": {"$ref": "common.schema.json#/$defs/Base64Url", "description": "header: HMAC of the client-supplied id. history_hash: HMAC of the conversation prefix (system + first user turn)."}
+      }
+    },
+    "state": {"type": "string", "enum": ["active", "expired", "closed", "destroyed"]},
+    "created_at": {"$ref": "common.schema.json#/$defs/Timestamp"},
+    "last_activity_at": {"$ref": "common.schema.json#/$defs/Timestamp"},
+    "expires_at": {"$ref": "common.schema.json#/$defs/Timestamp"},
+    "closed_at": {"$ref": "common.schema.json#/$defs/Timestamp"},
+    "turn_count": {"type": "integer", "minimum": 0},
+    "vault_key_ref": {"$ref": "common.schema.json#/$defs/KeyRef"},
+    "placeholder_counters": {"type": "object", "propertyNames": {"pattern": "^[A-Z][A-Z0-9_]{1,30}$"}, "additionalProperties": {"type": "integer", "minimum": 0}, "description": "Next ordinal per placeholder class, e.g. {\"PERSON\": 8}."},
+    "policy": {
+      "type": "object",
+      "required": ["policy_id", "policy_version"],
+      "additionalProperties": false,
+      "description": "Policy version in force when the session was opened or last re-resolved.",
+      "properties": {"policy_id": {"$ref": "common.schema.json#/$defs/PolicyId"}, "policy_version": {"type": "integer", "minimum": 1}}
+    },
+    "ext": {"$ref": "common.schema.json#/$defs/Ext"}
+  }
+}
