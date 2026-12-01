@@ -29,6 +29,7 @@ services:
     environment:
       VAULT_PORT: ${VAULT_PORT_CONTAINER}
       VAULT_DB_URL: ${VAULT_DB_URL}
+      DATABASE_URL: ${DATABASE_URL}
       VAULT_TTL_SECONDS: ${VAULT_TTL_SECONDS}
       DEFAULT_RESTORE_POLICY: warn
       LOG_LEVEL: ${LOG_LEVEL}
@@ -38,7 +39,7 @@ services:
         condition: service_healthy
     restart: unless-stopped
     healthcheck:
-      test: [ "CMD", "curl", "-f", "http://localhost:${VAULT_PORT_CONTAINER}/health" ]
+      test: [ "CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:${VAULT_PORT_CONTAINER}/health', timeout=3)" ]
       interval: 10s
       timeout: 5s
       retries: 3
@@ -59,16 +60,43 @@ services:
       LATENCY_BUDGET_MS_10KB: ${LATENCY_BUDGET_MS_10KB}
       LOG_LEVEL: ${LOG_LEVEL}
       DATABASE_URL: ${DATABASE_URL}
+      EVENTS_DB_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:${POSTGRES_PORT_CONTAINER}/${POSTGRES_DB}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     depends_on:
       postgres:
         condition: service_healthy
     restart: unless-stopped
     healthcheck:
-      test: [ "CMD-SHELL", "python -c \"import grpc; channel = grpc.insecure_channel('localhost:${DETECTION_PORT_CONTAINER}'); try: grpc.channel_ready_future(channel).result(timeout=2); print('OK') except: exit(1)\"" ]
+      test: [ "CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:${DETECTION_PORT_CONTAINER}/health', timeout=3)" ]
       interval: 15s
       timeout: 5s
       retries: 3
       start_period: 30s
+    networks:
+      - saiga-net
+
+  judge:
+    build:
+      context: .
+      dockerfile: Dockerfile.judge
+    container_name: saiga-judge
+    ports:
+      - "${JUDGE_PORT_HOST:-8207}:8007"
+    environment:
+      JUDGE_LLM_URL: ${JUDGE_LLM_URL:-http://host.docker.internal:8006}
+      JUDGE_LLM_MODEL: ${JUDGE_LLM_MODEL:-Qwen3.8-27B}
+      JUDGE_TIMEOUT_S: ${JUDGE_TIMEOUT_S:-8}
+      LOG_LEVEL: ${LOG_LEVEL}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    restart: unless-stopped
+    healthcheck:
+      test: [ "CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8007/health', timeout=5)" ]
+      interval: 15s
+      timeout: 6s
+      retries: 3
+      start_period: 10s
     networks:
       - saiga-net
 
@@ -82,6 +110,11 @@ services:
     environment:
       GATEWAY_PORT: ${GATEWAY_PORT_CONTAINER}
       DETECTION_SERVICE_URL: ${DETECTION_SERVICE_URL}
+      JUDGE_SERVICE_URL: http://judge:8007
+      COPILOT_LLM_URL: ${JUDGE_LLM_URL:-http://host.docker.internal:8006}
+      COPILOT_LLM_MODEL: ${JUDGE_LLM_MODEL:-Qwen3.8-27B}
+      JUDGE_GREY_ZONE_LOW: ${JUDGE_GREY_ZONE_LOW:-0.4}
+      JUDGE_GREY_ZONE_HIGH: ${JUDGE_GREY_ZONE_HIGH:-0.75}
       VAULT_SERVICE_URL: http://vault:${VAULT_PORT_CONTAINER}
       VAULT_TTL_SECONDS: ${VAULT_TTL_SECONDS}
       FAIL_MODE_DEFAULT: ${FAIL_MODE_DEFAULT}
@@ -91,6 +124,9 @@ services:
       API_KEY_2: ${API_KEY_2}
       LOG_LEVEL: ${LOG_LEVEL}
       DATABASE_URL: ${DATABASE_URL}
+      EVENTS_DB_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:${POSTGRES_PORT_CONTAINER}/${POSTGRES_DB}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     depends_on:
       postgres:
         condition: service_healthy
@@ -100,7 +136,7 @@ services:
         condition: service_healthy
     restart: unless-stopped
     healthcheck:
-      test: [ "CMD", "curl", "-f", "http://localhost:${GATEWAY_PORT_CONTAINER}/health" ]
+      test: [ "CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:${GATEWAY_PORT_CONTAINER}/health', timeout=3)" ]
       interval: 10s
       timeout: 5s
       retries: 3

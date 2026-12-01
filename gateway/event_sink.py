@@ -45,7 +45,7 @@ class EventSink:
                 schema_version=event.schema_version,
                 type=event.type,
                 severity=event.severity,
-                occurred_at=datetime.fromisoformat(event.occurred_at),
+                occurred_at=event.occurred_at if isinstance(event.occurred_at, datetime) else datetime.fromisoformat(str(event.occurred_at)),
                 tenant_id=event.tenant_id,
                 actor_json=event.actor,
                 raw_text=event.raw_text,
@@ -101,17 +101,22 @@ class EventSink:
 
             session.add(db_decision)
 
-            # Create findings
-            for finding in findings:
+            # Create findings (contract dicts or objects)
+            for finding in findings or []:
+                if isinstance(finding, dict):
+                    f_get = finding.get
+                else:
+                    f_get = lambda name, default=None: getattr(finding, name, default)  # noqa: E731
+                evidence = f_get("evidence_ref", {}) or {}
                 db_finding = FindingDB(
-                    finding_id=finding.id,
+                    finding_id=f_get("finding_id") or f"find_{decision_id}_{len(findings or [])}",
                     decision_id=decision_id,
-                    data_class=finding.data_class,
-                    detector=finding.detector,
-                    detector_version=finding.detector_version,
-                    confidence=finding.confidence,
-                    evidence_ref=finding.evidence_ref,
-                    spans_json=finding.spans,
+                    data_class=f_get("data_class", "unknown"),
+                    detector=f_get("detector_id", "t1"),
+                    detector_version=f_get("detector_version", "1.0.0"),
+                    confidence=f_get("confidence", 0.0),
+                    evidence_ref=str(evidence)[:64] or "none",
+                    spans_json=evidence.get("spans"),
                 )
 
                 session.add(db_finding)

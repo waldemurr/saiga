@@ -7,7 +7,8 @@ import time
 from datetime import datetime, timedelta
 from typing import Optional
 
-from sqlalchemy import select, update, func, Column
+from sqlalchemy import select, update, func, Column, Integer, String, DateTime
+from db import Base
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from vault.interface import VaultEntry, VaultInterface
@@ -213,7 +214,7 @@ class PostgresVault(VaultInterface):
             logger.error(f"Vault health check failed: {e}")
             return False
 
-    async def _get_session(self) -> AsyncSession:
+    def _get_session(self) -> AsyncSession:
         """Get a database session."""
         from db import AsyncSessionLocal
 
@@ -223,21 +224,9 @@ class PostgresVault(VaultInterface):
 async def create_vault_tables():
     """Create vault tables (for initialization)."""
     from db import engine, Base
-    from db.models import VaultEntry as VaultEntryDB
+    import db.models  # noqa: F401 - register all tables on the metadata
 
     async with engine.begin() as conn:
         await conn.run_sync(Base.metadata.create_all)
 
 
-class VaultEntryDB(Base):
-    """Database model for vault entries."""
-    __tablename__ = 'vault_entries'
-
-    id = Column(Integer, primary_key=True, autoincrement=True)
-    session_id = Column(String(64), nullable=False, index=True)
-    entity_id = Column(String(512), nullable=False)  # Encrypted
-    working_token = Column(String(128), nullable=False, unique=True, index=True)
-    restore_policy = Column(String(32), nullable=False, default='warn')
-    ttl = Column(Integer, nullable=False, default=3600)
-    created_at = Column(DateTime(timezone=True), nullable=False, server_default=func.now())
-    expires_at = Column(DateTime(timezone=True), nullable=False)

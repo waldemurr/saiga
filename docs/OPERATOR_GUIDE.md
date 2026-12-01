@@ -1274,3 +1274,80 @@ curl http://localhost:8000/ready
 
 **Last Updated:** 2026-11-26 (Fifth Executable Slice)
 **Maintainer:** SAIGA Team
+
+## Local LLM Judge (E5) — Slice 6
+
+The judge service re-evaluates grey-zone T2 findings (confidence 0.4–0.75) with a fully
+local LLM, so no data leaves the deployment.
+
+### Configuration
+
+```bash
+# .env
+JUDGE_LLM_URL=http://host.docker.internal:8006   # llama.cpp endpoint
+JUDGE_LLM_MODEL=Qwen3.8-27B
+JUDGE_TIMEOUT_S=8
+JUDGE_GREY_ZONE_LOW=0.4
+JUDGE_GREY_ZONE_HIGH=0.75
+```
+
+### Starting
+
+```bash
+# 1. Start the LLM server on the host (llama.cpp or compatible)
+llama-server -m models/Qwen3.8-27B.gguf --port 8006
+
+# 2. Start the stack (judge service included)
+docker compose up -d
+
+# 3. Verify
+curl http://localhost:8207/health
+```
+
+### Manual judge calls
+
+```bash
+curl -X POST http://localhost:8207/judge \
+  -H "Content-Type: application/json" \
+  -d '{"request_id":"req_1","text":"Project Nightingale demo slipped","candidate_class":"trade_secrets"}'
+```
+
+Verdict format: `{"is_sensitive": bool, "data_class": str, "confidence": float, "reasoning": str}`.
+Judge failures are fail-open: the original finding stands.
+
+## Data-Class Classifier (D1/B4) — Slice 6
+
+Fine-tune the DistilBERT multi-label classifier over your corpus:
+
+```bash
+uv run python corpus/fine_tune_classifier.py \
+  --corpus corpus/v0 --out corpus/models/t2_classifier --epochs 3
+```
+
+Records are `{"text": "...", "labels": ["credentials", ...]}` in `corpus/v0/*.jsonl`.
+Without a trained model on disk the classifier runs in passthrough mode (no findings).
+Threshold: `T2_CLASSIFIER_THRESHOLD` (default 0.55).
+
+## Analyst Copilot (B5, Slice 6)
+
+Open `http://localhost:8200/copilot` and ask questions like
+"What was blocked in the last 24 hours?" or "What data classes are detected most?"
+
+- Answers come from a **fixed set of read-only aggregate SQL queries** — no free-form SQL,
+  no raw text (A5). The local LLM only summarizes the returned rows.
+- Programmatic API:
+
+```bash
+curl -X POST http://localhost:8200/copilot/api/ask \
+  -H "Content-Type: application/json" \
+  -d '{"question":"What data classes are detected most?"}'
+```
+
+Returns `{question, intent, rows, summary, latency_ms}`.
+
+### Copilot troubleshooting
+
+- **"LLM summary unavailable"** — the gateway container cannot reach `COPILOT_LLM_URL`
+  (default `host.docker.internal:8006`). Ensure the LLM server runs on the host.
+- **Empty rows** — analytics tables are empty; run some requests through the gateway first.
+  The aggregator uses `EVENTS_DB_URL`, derived from `DATABASE_URL` if unset.

@@ -62,7 +62,14 @@ class DetectionServiceServicer:
                 request_id=request.request_id,
             )
 
-            findings.extend(part_findings)
+            findings.extend(
+                self._normalize_findings(
+                    part_findings,
+                    request=request,
+                    part=part,
+                    tier="T1",
+                )
+            )
 
         # T2 detection (stub - returns not_implemented)
         t2_findings = await self.detect_t2_stub(
@@ -71,8 +78,14 @@ class DetectionServiceServicer:
             request_id=request.request_id,
         )
 
-        findings.extend(t2_findings)
-
+        findings.extend(
+            self._normalize_findings(
+                t2_findings,
+                request=request,
+                part=None,
+                tier="T2",
+            )
+        )
         # Calculate total latency
         total_ms = (time.time() - start_time) * 1000
 
@@ -101,6 +114,78 @@ class DetectionServiceServicer:
             detectors=detector_status,
             total_ms=total_ms,
         )
+
+    def _normalize_findings(
+        self,
+        raw_findings: list,
+        request: DetectRequest,
+        part: Optional[TextPart],
+        tier: str,
+    ) -> list[Finding]:
+        """
+        Convert detector-local finding objects (dataclasses or dicts) into
+        contract Finding models, carrying span offsets in evidence_ref.
+        """
+        normalized = []
+        for raw in raw_findings or []:
+            try:
+                # Already a contract Finding
+                if isinstance(raw, Finding):
+                    normalized.append(raw)
+                    continue
+
+                # Detector-local dataclass or dict
+                def _get(obj, name, default=None):
+                    if isinstance(obj, dict):
+                        return obj.get(name, default)
+                    return getattr(obj, name, default)
+
+                spans = _get(raw, "spans", [])
+                reason = _get(raw, "reason", "")
+                detector_id = _get(raw, "detector_id", f"t{'1' if tier == 'T1' else '2'}")
+
+                def _span_pair(s):
+                    if isinstance(s, dict):
+                        return [s.get("start", 0), s.get("end", 0)]
+                    if isinstance(s, (list, tuple)):
+                        return [int(s[0]), int(s[1])]
+                    start = getattr(s, "start", 0)
+                    end = getattr(s, "end", 0)
+                    return [int(start), int(end)]
+
+                evidence = {
+                    "spans": [_span_pair(s) for s in (spans or [])],
+                }
+                if reason:
+                    evidence["reason"] = reason
+                if part is not None:
+                    evidence["message_index"] = part.message_index
+                    evidence["part_index"] = part.part_index
+
+                normalized.append(
+                    Finding(
+                        finding_id=f"find_{request.request_id}_{len(normalized)}",
+                        tenant_id=request.tenant_id,
+                        request_id=request.request_id,
+                        session_id=request.session_id,
+                        direction=request.direction,
+                        data_class=_get(raw, "data_class", "unknown"),
+                        entity_type=_get(raw, "entity_type"),
+                        tier=tier,
+                        confidence=float(_get(raw, "confidence", 0.0)),
+                        validated=False,
+                        detector_id=str(detector_id),
+                        detector_version=self.detector_versions.get(
+                            "t1" if tier == "T1" else "t2", "1.0.0"
+                        ),
+                        evidence_ref=evidence,
+                        ext={"source_text": _get(raw, "source_text")},
+                    )
+                )
+            except Exception as e:
+                logger.error(f"Failed to normalize finding: {e}")
+
+        return normalized
 
     async def detect_t1_stub(self, text: str, detector_version: str, request_id: str) -> list[Finding]:
         """
@@ -177,6 +262,13 @@ class DetectionServiceServicer:
             except Exception as e:
                 logger.error(f"T2 detection error: {e}")
 
+            # D1/B4 - DistilBERT data-class classifier (grey-zone coverage)
+            try:
+                from detection.detectors.t2_classifier import get_classifier
+                findings.extend(get_classifier().detect(part.content))
+            except Exception as e:
+                logger.error(f"T2 classifier error: {e}")
+
         return findings
 
     async def _health_check_t2(self) -> bool:
@@ -209,27 +301,26 @@ class DetectionServiceServicer:
             return False
 
 async def serve():
-    """Start gRPC server."""
-    server = grpc.aio.server()
+    """Start HTTP server (FastAPI) exposing Detect over JSON."""
+    from fastapi import FastAPI
+    import uvicorn
 
-    # Add DetectionService to server
+    app = FastAPI(title="SAIGA Detection Service")
     servicer = DetectionServiceServicer()
-    from detection.protos import detection_pb2_grpc
-    detection_pb2_grpc.add_DetectionServiceServicer_to_server(servicer, server)
 
-    # Add reflection
-    from grpc_reflection.v1alpha import reflection
-    SERVICE_NAMES = (
-        reflection.SERVICE_NAME,
-        "DetectionService",
-    )
-    reflection.enable_server_reflection(SERVICE_NAMES, server)
+    @app.get("/health")
+    async def health():
+        return {"status": "ok"}
 
-    # Listen on port
-    server.add_insecure_port(f"[::]:{DETECTION_PORT}")
+    @app.post("/detect", response_model=DetectResponse)
+    async def detect(request: DetectRequest) -> DetectResponse:
+        # Normalize raw dict parts into TextPart models for the servicer
+        for i, part in enumerate(request.parts):
+            if isinstance(part, dict):
+                request.parts[i] = TextPart(**part)
+        return await servicer.Detect(request, context=None)
 
     logger.info(f"Detection service starting on port {DETECTION_PORT}")
-    await server.start()
 
     # Health check T2 detector (C2 - Performance Optimization)
     logger.info("Running T2 detector health check...")
@@ -237,11 +328,9 @@ async def serve():
     if not t2_healthy:
         logger.warning("T2 detector health check failed - may affect detection quality")
 
-    try:
-        await server.wait_for_termination()
-    except KeyboardInterrupt:
-        logger.info("Shutting down detection service...")
-        await server.stop(grace=5)
+    config = uvicorn.Config(app, host="0.0.0.0", port=DETECTION_PORT, log_level="info")
+    server = uvicorn.Server(config)
+    await server.serve()
 
 if __name__ == "__main__":
     asyncio.run(serve())

@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Analyst Copilot - SAIGA (B5, Slice 6)</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+            color: #333;
+        }
+        header {
+            background: linear-gradient(135deg, #2c3e50, #4a6491);
+            color: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+        header h1 { font-size: 1.5em; }
+        header .model { opacity: 0.8; font-size: 0.85em; margin-top: 4px; }
+        .chat {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            padding: 20px;
+            min-height: 300px;
+            margin-bottom: 15px;
+        }
+        .msg { margin-bottom: 14px; }
+        .msg .who { font-weight: 600; font-size: 0.8em; text-transform: uppercase; letter-spacing: 0.05em; }
+        .msg.analyst .who { color: #2980b9; }
+        .msg.copilot .who { color: #27ae60; }
+        .msg .body { margin-top: 4px; white-space: pre-wrap; }
+        .msg .meta { font-size: 0.75em; color: #888; margin-top: 4px; }
+        table { border-collapse: collapse; margin-top: 8px; font-size: 0.85em; max-width: 100%; }
+        th, td { border: 1px solid #ddd; padding: 4px 8px; text-align: left; }
+        th { background: #f0f3f7; }
+        .inputrow { display: flex; gap: 10px; }
+        .inputrow input {
+            flex: 1;
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            font-size: 1em;
+        }
+        .inputrow button {
+            padding: 12px 24px;
+            background: #2980b9;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 1em;
+            cursor: pointer;
+        }
+        .inputrow button:disabled { background: #95a5a6; cursor: wait; }
+        .suggestions { margin-top: 12px; }
+        .suggestions button {
+            margin: 3px;
+            padding: 6px 12px;
+            font-size: 0.8em;
+            background: #ecf0f1;
+            border: 1px solid #bdc3c7;
+            border-radius: 12px;
+            cursor: pointer;
+        }
+        .error { color: #c0392b; font-size: 0.85em; margin-top: 8px; }
+        nav { margin-top: 20px; font-size: 0.85em; }
+        nav a { margin-right: 12px; color: #2980b9; }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Analyst Copilot</h1>
+        <div class="model">Local LLM: {{ llm_model }} &middot; Read-only aggregates &middot; No raw text (A5)</div>
+    </header>
+
+    <div class="chat" id="chat">
+        <div class="msg copilot">
+            <div class="who">Copilot</div>
+            <div class="body">Ask a question about detections, decisions, or trends. I answer with read-only SQL aggregates summarized by the local LLM.</div>
+        </div>
+    </div>
+
+    <div class="inputrow">
+        <input id="q" type="text" placeholder="e.g. What was blocked in the last 24 hours?"
+               onkeydown="if(event.key==='Enter') ask()" autocomplete="off">
+        <button id="btn" onclick="ask()">Ask</button>
+    </div>
+    <div class="suggestions">
+        <button onclick="suggest(this)">What data classes are detected most?</button>
+        <button onclick="suggest(this)">Show detections over the last day by hour</button>
+        <button onclick="suggest(this)">What was blocked recently?</button>
+        <button onclick="suggest(this)">Which detector fires most often?</button>
+        <button onclick="suggest(this)">Sessions summary for the last week</button>
+    </div>
+    <div class="error" id="err"></div>
+
+    <nav>
+        <a href="/analytics">Analytics</a>
+        <a href="/admin/health">Health</a>
+        <a href="/docs">API docs</a>
+    </nav>
+
+    <script>
+        function suggest(btn) {
+            document.getElementById('q').value = btn.textContent;
+            ask();
+        }
+        function addMsg(kind, who, bodyHtml) {
+            const chat = document.getElementById('chat');
+            const div = document.createElement('div');
+            div.className = 'msg ' + kind;
+            div.innerHTML = '<div class="who">' + who + '</div><div class="body">' + bodyHtml + '</div>';
+            chat.appendChild(div);
+            chat.scrollTop = chat.scrollHeight;
+            return div;
+        }
+        function esc(s) {
+            return String(s).replace(/[&<>"']/g, c =>
+                ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+        }
+        function renderRows(rows) {
+            if (!rows || rows.length === 0) return '';
+            const cols = Object.keys(rows[0]);
+            let html = '<table><tr>' + cols.map(c => '<th>' + esc(c) + '</th>').join('') + '</tr>';
+            for (const r of rows.slice(0, 20)) {
+                html += '<tr>' + cols.map(c => '<td>' + esc(r[c] ?? '') + '</td>').join('') + '</tr>';
+            }
+            return html + '</table>';
+        }
+        async function ask() {
+            const input = document.getElementById('q');
+            const btn = document.getElementById('btn');
+            const err = document.getElementById('err');
+            const question = input.value.trim();
+            if (!question) return;
+            err.textContent = '';
+            addMsg('analyst', 'Analyst', esc(question));
+            input.value = '';
+            btn.disabled = true;
+            const pending = addMsg('copilot', 'Copilot', 'Thinking...');
+            try {
+                const resp = await fetch('/copilot/api/ask', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({question: question})
+                });
+                if (!resp.ok) throw new Error('HTTP ' + resp.status);
+                const data = await resp.json();
+                pending.querySelector('.body').innerHTML =
+                    esc(data.summary) +
+                    renderRows(data.rows) +
+                    '<div class="meta">query: ' + esc(data.intent) +
+                    ' &middot; ' + data.latency_ms.toFixed(0) + ' ms</div>';
+            } catch (e) {
+                pending.querySelector('.body').innerHTML = '<span class="error">Failed: ' + esc(e.message) + '</span>';
+            } finally {
+                btn.disabled = false;
+            }
+        }
+    </script>
+</body>
+</html>

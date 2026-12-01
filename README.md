@@ -56,6 +56,29 @@ make contracts     # Generate Python types from JSON Schema
 
 **See:** [docs/OPERATOR_GUIDE.md](docs/OPERATOR_GUIDE.md) for detailed operator documentation
 
+## Sixth Executable Slice (2026-12-01)
+
+**Context:** LLM-assisted judgment and natural-language analytics — all fully local
+
+**Key Features:**
+- **Local LLM Judge (E5):** llama.cpp-served Qwen3.8-27B re-evaluates grey-zone T2 findings (confidence 0.4–0.75); few-shot prompts with strict JSON verdicts, fail-open on any error
+- **Data-Class Classifier (D1, B4):** DistilBERT multi-label classifier for implicit disclosures; fine-tuning CLI over the corpus; passthrough mode until a model is trained
+- **Analyst Copilot (B5):** `/copilot` chat UI — analyst questions answered with read-only aggregate SQL summarized by the local LLM (no raw text per A5)
+- **Contract Stabilization:** protobuf layer replaced by pydantic contract models (`contracts/types.py`) over JSON/HTTP; gateway ↔ detection boundary now plain FastAPI/httpx
+
+**Quick Start (judge + copilot):**
+```bash
+# host: serve the LLM for judge + copilot
+llama-server -m models/Qwen3.8-27B.gguf --port 8006
+docker compose up -d
+# copilot UI
+open http://localhost:8200/copilot
+```
+
+**Tests:** 44 Slice-6 tests (judge prompting, grey-zone resolution, copilot read-only guarantees, classifier thresholds)
+
+**See:** [docs/IMPLEMENTATION_REPORT_SLICE6.md](docs/IMPLEMENTATION_REPORT_SLICE6.md) for the full report
+
 ## Project Structure
 
 ```

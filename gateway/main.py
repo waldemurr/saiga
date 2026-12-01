@@ -8,6 +8,7 @@ Fourth Executable Slice - Context-Aware T2, Vault Integration, Feedback Loop.
 
 import asyncio
 import json
+from datetime import datetime
 import logging
 import os
 import time
@@ -22,10 +23,10 @@ from pydantic import BaseModel
 from jinja2 import TemplateNotFound
 
 from policy import load_policy
-from vault_client import VaultClient
-from detection_client import DetectionClient
+from gateway.vault_client import VaultClient
+from gateway.detection_client import DetectionClient
 from contracts.types import Event, Finding
-from event_sink import get_event_sink
+from gateway.event_sink import get_event_sink
 from upstream.openai_adapter import adapt_chat_completion as adapt_openai
 from upstream.anthropic_adapter import adapt_chat_completion as adapt_anthropic
 from upstream.gemini_adapter import adapt_chat_completion as adapt_gemini
@@ -40,6 +41,9 @@ logger = logging.getLogger(__name__)
 # Load configuration
 GATEWAY_PORT = int(os.getenv("GATEWAY_PORT", 8000))
 DETECTION_SERVICE_URL = os.getenv("DETECTION_SERVICE_URL", "http://localhost:50051")
+JUDGE_SERVICE_URL = os.getenv("JUDGE_SERVICE_URL", "http://localhost:8007")
+JUDGE_GREY_ZONE_LOW = float(os.getenv("JUDGE_GREY_ZONE_LOW", "0.4"))
+JUDGE_GREY_ZONE_HIGH = float(os.getenv("JUDGE_GREY_ZONE_HIGH", "0.75"))
 VAULT_TTL_SECONDS = int(os.getenv("VAULT_TTL_SECONDS", 3600))
 FAIL_MODE_DEFAULT = os.getenv("FAIL_MODE_DEFAULT", "block_high_risk_report_low_risk")
 FAIL_MODE_HIGH_RISK_CLASSES = os.getenv("FAIL_MODE_HIGH_RISK_CLASSES", "credentials,trade_secrets,export_controlled").split(",")
@@ -67,6 +71,8 @@ POLICY = load_policy()
 # Initialize clients
 vault_client = VaultClient(ttl=VAULT_TTL_SECONDS)
 detection_client = DetectionClient(DETECTION_SERVICE_URL)
+from gateway.judge_client import JudgeClient
+judge_client = JudgeClient(JUDGE_SERVICE_URL)
 
 # Initialize event sink
 event_sink = get_event_sink()
@@ -99,7 +105,21 @@ async def redact_request(
     message_tokens: Dict[int, Dict[str, str]] = {}
 
     for finding in findings:
-        # Find the text span in the payload
+        # Findings are contract dicts (evidence_ref.spans carry char offsets)
+        if isinstance(finding, dict):
+            finding_id = finding.get("finding_id", "unknown")
+            evidence = finding.get("evidence_ref", {}) or {}
+            spans = evidence.get("spans", []) or []
+        else:
+            finding_id = getattr(finding, "finding_id", "unknown")
+            evidence = getattr(finding, "evidence_ref", {}) or {}
+            spans = evidence.get("spans", []) or []
+
+        if not spans:
+            logger.warning(f"Could not find text span for finding {finding_id}")
+            continue
+        start, end = int(spans[0][0]), int(spans[0][1])
+
         original_text = None
         message_index = None
         part_index = None
@@ -107,7 +127,6 @@ async def redact_request(
         # Search through messages to find the span
         for i, msg in enumerate(payload.get("messages", [])):
             content = msg.get("content", "")
-            start, end = finding.spans[0].start, finding.spans[0].end
 
             if start < len(content) and end <= len(content):
                 original_text = content[start:end]
@@ -116,7 +135,7 @@ async def redact_request(
                 break
 
         if not original_text:
-            logger.warning(f"Could not find text span for finding {finding.id}")
+            logger.warning(f"Could not find text span for finding {finding_id}")
             continue
 
         # Generate working token
@@ -237,7 +256,7 @@ def create_event(
     event_counter += 1
 
     event = Event(
-        event_id=f"evt_{event_counter:26}",
+        event_id=f"evt_{uuid.uuid4().hex[:24]}",
         schema_version="0.0.1",
         type=event_type,
         severity=severity,
@@ -324,9 +343,14 @@ async def apply_fail_mode(findings: list[Finding]) -> tuple[str, str]:
     high_risk_classes = FAIL_MODE_HIGH_RISK_CLASSES
     default_mode = FAIL_MODE_DEFAULT
 
-    # Check if any high-risk class is found
+    # Check if any high-risk class is found (findings are contract dicts)
+    def _data_class(f):
+        if isinstance(f, dict):
+            return f.get("data_class", "")
+        return getattr(f, "data_class", "")
+
     has_high_risk = any(
-        f.data_class in high_risk_classes
+        _data_class(f) in high_risk_classes
         for f in findings
     )
 
@@ -450,6 +474,35 @@ async def chat_completions(request: ChatCompletionRequest, req: Request):
         logger.error(f"T2 detection error: {e}")
         # T2 failure is not fatal (fail-mode default per A4)
 
+    # E5 - Local LLM Judge: resolve grey-zone confidence findings
+    try:
+        grey_zone = [
+            f for f in t2_findings
+            if isinstance(f, dict)
+            and JUDGE_GREY_ZONE_LOW <= float(f.get("confidence", 0.0)) < JUDGE_GREY_ZONE_HIGH
+        ]
+        for gzf in grey_zone:
+            verdict = await judge_client.judge(
+                request_id=request_id,
+                text=messages_text,
+                session_id=session_id,
+                context=history,
+                candidate_class=gzf.get("data_class"),
+            )
+            if verdict:
+                # Judge refines confidence and class; mark validated
+                gzf["confidence"] = float(verdict.get("confidence", gzf.get("confidence", 0.5)))
+                gzf["data_class"] = verdict.get("data_class", gzf.get("data_class", "unknown"))
+                if not verdict.get("is_sensitive", False):
+                    gzf["data_class"] = "benign"
+                    gzf["confidence"] = 0.0
+                gzf["validated"] = True
+                gzf["ext"] = dict(gzf.get("ext") or {}, judge_reasoning=verdict.get("reasoning", ""))
+        # Drop benign-ized grey-zone findings
+        t2_findings = [f for f in t2_findings if not (isinstance(f, dict) and f.get("data_class") == "benign")]
+    except Exception as e:
+        logger.warning(f"Judge grey-zone resolution error (fail-open): {e}")
+
     # Combine findings from T1 and T2
     all_findings = t1_findings + t2_findings
 
@@ -460,7 +513,7 @@ async def chat_completions(request: ChatCompletionRequest, req: Request):
     latency_ms = 0
 
     # Create decision event
-    await log_event(create_event(
+    decision_event = create_event(
         event_type="request_completed",
         severity="info",
         actor={"kind": "api_key", "id": api_key_id},
@@ -474,12 +527,13 @@ async def chat_completions(request: ChatCompletionRequest, req: Request):
         },
         request_id=request_id,
         session_id=session_id,
-    ))
+    )
+    await log_event(decision_event)
 
     # Persist decision and findings
     await event_sink.emit_decision(
         decision_id=f"dec_{request_id}",
-        event_id=f"evt_{event_counter}",
+        event_id=decision_event.event_id,
         session_id=session_id,
         action=action,
         fail_mode_used=fail_mode,
@@ -571,7 +625,7 @@ async def chat_completions(request: ChatCompletionRequest, req: Request):
     except Exception as e:
         logger.error(f"Upstream adapter error: {e}")
         # Fallback: echo response (for testing)
-        response_text = f"AI Protection Core: Message detected {len(findings)} finding(s), action: {action} (upstream error: {e})"
+        response_text = f"AI Protection Core: upstream error: {e}"
 
     if request.stream:
         # Streaming response
@@ -891,6 +945,11 @@ async def get_detection_trend(days: int = 30):
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail=str(e)
         )
+
+
+# Analyst Copilot routes (B5, Slice 6)
+from gateway.routes_copilot import router as copilot_router
+app.include_router(copilot_router)
 
 
 if __name__ == "__main__":

@@ -32,6 +32,26 @@ class Finding(BaseModel):
     ext: Optional[dict] = None
 
 
+class Event(BaseModel):
+    """Append-only audit/telemetry record (no raw text per A5)."""
+    event_id: str
+    schema_version: str = "0.0.1"
+    type: str
+    severity: str = "info"
+    occurred_at: Optional[datetime] = Field(default_factory=datetime.utcnow)
+    tenant_id: str = "ten_default"
+    actor: dict
+    raw_text: str = "none"
+    request_id: Optional[str] = None
+    session_id: Optional[str] = None
+    decision_id: Optional[str] = None
+    policy_id: Optional[str] = None
+    policy_version: Optional[int] = None
+    key_id: Optional[str] = None
+    payload: Optional[dict] = None
+    excerpt_ref: Optional[str] = None
+
+
 class DetectorStatus(BaseModel):
     """Status of a detector."""
     detector_id: str
@@ -51,7 +71,7 @@ class DetectRequest(BaseModel):
     policy: dict
     label_rank: Optional[int] = 0
     tiers: Optional[List[str]] = ["T1", "T2"]
-    parts: List[dict]  # TextPart objects
+    parts: List["TextPart"]
 
 
 class DetectResponse(BaseModel):

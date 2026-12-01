@@ -16,7 +16,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from vault.interface import VaultEntry
-from vault.postgres_impl import PostgresVault
+from vault.postgres_impl import PostgresVault, create_vault_tables
 from db import AsyncSessionLocal
 
 # Configure logging
@@ -217,8 +217,15 @@ async def shutdown():
 if __name__ == "__main__":
     import uvicorn
 
-    # Add startup and shutdown events
-    app.add_event_handler("startup", startup)
-    app.add_event_handler("shutdown", shutdown)
+    # Register startup and shutdown lifespan events
+    from contextlib import asynccontextmanager
+
+    @asynccontextmanager
+    async def lifespan(app):
+        await startup()
+        yield
+        await shutdown()
+
+    app.router.lifespan_context = lifespan
 
     uvicorn.run(app, host="0.0.0.0", port=VAULT_PORT)

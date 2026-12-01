@@ -1,0 +1,19 @@
+FROM python:3.13-slim
+
+WORKDIR /app
+
+# Install dependencies (judge only needs httpx/fastapi/uvicorn/pydantic)
+COPY pyproject.toml ./
+RUN pip install --no-cache-dir fastapi uvicorn httpx pydantic
+
+# Copy judge package
+COPY judge/ ./judge/
+COPY contracts/ ./contracts/
+
+# Create non-root user
+RUN useradd -m -u 1000 appuser && chown -R appuser:appuser /app
+USER appuser
+
+EXPOSE 8007
+
+CMD ["python", "-m", "uvicorn", "judge.service:app", "--host", "0.0.0.0", "--port", "8007"]
