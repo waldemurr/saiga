@@ -52,6 +52,14 @@ class SecretsDetector:
                 r'\bBearer\s+[a-zA-Z0-9_\-\.]{20,}\b',
                 r'\bBearer\s+[a-zA-Z0-9_\-\.+/=]{30,}\b',
             ],
+            "credentials": [
+                # OpenAI-style keys: sk-... / sk-live-... / sk-proj-...
+                r'\bsk-(?:live|proj|test)?-?[a-zA-Z0-9_\-]{16,}\b',
+                # Slack tokens
+                r'\bxox[bpars]-[a-zA-Z0-9\-]{10,}\b',
+                # Explicit assignments: password: ..., secret = ..., token: ...
+                r'\b(?:password|passwd|pwd|secret|token|api[_\- ]?key)\s*[:=]\s*\S{6,}',
+            ],
         }
 
         # Minimum entropy threshold (bits per character)

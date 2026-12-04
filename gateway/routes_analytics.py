@@ -1,3 +1,4 @@
+import os
 #!/usr/bin/env python3
 """
 Analytics Routes - Aggregation queries for detection analytics (B5).
@@ -19,7 +20,16 @@ from sqlalchemy.orm import sessionmaker
 logger = logging.getLogger(__name__)
 
 # Database connection string
-DB_URL = os.getenv("EVENTS_DB_URL", "postgresql://saiga:saiga@localhost:5432/saiga")
+_ASYNC_URL = os.getenv("DATABASE_URL", "")
+_DB_URL_ENV = os.getenv("EVENTS_DB_URL", "")
+if _DB_URL_ENV:
+    DB_URL = _DB_URL_ENV
+    if DB_URL.startswith("postgresql://"):
+        DB_URL = DB_URL.replace("postgresql://", "postgresql+psycopg2://", 1)
+elif _ASYNC_URL:
+    DB_URL = _ASYNC_URL.replace("+asyncpg", "").replace("postgresql://", "postgresql+psycopg2://")
+else:
+    DB_URL = "postgresql+psycopg2://saiga:saiga@localhost:5432/saiga"
 
 
 class AnalyticsAggregator:

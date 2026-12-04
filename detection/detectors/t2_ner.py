@@ -2,7 +2,7 @@
 
 import logging
 import time
-from typing import list, Optional
+from typing import List, Dict, Optional
 
 from presidio_analyzer import AnalyzerEngine, Pattern, PatternRecognizer
 from presidio_anonymizer import AnonymizerEngine

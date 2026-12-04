@@ -80,3 +80,17 @@ class Fingerprint(Base):
     data_class = Column(String(64), nullable=False)
     tags = Column(String(256), nullable=True)
     created_at = Column(DateTime(timezone=True), nullable=False, server_default=func.now())
+
+
+class VaultEntry(Base):
+    """Vault entries: placeholder <-> encrypted value, per session (ADR-003)."""
+    __tablename__ = 'vault_entries'
+
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    session_id = Column(String(64), nullable=False, index=True)
+    entity_id = Column(String(512), nullable=False)  # Encrypted
+    working_token = Column(String(128), nullable=False, unique=True, index=True)
+    restore_policy = Column(String(32), nullable=False, default='warn')
+    ttl = Column(Integer, nullable=False, default=3600)
+    created_at = Column(DateTime(timezone=True), nullable=False, server_default=func.now())
+    expires_at = Column(DateTime(timezone=True), nullable=False)

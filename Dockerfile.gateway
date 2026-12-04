@@ -13,6 +13,7 @@ COPY policy/ ./policy/
 COPY vault/ ./vault/
 COPY db/ ./db/
 COPY detection/ ./detection/
+COPY upstream/ ./upstream/
 
 # Create non-root user
 RUN useradd -m -u 1000 appuser && chown -R appuser:appuser /app
