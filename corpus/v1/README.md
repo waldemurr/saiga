@@ -11,25 +11,31 @@ The combined build is published on the Hugging Face Hub — **public, CC-BY-4.0*
 with a `split` column for train/validation):
 
 - **Dataset:** https://huggingface.co/datasets/waldemurr/saiga-corpus
-- **Pinned revision:** `30cf4fe481de8540daacb706f12919ee329eb618`
-  (also pinned in `configs/dataset.yaml`; recorded in git tag `v1.0.0`)
+- **Current revision:** tag `v1.0.1` → `42818ee389b10e3701c8b2cc63051ddce6c178dc`
+  (pinned in `configs/dataset.yaml`; decontaminated build, 35,872 records)
+- **Prior revision:** tag `v1.0.0` → `30cf4fe481de8540daacb706f12919ee329eb618`
+  (36,320 records; immutable, kept for comparison)
 - **Dataset card:** `corpus/v1/DATASET_CARD.md` (uploaded as the Hub README)
 
-Tooling (all local; see `Makefile`):
+The Hub repo is the corpus source of truth; this directory's `all/` build is
+an output, not the validation path. Tooling (all local; see `Makefile`):
 
 ```bash
-make publish            # upload parquet + card; idempotent; DECONTAMINATE=1 to
-                        #   drop validation rows that leak from train
-make validate           # schema balance dedup leakage gates (leakage gate 0.5%)
+make fetch              # download the pinned revision into out/hf-<rev>/ (gitignored)
+make audit              # audit the fetched snapshot (script_mix, coercion, straddles, sample)
+make validate           # gates on the fetched snapshot: schema balance dedup leakage script_mix
 make validate-full      # + TF-IDF vertical-separability baseline
 make compare A=A-rag-tfidf-k8 B=B-ner-weaktag   # fair layer-3 A/B harness
+make publish            # upload parquet + card (LOCAL ONLY, HF_TOKEN from env/.env);
+                        #   pass --tag to tag the uploaded revision
 ```
 
-Validation reports live in `reports/` (gitignored). Known issue on this
-build: train↔validation near-duplicate contamination of the harvested
-benign boilerplate (metallurgy 3.6%, food 0.7%, others ≤0.6% — see the
-dataset card), which fails the 0.5% gate; `--decontaminate` publishes a
-cleaned view without touching the frozen build.
+Every audit/validation run starts from `make fetch` so the tools operate on
+the exact published bytes. v1.0.1 fixed the v1.0.0 defects — 131 leaking
+validation rows dropped, 317 cross-vertical exact copies removed, 37
+CJK-contaminated records regenerated, 203 language labels corrected, and an
+external eval-set screening added (0 matches; see the dataset card and
+`docs/adr/ADR-007-corpus-decontamination-v101.md`).
 
 ## Verticals
 

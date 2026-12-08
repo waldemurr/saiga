@@ -15,9 +15,16 @@ This document describes the autonomous agents that work on the SAIGA project, th
 - Generates staging files for new findings and hypotheses
 
 **Key Scripts:**
+- `scripts/fetch_hf.py` - Fetch the pinned corpus revision from HF (`make fetch [REV=...]`; writes `out/hf-<revision>/.revision`)
+- `scripts/audit.py` - Corpus audit (script_mix, label coercion, straddles, manual sample)
 - `scripts/ledger_check.py` - Validation, query, merge
 - `scripts/ledger_edit.py` - Edit finding status
 - `scripts/clean_ledger.py` - Format ledger.yaml
+
+**Ordering:** every corpus audit/validation run starts with `make fetch`, so the
+tools operate on the exact published bytes (the HF repo is the corpus source of
+truth; the local `out/` snapshot is gitignored and pinned via
+`configs/dataset.yaml`).
 
 **Ledger Structure:**
 
@@ -138,6 +145,12 @@ Agent
 ### Manual Agent Execution
 
 ```bash
+# Quality agent - fetch the pinned corpus revision (before audit/validate)
+make fetch               # or: make fetch REV=v1.0.1
+
+# Quality agent - audit the fetched snapshot
+make audit
+
 # Quality agent - validate ledger
 uv run python scripts/ledger_check.py
 
@@ -163,6 +176,13 @@ python scripts/ledger_edit.py status Q-051 fix-proposed --fix-commit abc1234 --t
 
 - name: Validate contracts
   run: uv run python contracts/tools/validate.py
+
+- name: Validate published corpus (fetch pinned revision first)
+  run: |
+    pip install numpy pyarrow huggingface_hub pyyaml
+    python scripts/validate.py --from-hf "$(python -c 'import yaml;print(yaml.safe_load(open("configs/dataset.yaml"))["repo"])')" \
+      --revision "$(python -c 'import yaml;print(yaml.safe_load(open("configs/dataset.yaml"))["revision"])')" \
+      schema balance dedup leakage script_mix label_coercion
 ```
 
 ## Agent Configuration
