@@ -68,7 +68,14 @@ class TestParseVerdict:
     def test_invalid_class_sanitized(self, pe):
         raw = '{"is_sensitive": true, "data_class": "SECRET_STUFF", "confidence": 0.9, "reasoning": "x"}'
         v = pe.parse_verdict(raw)
-        assert v["data_class"] in {"credentials", "personal_data", "trade_secrets", "export_controlled", "source_code", "benign"}
+        assert v["data_class"] in {
+            "credentials",
+            "personal_data",
+            "trade_secrets",
+            "export_controlled",
+            "source_code",
+            "benign",
+        }
 
     def test_confidence_clamped(self, pe):
         raw = '{"is_sensitive": true, "data_class": "credentials", "confidence": 5.0, "reasoning": "x"}'

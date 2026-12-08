@@ -13,6 +13,7 @@ from pydantic import BaseModel, Field
 
 class Finding(BaseModel):
     """One detection of sensitive content by one detector."""
+
     finding_id: str
     schema_version: str = "0.0.1"
     tenant_id: str = "ten_default"
@@ -34,6 +35,7 @@ class Finding(BaseModel):
 
 class Event(BaseModel):
     """Append-only audit/telemetry record (no raw text per A5)."""
+
     event_id: str
     schema_version: str = "0.0.1"
     type: str
@@ -54,6 +56,7 @@ class Event(BaseModel):
 
 class DetectorStatus(BaseModel):
     """Status of a detector."""
+
     detector_id: str
     detector_version: str
     status: str  # "ok", "timeout", "unavailable", "error"
@@ -63,6 +66,7 @@ class DetectorStatus(BaseModel):
 
 class DetectRequest(BaseModel):
     """Request to detect sensitive content."""
+
     request_id: str
     tenant_id: str = "ten_default"
     session_id: Optional[str] = None
@@ -76,6 +80,7 @@ class DetectRequest(BaseModel):
 
 class DetectResponse(BaseModel):
     """Response from detection service."""
+
     request_id: str
     direction: str
     findings: List[Finding]
@@ -85,6 +90,7 @@ class DetectResponse(BaseModel):
 
 class TextPart(BaseModel):
     """Single text part in a request."""
+
     message_index: int
     part_index: int
     role: str  # "system", "user", "assistant", "tool"

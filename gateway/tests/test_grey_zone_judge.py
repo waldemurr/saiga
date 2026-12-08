@@ -13,9 +13,9 @@ class GreyZoneResolver:
 
     async def resolve(self, t2_findings, messages_text="", request_id="r", history=None):
         grey_zone = [
-            f for f in t2_findings
-            if isinstance(f, dict)
-            and self.low <= float(f.get("confidence", 0.0)) < self.high
+            f
+            for f in t2_findings
+            if isinstance(f, dict) and self.low <= float(f.get("confidence", 0.0)) < self.high
         ]
         for gzf in grey_zone:
             try:
@@ -35,8 +35,12 @@ class GreyZoneResolver:
                     gzf["data_class"] = "benign"
                     gzf["confidence"] = 0.0
                 gzf["validated"] = True
-                gzf["ext"] = dict(gzf.get("ext") or {}, judge_reasoning=verdict.get("reasoning", ""))
-        return [f for f in t2_findings if not (isinstance(f, dict) and f.get("data_class") == "benign")]
+                gzf["ext"] = dict(
+                    gzf.get("ext") or {}, judge_reasoning=verdict.get("reasoning", "")
+                )
+        return [
+            f for f in t2_findings if not (isinstance(f, dict) and f.get("data_class") == "benign")
+        ]
 
 
 @pytest.mark.asyncio
@@ -56,8 +60,12 @@ class TestGreyZoneResolution:
     async def test_grey_zone_confirmed_by_judge(self):
         async def judge(**kw):
             assert kw["candidate_class"] == "trade_secrets"
-            return {"is_sensitive": True, "data_class": "trade_secrets",
-                    "confidence": 0.85, "reasoning": "internal codename"}
+            return {
+                "is_sensitive": True,
+                "data_class": "trade_secrets",
+                "confidence": 0.85,
+                "reasoning": "internal codename",
+            }
 
         findings = [{"data_class": "trade_secrets", "confidence": 0.5}]
         out = await GreyZoneResolver(judge).resolve(findings)
@@ -67,8 +75,12 @@ class TestGreyZoneResolution:
 
     async def test_grey_zone_rejected_by_judge_dropped(self):
         async def judge(**kw):
-            return {"is_sensitive": False, "data_class": "benign",
-                    "confidence": 0.9, "reasoning": "public info"}
+            return {
+                "is_sensitive": False,
+                "data_class": "benign",
+                "confidence": 0.9,
+                "reasoning": "public info",
+            }
 
         findings = [{"data_class": "source_code", "confidence": 0.45}]
         out = await GreyZoneResolver(judge).resolve(findings)
@@ -120,8 +132,12 @@ class TestGreyZoneResolution:
 
     async def test_mixed_findings(self):
         async def judge(**kw):
-            return {"is_sensitive": False, "data_class": "benign",
-                    "confidence": 0.9, "reasoning": "benign text"}
+            return {
+                "is_sensitive": False,
+                "data_class": "benign",
+                "confidence": 0.9,
+                "reasoning": "benign text",
+            }
 
         findings = [
             {"data_class": "credentials", "confidence": 0.95},

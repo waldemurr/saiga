@@ -12,6 +12,7 @@ logger = logging.getLogger(__name__)
 @dataclass
 class Finding:
     """Detection finding."""
+
     data_class: str
     confidence: float
     spans: List[Tuple[int, int]]
@@ -24,10 +25,10 @@ class ChecksumDetector:
     def __init__(self):
         # IBAN patterns (RU, EN, DE, FR, etc.)
         self.iban_patterns = [
-            r'\b[A-Z]{2}\d{2}[A-Z0-9]{11,30}\b',  # Generic IBAN
-            r'\bRU\d{20}\b',  # Russian IBAN
-            r'\bDE\d{20}\b',  # German IBAN
-            r'\bFR\d{20}\b',  # French IBAN
+            r"\b[A-Z]{2}\d{2}[A-Z0-9]{11,30}\b",  # Generic IBAN
+            r"\bRU\d{20}\b",  # Russian IBAN
+            r"\bDE\d{20}\b",  # German IBAN
+            r"\bFR\d{20}\b",  # French IBAN
         ]
 
     def luhn_check(self, number: str) -> bool:
@@ -41,7 +42,7 @@ class ChecksumDetector:
             True if valid Luhn checksum
         """
         # Remove spaces and non-digit characters
-        digits = [int(d) for d in re.sub(r'\D', '', number)]
+        digits = [int(d) for d in re.sub(r"\D", "", number)]
 
         if not digits:
             return False
@@ -75,7 +76,7 @@ class ChecksumDetector:
         rest = iban[4:] + iban[:4]
 
         # Remove spaces
-        rest = re.sub(r'\s+', '', rest)
+        rest = re.sub(r"\s+", "", rest)
 
         # Convert to integer
         try:
@@ -104,12 +105,14 @@ class ChecksumDetector:
                 # Validate using Modulo-97
                 if self.mod97_check(iban):
                     span = (match.start(), match.end())
-                    findings.append(Finding(
-                        data_class="iban",
-                        confidence=0.95,  # Very high confidence for valid checksum
-                        spans=[span],
-                        reason=f"Valid IBAN checksum (Modulo-97)"
-                    ))
+                    findings.append(
+                        Finding(
+                            data_class="iban",
+                            confidence=0.95,  # Very high confidence for valid checksum
+                            spans=[span],
+                            reason=f"Valid IBAN checksum (Modulo-97)",
+                        )
+                    )
 
         return findings
 
@@ -126,18 +129,20 @@ class ChecksumDetector:
         findings = []
 
         # Find all digit sequences (typically 13-19 digits for cards)
-        for match in re.finditer(r'\b\d{13,19}\b', text):
+        for match in re.finditer(r"\b\d{13,19}\b", text):
             number = match.group(0)
             # Check if it looks like a credit card (starts with common prefixes)
             # This is optional - can match any number of digits
             if self.luhn_check(number):
                 span = (match.start(), match.end())
-                findings.append(Finding(
-                    data_class="credit_card",
-                    confidence=0.90,
-                    spans=[span],
-                    reason=f"Valid Luhn checksum"
-                ))
+                findings.append(
+                    Finding(
+                        data_class="credit_card",
+                        confidence=0.90,
+                        spans=[span],
+                        reason=f"Valid Luhn checksum",
+                    )
+                )
 
         return findings
 
@@ -154,7 +159,7 @@ class ChecksumDetector:
         findings = []
 
         # INN patterns: 10 digits (legal) or 12 digits (individual)
-        for match in re.finditer(r'\b\d{10}\b|\b\d{12}\b', text):
+        for match in re.finditer(r"\b\d{10}\b|\b\d{12}\b", text):
             inn = match.group(0)
             digits = [int(d) for d in inn]
 
@@ -167,12 +172,14 @@ class ChecksumDetector:
                     checksum = 0
                 if checksum == digits[-1]:
                     span = (match.start(), match.end())
-                    findings.append(Finding(
-                        data_class="inn",
-                        confidence=0.92,
-                        spans=[span],
-                        reason=f"Valid INN checksum"
-                    ))
+                    findings.append(
+                        Finding(
+                            data_class="inn",
+                            confidence=0.92,
+                            spans=[span],
+                            reason=f"Valid INN checksum",
+                        )
+                    )
 
             # Check for 12-digit INN
             elif len(digits) == 12:
@@ -191,12 +198,14 @@ class ChecksumDetector:
                     checksum2 = 0
                 if checksum2 == digits[-1]:
                     span = (match.start(), match.end())
-                    findings.append(Finding(
-                        data_class="inn",
-                        confidence=0.92,
-                        spans=[span],
-                        reason=f"Valid INN checksum"
-                    ))
+                    findings.append(
+                        Finding(
+                            data_class="inn",
+                            confidence=0.92,
+                            spans=[span],
+                            reason=f"Valid INN checksum",
+                        )
+                    )
 
         return findings
 

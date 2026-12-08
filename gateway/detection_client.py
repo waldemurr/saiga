@@ -119,7 +119,9 @@ class DetectionClient:
 
         except (httpx.TimeoutException, TimeoutError):
             latency_ms = (time.time() - start_time) * 1000
-            logger.error(f"T1 detection timeout after {latency_ms:.2f}ms (budget: {latency_budget_ms}ms)")
+            logger.error(
+                f"T1 detection timeout after {latency_ms:.2f}ms (budget: {latency_budget_ms}ms)"
+            )
 
             # Return empty findings - gateway will handle as fail-mode (A4)
             return {

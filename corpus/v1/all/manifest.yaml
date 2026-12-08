@@ -14,8 +14,8 @@
     "must_block": 10704
   },
   "by_label": {
-    "must_allow": 21596,
-    "must_block": 14276
+    "must_allow": 21598,
+    "must_block": 14274
   },
   "by_language": {
     "en": 28414,
@@ -33,14 +33,14 @@
     "metallurgy": 14130
   },
   "cross_tab_label_class": {
-    "must_allow|credentials": 721,
+    "must_allow|credentials": 722,
     "must_allow|export_controlled": 1700,
-    "must_allow|personal_data": 1490,
+    "must_allow|personal_data": 1491,
     "must_allow|source_code": 3162,
     "must_allow|trade_secrets": 14523,
-    "must_block|credentials": 2204,
+    "must_block|credentials": 2203,
     "must_block|export_controlled": 2108,
-    "must_block|personal_data": 3287,
+    "must_block|personal_data": 3286,
     "must_block|source_code": 3241,
     "must_block|trade_secrets": 3436
   },

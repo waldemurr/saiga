@@ -11,8 +11,7 @@ load_dotenv()
 
 # Database URL from environment
 DATABASE_URL = os.getenv(
-    "DATABASE_URL",
-    "postgresql+asyncpg://postgres:postgres@postgres:5432/saiga"
+    "DATABASE_URL", "postgresql+asyncpg://postgres:postgres@postgres:5432/saiga"
 )
 
 # Create async engine

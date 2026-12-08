@@ -22,18 +22,21 @@ ANTHROPIC_TIMEOUT = int(os.getenv("ANTHROPIC_TIMEOUT", "60"))
 
 class Message(BaseModel):
     """Anthropic message."""
+
     role: str
     content: str
 
 
 class MessageContentBlock(BaseModel):
     """Anthropic message content block."""
+
     type: str
     text: Optional[str] = None
 
 
 class AnthropicRequest(BaseModel):
     """Anthropic chat completion request."""
+
     model: str
     max_tokens: int = 4096
     messages: list[Message]
@@ -43,6 +46,7 @@ class AnthropicRequest(BaseModel):
 
 class AnthropicResponse(BaseModel):
     """Anthropic chat completion response."""
+
     id: str
     type: str = "message"
     role: str = "assistant"
@@ -116,6 +120,7 @@ async def stream_chat_completion(
 
                     try:
                         import json
+
                         chunk = json.loads(data)
 
                         # Convert Anthropic stream format to OpenAI-compatible format
@@ -129,11 +134,13 @@ async def stream_chat_completion(
                                     "object": "chat.completion.chunk",
                                     "created": int(time.time()),
                                     "model": model,
-                                    "choices": [{
-                                        "index": 0,
-                                        "delta": {"content": content_delta.get("text", "")},
-                                        "finish_reason": None,
-                                    }],
+                                    "choices": [
+                                        {
+                                            "index": 0,
+                                            "delta": {"content": content_delta.get("text", "")},
+                                            "finish_reason": None,
+                                        }
+                                    ],
                                 }
                                 yield f"data: {json.dumps(openai_chunk)}\n\n"
 
@@ -196,6 +203,7 @@ async def chat_completion(
             raise Exception(f"Anthropic API error: {response.status_code}")
 
         import json
+
         data = response.json()
 
         # Convert Anthropic response to OpenAI-compatible format

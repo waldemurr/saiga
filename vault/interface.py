@@ -8,6 +8,7 @@ from abc import ABC, abstractmethod
 from typing import Optional
 from datetime import datetime, timedelta
 
+
 class VaultEntry:
     """Vault entry for session-scoped redaction."""
 
@@ -30,6 +31,7 @@ class VaultEntry:
     def is_expired(self) -> bool:
         """Check if entry has expired."""
         return datetime.utcnow() > self.expires_at
+
 
 class VaultInterface(ABC):
     """Abstract vault interface."""

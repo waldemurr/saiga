@@ -8,6 +8,7 @@ import os
 
 logger = logging.getLogger(__name__)
 
+
 class ApiKeyPolicy:
     """Per-API-key policy."""
 
@@ -33,6 +34,7 @@ class ApiKeyPolicy:
         """
         # In real implementation, this would check data class specific rules
         return self.actions[0] if self.actions else "allow"
+
 
 class Policy:
     """Global policy configuration."""
@@ -63,6 +65,7 @@ class Policy:
             True if kill switch is active
         """
         return self.kill_switch_active
+
 
 def load_policy() -> Policy:
     """
@@ -100,9 +103,12 @@ def load_policy() -> Policy:
         kill_switch_active=kill_switch_active,
     )
 
-    logger.info(f"Loaded policy: version={policy.version}, default_fail_mode={policy.fail_mode_default}, kill_switch_active={policy.kill_switch_active}")
+    logger.info(
+        f"Loaded policy: version={policy.version}, default_fail_mode={policy.fail_mode_default}, kill_switch_active={policy.kill_switch_active}"
+    )
 
     return policy
+
 
 def reload_policy() -> Policy:
     """Reload policy from configuration."""

@@ -13,6 +13,7 @@ logger = logging.getLogger(__name__)
 @dataclass
 class Finding:
     """Detection finding."""
+
     data_class: str
     confidence: float
     spans: List[Tuple[int, int]]
@@ -26,39 +27,39 @@ class SecretsDetector:
         # Known key prefixes for various services
         self.key_prefixes = {
             "aws_access_key": [
-                r'\bAKIA[0-9A-Z]{16}\b',  # AWS Access Key
-                r'\baws_access_key_id\s*[:=]\s*[A-Za-z0-9/+=]{20,}\b',  # Key with prefix
+                r"\bAKIA[0-9A-Z]{16}\b",  # AWS Access Key
+                r"\baws_access_key_id\s*[:=]\s*[A-Za-z0-9/+=]{20,}\b",  # Key with prefix
             ],
             "aws_secret_key": [
-                r'\b[A-Za-z0-9/+=]{40}\b',  # AWS Secret Key (40 chars)
-                r'\baws_secret_access_key\s*[:=]\s*[A-Za-z0-9/+=]{40}\b',
+                r"\b[A-Za-z0-9/+=]{40}\b",  # AWS Secret Key (40 chars)
+                r"\baws_secret_access_key\s*[:=]\s*[A-Za-z0-9/+=]{40}\b",
             ],
             "gcp_service_account": [
-                r'\b[0-9]{1-2}\.projects\.[a-z0-9-]{1,63}\.apps\.googleusercontent\.com\b',
-                r'\bgcp_service_account\s*[:=]\s*[a-z0-9_-]{20,}\b',
+                r"\b[0-9]{1-2}\.projects\.[a-z0-9-]{1,63}\.apps\.googleusercontent\.com\b",
+                r"\bgcp_service_account\s*[:=]\s*[a-z0-9_-]{20,}\b",
             ],
             "github_token": [
-                r'\bghp_[a-zA-Z0-9]{36}\b',  # GitHub Personal Access Token
-                r'\bgithub_pat_[a-zA-Z0-9]{22,}\b',
+                r"\bghp_[a-zA-Z0-9]{36}\b",  # GitHub Personal Access Token
+                r"\bgithub_pat_[a-zA-Z0-9]{22,}\b",
             ],
             "github_oauth": [
-                r'\bgho_[a-zA-Z0-9]{36}\b',  # GitHub OAuth Token
+                r"\bgho_[a-zA-Z0-9]{36}\b",  # GitHub OAuth Token
             ],
             "api_key": [
-                r'\bapi[_-]?key\s*[:=]\s*[a-zA-Z0-9_\-\.]{20,}\b',
-                r'\bapi[_-]?key_[a-zA-Z0-9]{20,}\b',
+                r"\bapi[_-]?key\s*[:=]\s*[a-zA-Z0-9_\-\.]{20,}\b",
+                r"\bapi[_-]?key_[a-zA-Z0-9]{20,}\b",
             ],
             "bearer_token": [
-                r'\bBearer\s+[a-zA-Z0-9_\-\.]{20,}\b',
-                r'\bBearer\s+[a-zA-Z0-9_\-\.+/=]{30,}\b',
+                r"\bBearer\s+[a-zA-Z0-9_\-\.]{20,}\b",
+                r"\bBearer\s+[a-zA-Z0-9_\-\.+/=]{30,}\b",
             ],
             "credentials": [
                 # OpenAI-style keys: sk-... / sk-live-... / sk-proj-...
-                r'\bsk-(?:live|proj|test)?-?[a-zA-Z0-9_\-]{16,}\b',
+                r"\bsk-(?:live|proj|test)?-?[a-zA-Z0-9_\-]{16,}\b",
                 # Slack tokens
-                r'\bxox[bpars]-[a-zA-Z0-9\-]{10,}\b',
+                r"\bxox[bpars]-[a-zA-Z0-9\-]{10,}\b",
                 # Explicit assignments: password: ..., secret = ..., token: ...
-                r'\b(?:password|passwd|pwd|secret|token|api[_\- ]?key)\s*[:=]\s*\S{6,}',
+                r"\b(?:password|passwd|pwd|secret|token|api[_\- ]?key)\s*[:=]\s*\S{6,}",
             ],
         }
 
@@ -106,7 +107,7 @@ class SecretsDetector:
         findings = []
 
         # Find all alphanumeric sequences (exclude spaces, punctuation, etc.)
-        for match in re.finditer(r'[a-zA-Z0-9]{8,}', text):
+        for match in re.finditer(r"[a-zA-Z0-9]{8,}", text):
             candidate = match.group(0)
             span = (match.start(), match.end())
 
@@ -115,12 +116,16 @@ class SecretsDetector:
 
             # Only flag if above threshold
             if entropy > self.min_entropy:
-                findings.append(Finding(
-                    data_class="high_entropy",
-                    confidence=min(0.75, 0.5 + (entropy - self.min_entropy) * 0.1),  # Scale confidence
-                    spans=[span],
-                    reason=f"High entropy string ({entropy:.2f} bits/char)"
-                ))
+                findings.append(
+                    Finding(
+                        data_class="high_entropy",
+                        confidence=min(
+                            0.75, 0.5 + (entropy - self.min_entropy) * 0.1
+                        ),  # Scale confidence
+                        spans=[span],
+                        reason=f"High entropy string ({entropy:.2f} bits/char)",
+                    )
+                )
 
         return findings
 
@@ -140,12 +145,14 @@ class SecretsDetector:
             for pattern in patterns:
                 for match in re.finditer(pattern, text, re.IGNORECASE):
                     span = (match.start(), match.end())
-                    findings.append(Finding(
-                        data_class=data_class,
-                        confidence=0.80,
-                        spans=[span],
-                        reason=f"Detected {data_class} pattern"
-                    ))
+                    findings.append(
+                        Finding(
+                            data_class=data_class,
+                            confidence=0.80,
+                            spans=[span],
+                            reason=f"Detected {data_class} pattern",
+                        )
+                    )
 
         return findings
 

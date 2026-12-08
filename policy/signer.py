@@ -14,6 +14,7 @@ from cryptography.hazmat.backends import default_backend
 
 # Configure logging
 import logging
+
 logger = logging.getLogger(__name__)
 
 
@@ -60,10 +61,10 @@ class ControlPlaneEnvelope:
 
     def to_json(self) -> str:
         """Convert envelope to JSON string."""
-        return json.dumps(self.to_dict(), separators=(',', ':'))
+        return json.dumps(self.to_dict(), separators=(",", ":"))
 
     @classmethod
-    def from_dict(cls, data: dict[str, Any]) -> 'ControlPlaneEnvelope':
+    def from_dict(cls, data: dict[str, Any]) -> "ControlPlaneEnvelope":
         """Create envelope from dictionary."""
         return cls(
             payload=data["payload"],
@@ -95,9 +96,7 @@ class Signer:
         """Load private key from PEM string."""
         try:
             return load_pem_private_key(
-                pem.encode('utf-8'),
-                password=None,
-                backend=default_backend()
+                pem.encode("utf-8"), password=None, backend=default_backend()
             )
         except Exception as e:
             logger.error(f"Failed to load private key: {e}")
@@ -112,26 +111,24 @@ class Signer:
         """
         # Generate private key
         private_key = rsa.generate_private_key(
-            public_exponent=65537,
-            key_size=2048,
-            backend=default_backend()
+            public_exponent=65537, key_size=2048, backend=default_backend()
         )
 
         # Serialize private key
         private_pem = private_key.private_bytes(
             encoding=serialization.Encoding.PEM,
             format=serialization.PrivateFormat.PKCS8,
-            encryption_algorithm=serialization.NoEncryption()
+            encryption_algorithm=serialization.NoEncryption(),
         )
 
         # Serialize public key
         public_key = private_key.public_key()
         public_pem = public_key.public_bytes(
             encoding=serialization.Encoding.PEM,
-            format=serialization.PublicFormat.SubjectPublicKeyInfo
+            format=serialization.PublicFormat.SubjectPublicKeyInfo,
         )
 
-        return private_pem.decode('utf-8'), public_pem.decode('utf-8')
+        return private_pem.decode("utf-8"), public_pem.decode("utf-8")
 
     def sign(self, envelope: ControlPlaneEnvelope) -> str:
         """
@@ -151,13 +148,11 @@ class Signer:
 
         # Sign using RSA with SHA-256
         signature = self.private_key.sign(
-            payload_json.encode('utf-8'),
-            padding.PKCS1v15(),
-            hashes.SHA256()
+            payload_json.encode("utf-8"), padding.PKCS1v15(), hashes.SHA256()
         )
 
         # Encode signature as base64
-        return base64.b64encode(signature).decode('utf-8')
+        return base64.b64encode(signature).decode("utf-8")
 
     def verify(self, envelope: ControlPlaneEnvelope, signature: str) -> bool:
         """
@@ -191,7 +186,7 @@ class Signer:
         return True
 
 
-def sign_policy(policy: 'Policy') -> tuple[str, str, str]:
+def sign_policy(policy: "Policy") -> tuple[str, str, str]:
     """
     Sign a policy object (B4, C5).
 

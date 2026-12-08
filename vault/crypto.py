@@ -20,7 +20,7 @@ def encrypt(text: str) -> str:
         Base64-encoded ciphertext
     """
     # Ensure key is 32 bytes
-    key = VAULT_MASTER_KEY.encode('utf-8')[:32]
+    key = VAULT_MASTER_KEY.encode("utf-8")[:32]
 
     # Generate nonce (12 bytes for GCM)
     nonce = os.urandom(12)
@@ -29,13 +29,13 @@ def encrypt(text: str) -> str:
     aesgcm = AESGCM(key)
 
     # Encrypt
-    ciphertext = aesgcm.encrypt(nonce, text.encode('utf-8'), None)
+    ciphertext = aesgcm.encrypt(nonce, text.encode("utf-8"), None)
 
     # Combine nonce and ciphertext
     combined = nonce + ciphertext
 
     # Encode as base64
-    return base64.b64encode(combined).decode('utf-8')
+    return base64.b64encode(combined).decode("utf-8")
 
 
 def decrypt(encrypted_text: str) -> str:
@@ -52,7 +52,7 @@ def decrypt(encrypted_text: str) -> str:
         ValueError: If decryption fails
     """
     # Decode base64
-    combined = base64.b64decode(encrypted_text.encode('utf-8'))
+    combined = base64.b64decode(encrypted_text.encode("utf-8"))
 
     # Extract nonce (first 12 bytes)
     nonce = combined[:12]
@@ -61,7 +61,7 @@ def decrypt(encrypted_text: str) -> str:
     ciphertext = combined[12:]
 
     # Ensure key is 32 bytes
-    key = VAULT_MASTER_KEY.encode('utf-8')[:32]
+    key = VAULT_MASTER_KEY.encode("utf-8")[:32]
 
     # Create AES-GCM cipher
     aesgcm = AESGCM(key)
@@ -69,7 +69,7 @@ def decrypt(encrypted_text: str) -> str:
     # Decrypt
     try:
         plaintext = aesgcm.decrypt(nonce, ciphertext, None)
-        return plaintext.decode('utf-8')
+        return plaintext.decode("utf-8")
     except Exception as e:
         raise ValueError(f"Decryption failed: {e}")
 

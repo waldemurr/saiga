@@ -22,6 +22,7 @@ OPENAI_TIMEOUT = int(os.getenv("OPENAI_TIMEOUT", "30"))
 
 class ChatCompletionRequest(BaseModel):
     """OpenAI chat completion request (adapted from OpenAI API)."""
+
     model: str
     messages: list
     stream: bool = False
@@ -31,6 +32,7 @@ class ChatCompletionRequest(BaseModel):
 
 class ChatCompletionResponse(BaseModel):
     """OpenAI chat completion response."""
+
     id: str
     object: str = "chat.completion"
     created: int
@@ -97,6 +99,7 @@ async def stream_chat_completion(
 
                     try:
                         import json
+
                         chunk = json.loads(data)
                         yield f"data: {json.dumps(chunk)}\n\n"
                     except json.JSONDecodeError as e:
@@ -152,6 +155,7 @@ async def chat_completion(
             raise Exception(f"OpenAI API error: {response.status_code}")
 
         import json
+
         data = response.json()
 
         return ChatCompletionResponse(

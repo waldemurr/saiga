@@ -6,6 +6,7 @@ import time
 from vault.memory_impl import InMemoryVault
 from vault.interface import VaultEntry
 
+
 async def test_store_and_restore():
     """Test storing and restoring vault entries."""
     print("Testing store and restore...")
@@ -35,6 +36,7 @@ async def test_store_and_restore():
     assert restored == entity_id, f"Expected {entity_id}, got {restored}"
     print("✅ Store and restore passed")
 
+
 async def test_restore_policy_block():
     """Test restore policy = block."""
     print("Testing restore policy block...")
@@ -60,6 +62,7 @@ async def test_restore_policy_block():
 
     assert restored is None, "Expected None for block policy"
     print("✅ Restore policy block passed")
+
 
 async def test_expire_session():
     """Test expiring session."""
@@ -94,6 +97,7 @@ async def test_expire_session():
 
     print("✅ Expire session passed")
 
+
 async def test_health_check():
     """Test health check."""
     print("Testing health check...")
@@ -103,6 +107,7 @@ async def test_health_check():
 
     assert healthy is True, "Vault should be healthy"
     print("✅ Health check passed")
+
 
 async def main():
     """Run all tests."""
@@ -114,6 +119,7 @@ async def main():
     await test_health_check()
 
     print("\n✅ All vault tests passed!")
+
 
 if __name__ == "__main__":
     asyncio.run(main())

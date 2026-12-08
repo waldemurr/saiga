@@ -13,6 +13,7 @@ from contracts.v0.vault_entry import VaultEntry as VaultEntrySchema
 
 logger = logging.getLogger(__name__)
 
+
 class VaultClient:
     """Client for vault operations."""
 
@@ -82,7 +83,9 @@ class VaultClient:
         # Store in vault
         await self.vault.store(entry)
 
-        logger.debug(f"Stored entity in vault: session={session_id[:16]}..., entity={entity_id}, token={working_token[:32]}...")
+        logger.debug(
+            f"Stored entity in vault: session={session_id[:16]}..., entity={entity_id}, token={working_token[:32]}..."
+        )
 
         return working_token
 

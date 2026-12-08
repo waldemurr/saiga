@@ -16,19 +16,23 @@ logger = logging.getLogger(__name__)
 
 # Load configuration
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "")
-GEMINI_API_BASE = os.getenv("GEMINI_API_BASE", "https://generativelanguage.googleapis.com/v1beta/models")
+GEMINI_API_BASE = os.getenv(
+    "GEMINI_API_BASE", "https://generativelanguage.googleapis.com/v1beta/models"
+)
 GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-pro")
 GEMINI_TIMEOUT = int(os.getenv("GEMINI_TIMEOUT", "60"))
 
 
 class Message(BaseModel):
     """Gemini message."""
+
     role: str
     content: str
 
 
 class GeminiRequest(BaseModel):
     """Gemini chat completion request."""
+
     model: str
     contents: list[Message]
     stream: bool = False
@@ -37,6 +41,7 @@ class GeminiRequest(BaseModel):
 
 class GeminiResponse(BaseModel):
     """Gemini chat completion response."""
+
     candidates: list
     usage_metadata: dict
 
@@ -90,6 +95,7 @@ async def chat_completion(
             raise Exception(f"Gemini API error: {response.status_code}")
 
         import json
+
         data = response.json()
 
         return GeminiResponse(

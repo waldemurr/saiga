@@ -320,9 +320,9 @@ T2 detectors return `not_implemented` error with typed error code; gateway handl
 ```python
 # Session History
 [
-  {"role": "user", "content": "My name is John Doe"},
-  {"role": "assistant", "content": "Hello John! How can I help?"},
-  {"role": "user", "content": "My email is john@example.com"}
+    {"role": "user", "content": "My name is John Doe"},
+    {"role": "assistant", "content": "Hello John! How can I help?"},
+    {"role": "user", "content": "My email is john@example.com"},
 ]
 
 # T2 Detection (context-aware)
@@ -366,25 +366,17 @@ T2 detectors return `not_implemented` error with typed error code; gateway handl
 **Example:**
 ```python
 # Request
-{
-  "messages": [
-    {"role": "user", "content": "My phone is +1-555-123-4567"}
-  ]
-}
+{"messages": [{"role": "user", "content": "My phone is +1-555-123-4567"}]}
 
 # Redacted Payload
-{
-  "messages": [
-    {"role": "user", "content": "My phone is WORKING_ses_abc123_4f8a9b2c3d1e5f6a"}
-  ]
-}
+{"messages": [{"role": "user", "content": "My phone is WORKING_ses_abc123_4f8a9b2c3d1e5f6a"}]}
 
 # Vault Storage
 {
-  "session_id": "ses_abc123",
-  "entity_id": "+1-555-123-4567",
-  "working_token": "WORKING_ses_abc123_4f8a9b2c3d1e5f6a",
-  "restore_policy": "warn"
+    "session_id": "ses_abc123",
+    "entity_id": "+1-555-123-4567",
+    "working_token": "WORKING_ses_abc123_4f8a9b2c3d1e5f6a",
+    "restore_policy": "warn",
 }
 ```
 
@@ -425,20 +417,20 @@ T2 detectors return `not_implemented` error with typed error code; gateway handl
 ```python
 # Feedback Entry
 {
-  "id": "fb_4f8a9b2c3d1e5f6a",
-  "timestamp": "2026-11-26T17:00:00",
-  "request_id": "req_abc123",
-  "session_id": "ses_abc123",
-  "finding": {
-    "data_class": "personal_data",
-    "detector": "t2",
-    "detector_version": "1.0.0-stub",
-    "reason": "PHONE_NUMBER detected",
-    "confidence": "low"
-  },
-  "feedback": "false_positive",
-  "confidence": "low",
-  "reviewed": false
+    "id": "fb_4f8a9b2c3d1e5f6a",
+    "timestamp": "2026-11-26T17:00:00",
+    "request_id": "req_abc123",
+    "session_id": "ses_abc123",
+    "finding": {
+        "data_class": "personal_data",
+        "detector": "t2",
+        "detector_version": "1.0.0-stub",
+        "reason": "PHONE_NUMBER detected",
+        "confidence": "low",
+    },
+    "feedback": "false_positive",
+    "confidence": "low",
+    "reviewed": false,
 }
 ```
 
@@ -501,12 +493,10 @@ class LazyModelLoader:
 
             try:
                 from gliner import GLiNER
+
                 self._model = GLiNER.from_pretrained(self.model_name)
                 self._load_time = time.time() - start_time
-                logger.info(
-                    f"GLiNER model loaded in {self._load_time:.1f}s "
-                    f"(target: < 5s per C2)"
-                )
+                logger.info(f"GLiNER model loaded in {self._load_time:.1f}s (target: < 5s per C2)")
             except Exception as e:
                 logger.error(f"Failed to load GLiNER model: {e}")
                 self._model = None

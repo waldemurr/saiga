@@ -18,13 +18,13 @@ from detection.detectors.t1 import T1Detector
 from detection.detectors_t2 import T2DetectorStub
 
 logging.basicConfig(
-    level=logging.INFO,
-    format="%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+    level=logging.INFO, format="%(asctime)s - %(name)s - %(levelname)s - %(message)s"
 )
 logger = logging.getLogger(__name__)
 
 CORPUS_DIR = Path(__file__).parent.parent / "corpus" / "v0"
 BASELINE_FILE = CORPUS_DIR / "baseline.json"
+
 
 class CorpusGate:
     """Corpus gate for regression testing."""
@@ -37,7 +37,7 @@ class CorpusGate:
 
     def load_baseline(self) -> Dict:
         """Load baseline from file."""
-        with open(self.baseline_file, 'r') as f:
+        with open(self.baseline_file, "r") as f:
             return json.load(f)
 
     def detect(self, text: str) -> List[Dict]:
@@ -52,20 +52,24 @@ class CorpusGate:
         # T1 detection
         t1_findings = self.detector_t1.detect(text)
         for f in t1_findings:
-            findings.append({
-                "data_class": f.data_class,
-                "confidence": f.confidence,
-                "detector": "t1",
-            })
+            findings.append(
+                {
+                    "data_class": f.data_class,
+                    "confidence": f.confidence,
+                    "detector": "t1",
+                }
+            )
 
         # T2 detection (stub)
         t2_findings = self.detector_t2.detect(text)
         for f in t2_findings:
-            findings.append({
-                "data_class": f.data_class,
-                "confidence": f.confidence,
-                "detector": "t2",
-            })
+            findings.append(
+                {
+                    "data_class": f.data_class,
+                    "confidence": f.confidence,
+                    "detector": "t2",
+                }
+            )
 
         return findings
 
@@ -90,7 +94,7 @@ class CorpusGate:
         recall = 0.0
         false_positives = 0
 
-        with open(examples_file, 'r') as f:
+        with open(examples_file, "r") as f:
             for line in f:
                 example = json.loads(line)
                 text = example["text"]
@@ -112,7 +116,7 @@ class CorpusGate:
 
         total = 0
         examples_file = CORPUS_DIR / language / data_class / f"{label}.jsonl"
-        with open(examples_file, 'r') as f:
+        with open(examples_file, "r") as f:
             total = len([line for line in f if line.strip()])
 
         if total > 0:
@@ -122,7 +126,9 @@ class CorpusGate:
             "total": total,
             "recall": recall,
             "false_positives": false_positives,
-            "false_positives_per_1000": round(false_positives / total * 1000, 2) if total > 0 else 0,
+            "false_positives_per_1000": round(false_positives / total * 1000, 2)
+            if total > 0
+            else 0,
         }
 
     def run(self) -> bool:
@@ -158,15 +164,17 @@ class CorpusGate:
 
                     # Check thresholds
                     if label == "must_block":
-                        if results['recall'] < 0.95:  # 95% recall threshold
+                        if results["recall"] < 0.95:  # 95% recall threshold
                             logger.error(f"    ❌ FAIL: Recall {results['recall']:.2%} < 95%")
                             all_passed = False
                         else:
                             logger.info(f"    ✅ PASS: Recall >= 95%")
 
                     if label == "must_allow":
-                        if results['false_positives_per_1000'] > 5:  # 5 FP per 1000 threshold
-                            logger.error(f"    ❌ FAIL: {results['false_positives_per_1000']} FP/1000 > 5")
+                        if results["false_positives_per_1000"] > 5:  # 5 FP per 1000 threshold
+                            logger.error(
+                                f"    ❌ FAIL: {results['false_positives_per_1000']} FP/1000 > 5"
+                            )
                             all_passed = False
                         else:
                             logger.info(f"    ✅ PASS: FP/1000 <= 5")
@@ -178,7 +186,8 @@ class CorpusGate:
 
         return all_passed
 
-if __name__ == '__main__':
+
+if __name__ == "__main__":
     corpus_gate = CorpusGate(BASELINE_FILE)
     success = corpus_gate.run()
 

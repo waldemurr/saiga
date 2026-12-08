@@ -25,9 +25,7 @@ class JudgeClient:
 
     async def connect(self):
         if self.client is None:
-            self.client = httpx.AsyncClient(
-                base_url=self.service_url, timeout=self.timeout_s
-            )
+            self.client = httpx.AsyncClient(base_url=self.service_url, timeout=self.timeout_s)
 
     async def close(self):
         if self.client:
@@ -75,7 +73,7 @@ class JudgeClient:
             verdict = response.json()
             logger.info(
                 f"Judge {request_id}: {verdict.get('data_class')} "
-                f"conf={verdict.get('confidence')} in {(time.time()-start)*1000:.0f}ms"
+                f"conf={verdict.get('confidence')} in {(time.time() - start) * 1000:.0f}ms"
             )
             return verdict
         except Exception as e:

@@ -6,16 +6,19 @@ from gateway.routes_copilot import _classify_intent
 
 
 class TestIntentClassification:
-    @pytest.mark.parametrize("question,expected", [
-        ("What was blocked in the last 24 hours?", "decisions_by_hour"),
-        ("Show detections over the last day by hour", "decisions_by_hour"),
-        ("Show me the trend over the last week", "decisions_by_day"),
-        ("What data classes are detected most?", "findings_by_class"),
-        ("Which detector fires most often?", "findings_by_detector"),
-        ("What was blocked recently?", "blocked_recent"),
-        ("Any audit events of note?", "events_by_type"),
-        ("Sessions summary for the last week", "sessions_summary"),
-    ])
+    @pytest.mark.parametrize(
+        "question,expected",
+        [
+            ("What was blocked in the last 24 hours?", "decisions_by_hour"),
+            ("Show detections over the last day by hour", "decisions_by_hour"),
+            ("Show me the trend over the last week", "decisions_by_day"),
+            ("What data classes are detected most?", "findings_by_class"),
+            ("Which detector fires most often?", "findings_by_detector"),
+            ("What was blocked recently?", "blocked_recent"),
+            ("Any audit events of note?", "events_by_type"),
+            ("Sessions summary for the last week", "sessions_summary"),
+        ],
+    )
     def test_known_intents(self, question, expected):
         assert _classify_intent(question) == expected
 
@@ -36,8 +39,9 @@ class TestSafeQueries:
         for name, sql in SAFE_QUERIES.items():
             low = sql.lower()
             for word in forbidden:
-                assert not re.search(rf"\b{word}\b", low), \
+                assert not re.search(rf"\b{word}\b", low), (
                     f"{name} contains forbidden keyword '{word}'"
+                )
 
     def test_no_raw_text_columns(self):
         from gateway.routes_copilot import SAFE_QUERIES

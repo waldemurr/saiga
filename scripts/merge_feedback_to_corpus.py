@@ -37,7 +37,7 @@ def load_feedback(feedback_dir: str) -> List[Dict[str, Any]]:
         if filename.endswith(".json"):
             filepath = os.path.join(feedback_dir, filename)
             try:
-                with open(filepath, 'r', encoding='utf-8') as f:
+                with open(filepath, "r", encoding="utf-8") as f:
                     entry = json.load(f)
                     feedback_entries.append(entry)
             except Exception as e:
@@ -57,8 +57,7 @@ def filter_high_confidence_feedback(feedback_entries: List[Dict[str, Any]]) -> L
         Filtered list of feedback entries
     """
     high_confidence = [
-        entry for entry in feedback_entries
-        if entry.get("confidence") in ["high", "medium"]
+        entry for entry in feedback_entries if entry.get("confidence") in ["high", "medium"]
     ]
 
     return high_confidence
@@ -120,13 +119,13 @@ def merge_feedback_to_corpus(
             "metadata": {
                 "source": "feedback",
                 "confidence": confidence,
-            }
+            },
         }
 
         # Save to false_positives directory (or appropriate category)
         output_file = os.path.join(false_positives_dir, f"{entry.get('id')}.json")
         try:
-            with open(output_file, 'w', encoding='utf-8') as f:
+            with open(output_file, "w", encoding="utf-8") as f:
                 json.dump(training_example, f, indent=2)
             stats["merged"] += 1
         except Exception as e:
@@ -155,24 +154,24 @@ def create_merge_report(stats: Dict[str, Any], output_file: str = None) -> str:
 
 ## Statistics
 
-- Total feedback entries: {stats['total_feedback']}
-- High/medium confidence: {stats['high_confidence']}
-- Successfully merged: {stats['merged']}
-- Not merged (low confidence): {stats['not_merged']}
-- Errors: {len(stats['errors'])}
+- Total feedback entries: {stats["total_feedback"]}
+- High/medium confidence: {stats["high_confidence"]}
+- Successfully merged: {stats["merged"]}
+- Not merged (low confidence): {stats["not_merged"]}
+- Errors: {len(stats["errors"])}
 
 ## Merged Feedback Entries
 
 """
 
-    if stats['errors']:
+    if stats["errors"]:
         report += "### Errors\n\n"
-        for error in stats['errors']:
+        for error in stats["errors"]:
             report += f"- {error}\n"
         report += "\n"
 
     if output_file:
-        with open(output_file, 'w', encoding='utf-8') as f:
+        with open(output_file, "w", encoding="utf-8") as f:
             f.write(report)
         print(f"Report saved to: {output_file}")
 
@@ -186,22 +185,13 @@ def main():
     parser.add_argument(
         "--feedback-dir",
         default="feedback",
-        help="Directory containing feedback JSON files (default: feedback/)"
+        help="Directory containing feedback JSON files (default: feedback/)",
     )
     parser.add_argument(
-        "--corpus-dir",
-        default="corpus",
-        help="Corpus directory (default: corpus/)"
+        "--corpus-dir", default="corpus", help="Corpus directory (default: corpus/)"
     )
-    parser.add_argument(
-        "--version",
-        default="v0",
-        help="Corpus version (default: v0)"
-    )
-    parser.add_argument(
-        "--output",
-        help="Output report file path"
-    )
+    parser.add_argument("--version", default="v0", help="Corpus version (default: v0)")
+    parser.add_argument("--output", help="Output report file path")
 
     args = parser.parse_args()
 

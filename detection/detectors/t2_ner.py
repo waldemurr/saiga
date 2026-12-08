@@ -20,22 +20,22 @@ class PresidioRecognizer(PatternRecognizer):
     PATTERNS = [
         Pattern(
             "passport",
-            r'\b[0-9]{4}\s*[0-9]{6}\b',  # Format: XXXX XXXXXX (simplified)
+            r"\b[0-9]{4}\s*[0-9]{6}\b",  # Format: XXXX XXXXXX (simplified)
             0.9,
         ),
         Pattern(
             "inn",
-            r'\b[0-9]{10,12}\b',  # Russian INN (10-12 digits)
+            r"\b[0-9]{10,12}\b",  # Russian INN (10-12 digits)
             0.9,
         ),
         Pattern(
             "email",
-            r'\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Z|a-z]{2,}\b',
+            r"\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Z|a-z]{2,}\b",
             0.85,
         ),
         Pattern(
             "phone",
-            r'\b(\+?7|8)?[\s\-]?\(?\d{3}\)?[\s\-]?\d{3}[\s\-]?\d{2}[\s\-]?\d{2}\b',
+            r"\b(\+?7|8)?[\s\-]?\(?\d{3}\)?[\s\-]?\d{3}[\s\-]?\d{2}[\s\-]?\d{2}\b",
             0.8,
         ),
     ]
@@ -91,12 +91,10 @@ class LazyModelLoader:
 
             try:
                 from gliner import GLiNER
+
                 self._model = GLiNER.from_pretrained(self.model_name)
                 self._load_time = time.time() - start_time
-                logger.info(
-                    f"GLiNER model loaded in {self._load_time:.1f}s "
-                    f"(target: < 5s per C2)"
-                )
+                logger.info(f"GLiNER model loaded in {self._load_time:.1f}s (target: < 5s per C2)")
             except Exception as e:
                 logger.error(f"Failed to load GLiNER model: {e}")
                 self._model = None
@@ -192,7 +190,8 @@ class T2Detector:
 
         # Create evidence reference (hash of text)
         import hashlib
-        evidence_ref = hashlib.sha256(text.encode('utf-8')).hexdigest()[:16]
+
+        evidence_ref = hashlib.sha256(text.encode("utf-8")).hexdigest()[:16]
 
         # Convert findings to Finding objects
         finding_objects = []
@@ -200,12 +199,12 @@ class T2Detector:
             finding_objects.append(
                 Finding(
                     id=f"find_{request_id[:20]}_{len(finding_objects)}",
-                    data_class=finding['data_class'],
+                    data_class=finding["data_class"],
                     detector="t2",
                     detector_version=detector_version,
-                    confidence=finding['confidence'],
-                    spans=[Span(start=finding['start'], end=finding['end'])],
-                    reason=finding['reason'],
+                    confidence=finding["confidence"],
+                    spans=[Span(start=finding["start"], end=finding["end"])],
+                    reason=finding["reason"],
                     evidence_ref=evidence_ref,
                 )
             )
@@ -240,20 +239,24 @@ class T2Detector:
 
             # Convert to findings
             for result in results:
-                findings.append({
-                    'data_class': self._map_entity_to_class(result.entity_type),
-                    'start': result.start,
-                    'end': result.end,
-                    'confidence': float(result.score),
-                    'reason': f"{result.entity_type} detected with {result.score:.2f} confidence",
-                })
+                findings.append(
+                    {
+                        "data_class": self._map_entity_to_class(result.entity_type),
+                        "start": result.start,
+                        "end": result.end,
+                        "confidence": float(result.score),
+                        "reason": f"{result.entity_type} detected with {result.score:.2f} confidence",
+                    }
+                )
 
         except Exception as e:
             logger.error(f"Presidio detection error: {e}")
 
         return findings
 
-    async def _detect_gliner(self, text: str, history: Optional[List[Dict[str, str]]] = None) -> list[dict]:
+    async def _detect_gliner(
+        self, text: str, history: Optional[List[Dict[str, str]]] = None
+    ) -> list[dict]:
         """
         Detect sensitive data using GLiNER with optional history (D1).
 
@@ -289,10 +292,12 @@ class T2Detector:
                 input_text = text
                 if history:
                     # Combine history and current message
-                    history_text = "\n".join([
-                        f"{msg['role'].upper()}: {msg['content']}"
-                        for msg in history[-5:]  # Last 5 messages for context
-                    ])
+                    history_text = "\n".join(
+                        [
+                            f"{msg['role'].upper()}: {msg['content']}"
+                            for msg in history[-5:]  # Last 5 messages for context
+                        ]
+                    )
                     input_text = f"{history_text}\nUSER: {text}"
 
                 # Predict
@@ -303,14 +308,16 @@ class T2Detector:
 
                 for pred in predictions:
                     # Check if prediction is within current message
-                    if pred['start'] >= current_message_start:
-                        findings.append({
-                            'data_class': self._map_entity_to_class(pred.label),
-                            'start': pred['start'],
-                            'end': pred['end'],
-                            'confidence': float(pred['score']),
-                            'reason': f"{pred.label} detected with {pred['score']:.2f} confidence",
-                        })
+                    if pred["start"] >= current_message_start:
+                        findings.append(
+                            {
+                                "data_class": self._map_entity_to_class(pred.label),
+                                "start": pred["start"],
+                                "end": pred["end"],
+                                "confidence": float(pred["score"]),
+                                "reason": f"{pred.label} detected with {pred['score']:.2f} confidence",
+                            }
+                        )
 
         except Exception as e:
             logger.error(f"GLiNER detection error: {e}")

@@ -40,34 +40,42 @@ class FakeModelClassifier(T2Classifier):
 
 class TestConfirmThreshold:
     def test_above_threshold_becomes_finding(self):
-        c = FakeModelClassifier([
-            {"data_class": "credentials", "confidence": 0.9},
-        ])
+        c = FakeModelClassifier(
+            [
+                {"data_class": "credentials", "confidence": 0.9},
+            ]
+        )
         findings = c.detect("text")
         assert len(findings) == 1
         assert findings[0]["data_class"] == "credentials"
         assert findings[0]["detector_id"] == "t2_classifier"
 
     def test_below_threshold_ignored(self):
-        c = FakeModelClassifier([
-            {"data_class": "credentials", "confidence": 0.3},
-        ])
+        c = FakeModelClassifier(
+            [
+                {"data_class": "credentials", "confidence": 0.3},
+            ]
+        )
         assert c.detect("text") == []
 
     def test_multi_label(self):
-        c = FakeModelClassifier([
-            {"data_class": "personal_data", "confidence": 0.8},
-            {"data_class": "trade_secrets", "confidence": 0.6},
-            {"data_class": "source_code", "confidence": 0.2},
-        ])
+        c = FakeModelClassifier(
+            [
+                {"data_class": "personal_data", "confidence": 0.8},
+                {"data_class": "trade_secrets", "confidence": 0.6},
+                {"data_class": "source_code", "confidence": 0.2},
+            ]
+        )
         findings = c.detect("text")
         assert {f["data_class"] for f in findings} == {"personal_data", "trade_secrets"}
 
     def test_sorted_findings(self):
-        c = FakeModelClassifier([
-            {"data_class": "source_code", "confidence": 0.7},
-            {"data_class": "credentials", "confidence": 0.9},
-        ])
+        c = FakeModelClassifier(
+            [
+                {"data_class": "source_code", "confidence": 0.7},
+                {"data_class": "credentials", "confidence": 0.9},
+            ]
+        )
         findings = c.detect("text")
         assert findings[0]["confidence"] >= findings[1]["confidence"]
 
@@ -75,12 +83,15 @@ class TestConfirmThreshold:
 class TestGreyZoneScenarioMatrix:
     """Grey-zone scenarios the classifier+judge combo must handle."""
 
-    @pytest.mark.parametrize("text,expected_class", [
-        # Clear credentials -> T1 regex should catch, classifier confirms
-        ("password=hunter2 api_key=sk-live-abcdef123456", "credentials"),
-        # Clear personal data
-        ("My passport is 4517 659283, phone +7 916 123-45-67", "personal_data"),
-    ])
+    @pytest.mark.parametrize(
+        "text,expected_class",
+        [
+            # Clear credentials -> T1 regex should catch, classifier confirms
+            ("password=hunter2 api_key=sk-live-abcdef123456", "credentials"),
+            # Clear personal data
+            ("My passport is 4517 659283, phone +7 916 123-45-67", "personal_data"),
+        ],
+    )
     def test_clear_cases(self, text, expected_class):
         c = get_classifier()
         # In passthrough mode this returns [] which is the safe default;

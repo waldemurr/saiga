@@ -428,23 +428,19 @@ Shows:
 **Example:**
 ```python
 # Request
-{
-  "messages": [
-    {"role": "user", "content": "My phone is +1-555-123-4567"}
-  ]
-}
+{"messages": [{"role": "user", "content": "My phone is +1-555-123-4567"}]}
 
 # T1 Findings
 [
-  {
-    "id": "find_req_abc123_0",
-    "data_class": "personal_data",
-    "detector": "t1",
-    "detector_version": "1.0.0",
-    "confidence": 0.95,
-    "spans": [{"start": 13, "end": 27}],
-    "reason": "PHONE_NUMBER detected with 0.95 confidence"
-  }
+    {
+        "id": "find_req_abc123_0",
+        "data_class": "personal_data",
+        "detector": "t1",
+        "detector_version": "1.0.0",
+        "confidence": 0.95,
+        "spans": [{"start": 13, "end": 27}],
+        "reason": "PHONE_NUMBER detected with 0.95 confidence",
+    }
 ]
 ```
 
@@ -466,22 +462,22 @@ Shows:
 ```python
 # Session History
 [
-  {"role": "user", "content": "My name is John Doe"},
-  {"role": "assistant", "content": "Hello John! How can I help?"},
-  {"role": "user", "content": "My email is john@example.com"}
+    {"role": "user", "content": "My name is John Doe"},
+    {"role": "assistant", "content": "Hello John! How can I help?"},
+    {"role": "user", "content": "My email is john@example.com"},
 ]
 
 # T2 Findings
 [
-  {
-    "id": "find_req_abc123_2",
-    "data_class": "personal_data",
-    "detector": "t2",
-    "detector_version": "1.0.0-stub",
-    "confidence": 0.92,
-    "spans": [{"start": 13, "end": 31}],
-    "reason": "EMAIL detected with 0.92 confidence"
-  }
+    {
+        "id": "find_req_abc123_2",
+        "data_class": "personal_data",
+        "detector": "t2",
+        "detector_version": "1.0.0-stub",
+        "confidence": 0.92,
+        "spans": [{"start": 13, "end": 31}],
+        "reason": "EMAIL detected with 0.92 confidence",
+    }
 ]
 ```
 
@@ -505,15 +501,15 @@ credentials,trade_secrets,export_controlled
 ```python
 # Findings
 [
-  { "data_class": "credentials", "confidence": 0.95 },  # HIGH-RISK
-  { "data_class": "personal_data", "confidence": 0.85 },  # LOW-RISK
+    {"data_class": "credentials", "confidence": 0.95},  # HIGH-RISK
+    {"data_class": "personal_data", "confidence": 0.85},  # LOW-RISK
 ]
 
 # Fail-Mode Action
 {
-  "action": "block",
-  "fail_mode": "block_high_risk_report_low_risk",
-  "reason": "High-risk class 'credentials' detected"
+    "action": "block",
+    "fail_mode": "block_high_risk_report_low_risk",
+    "reason": "High-risk class 'credentials' detected",
 }
 ```
 

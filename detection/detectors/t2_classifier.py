@@ -36,9 +36,8 @@ class T2Classifier:
     """DistilBERT multi-label classifier for data classes."""
 
     def __init__(self, model_path: Optional[str] = None):
-        self.model_path = (
-            model_path
-            or os.getenv("T2_CLASSIFIER_MODEL_PATH", "corpus/models/t2_classifier")
+        self.model_path = model_path or os.getenv(
+            "T2_CLASSIFIER_MODEL_PATH", "corpus/models/t2_classifier"
         )
         self._model = None
         self._tokenizer = None
@@ -68,9 +67,7 @@ class T2Classifier:
                 return False
 
             self._tokenizer = AutoTokenizer.from_pretrained(self.model_path)
-            self._model = AutoModelForSequenceClassification.from_pretrained(
-                self.model_path
-            )
+            self._model = AutoModelForSequenceClassification.from_pretrained(self.model_path)
             self._model.eval()
             self._labels = list(self._model.config.id2label.values())
             self._load_time = time.time() - start

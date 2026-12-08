@@ -237,6 +237,7 @@ MUST_ALLOW_EXAMPLES = {
     ],
 }
 
+
 def generate_corpus():
     """Generate corpus files."""
     corpus_dir = Path(__file__).parent
@@ -245,7 +246,7 @@ def generate_corpus():
         for data_class in DATA_CLASSES:
             # Create must-block examples
             block_file = corpus_dir / language / data_class / "must_block.jsonl"
-            with open(block_file, 'w') as f:
+            with open(block_file, "w") as f:
                 for text in MUST_BLOCK_EXAMPLES[data_class]:
                     entry = {
                         "text": text,
@@ -258,7 +259,7 @@ def generate_corpus():
 
             # Create must-allow examples
             allow_file = corpus_dir / language / data_class / "must_allow.jsonl"
-            with open(allow_file, 'w') as f:
+            with open(allow_file, "w") as f:
                 for text in MUST_ALLOW_EXAMPLES[data_class]:
                     entry = {
                         "text": text,
@@ -269,7 +270,9 @@ def generate_corpus():
                     }
                     f.write(json.dumps(entry) + "\n")
 
-            print(f"Generated {len(MUST_BLOCK_EXAMPLES[data_class])} must-block and {len(MUST_ALLOW_EXAMPLES[data_class])} must-allow examples for {language}/{data_class}")
+            print(
+                f"Generated {len(MUST_BLOCK_EXAMPLES[data_class])} must-block and {len(MUST_ALLOW_EXAMPLES[data_class])} must-allow examples for {language}/{data_class}"
+            )
 
     # Generate baseline
     baseline = {}
@@ -279,10 +282,10 @@ def generate_corpus():
             block_file = corpus_dir / language / data_class / "must_block.jsonl"
             allow_file = corpus_dir / language / data_class / "must_allow.jsonl"
 
-            with open(block_file, 'r') as f:
+            with open(block_file, "r") as f:
                 block_examples = [json.loads(line) for line in f]
 
-            with open(allow_file, 'r') as f:
+            with open(allow_file, "r") as f:
                 allow_examples = [json.loads(line) for line in f]
 
             baseline[language][data_class] = {
@@ -291,10 +294,11 @@ def generate_corpus():
             }
 
     baseline_file = corpus_dir / "baseline.json"
-    with open(baseline_file, 'w') as f:
+    with open(baseline_file, "w") as f:
         json.dump(baseline, f, indent=2)
 
     print(f"Generated baseline at {baseline_file}")
 
-if __name__ == '__main__':
+
+if __name__ == "__main__":
     generate_corpus()

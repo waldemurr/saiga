@@ -12,6 +12,7 @@ from pathlib import Path
 CORPUS_DIR = Path(__file__).parent.parent / "contracts" / "v0"
 GENERATED_FILE = CORPUS_DIR.parent / "types.py"
 
+
 def generate_contracts():
     """Generate contracts from JSON Schema."""
     tools_dir = CORPUS_DIR / "tools"
@@ -35,6 +36,7 @@ def generate_contracts():
 
     print(f"Generated contracts to {GENERATED_FILE}")
     return True
+
 
 def check_generated_code():
     """Check if generated code matches committed code."""
@@ -67,6 +69,7 @@ def check_generated_code():
         print("Use 'git diff types.py' to see changes")
         return False
 
+
 def main():
     """Main entry point."""
     # Generate contracts
@@ -79,6 +82,7 @@ def main():
 
     print("\n✅ Contract generation check passed!")
     sys.exit(0)
+
 
 if __name__ == "__main__":
     main()

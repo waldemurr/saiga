@@ -32,8 +32,7 @@ class ControlPlaneVerifier:
             from cryptography.hazmat.backends import default_backend
 
             self.public_key = serialization.load_pem_public_key(
-                pem.encode('utf-8'),
-                backend=default_backend()
+                pem.encode("utf-8"), backend=default_backend()
             )
         except Exception as e:
             logger.error(f"Failed to load public key: {e}")
@@ -81,10 +80,7 @@ class ControlPlaneVerifier:
         return True, None
 
     def verify_policy(
-        self,
-        policy_data: Dict[str, Any],
-        signature: str,
-        timestamp: str
+        self, policy_data: Dict[str, Any], signature: str, timestamp: str
     ) -> tuple[bool, Optional[str]]:
         """
         Verify a complete policy with signature (B4, C5).
@@ -109,10 +105,7 @@ class ControlPlaneVerifier:
 
         return self.verify(envelope, signature)
 
-    def validate_policy_structure(
-        self,
-        policy_data: Dict[str, Any]
-    ) -> tuple[bool, Optional[str]]:
+    def validate_policy_structure(self, policy_data: Dict[str, Any]) -> tuple[bool, Optional[str]]:
         """
         Validate policy structure against schema (B4).
 
@@ -124,7 +117,12 @@ class ControlPlaneVerifier:
         """
         try:
             # Validate required fields
-            required_fields = ["version", "api_keys", "fail_mode_default", "fail_mode_high_risk_classes"]
+            required_fields = [
+                "version",
+                "api_keys",
+                "fail_mode_default",
+                "fail_mode_high_risk_classes",
+            ]
 
             for field in required_fields:
                 if field not in policy_data:
@@ -136,11 +134,17 @@ class ControlPlaneVerifier:
 
             # Validate version format (semver)
             import re
+
             if not re.match(r"^\d+\.\d+\.\d+$", policy_data["version"]):
                 return False, "Policy version must be in semver format (e.g., 1.0.0)"
 
             # Validate fail_mode_default
-            valid_modes = ["block_high_risk_report_low_risk", "block_low_risk", "warn_only", "pass_through"]
+            valid_modes = [
+                "block_high_risk_report_low_risk",
+                "block_low_risk",
+                "warn_only",
+                "pass_through",
+            ]
             if policy_data["fail_mode_default"] not in valid_modes:
                 return False, f"Invalid fail_mode_default. Must be one of: {valid_modes}"
 
@@ -148,10 +152,19 @@ class ControlPlaneVerifier:
             if not isinstance(policy_data["fail_mode_high_risk_classes"], list):
                 return False, "fail_mode_high_risk_classes must be a list"
 
-            valid_classes = ["credentials", "trade_secrets", "personal_data", "source_code", "export_controlled"]
+            valid_classes = [
+                "credentials",
+                "trade_secrets",
+                "personal_data",
+                "source_code",
+                "export_controlled",
+            ]
             for data_class in policy_data["fail_mode_high_risk_classes"]:
                 if data_class not in valid_classes:
-                    return False, f"Invalid data class: {data_class}. Must be one of: {valid_classes}"
+                    return (
+                        False,
+                        f"Invalid data class: {data_class}. Must be one of: {valid_classes}",
+                    )
 
             # Validate api_keys
             if not isinstance(policy_data["api_keys"], dict):

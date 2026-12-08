@@ -62,10 +62,7 @@ class PostgresVault(VaultInterface):
         logger.debug(f"Stored vault entry for session {entry.session_id}, entity {entry.entity_id}")
 
     async def restore(
-        self,
-        session_id: str,
-        working_token: str,
-        restore_policy: str = "warn"
+        self, session_id: str, working_token: str, restore_policy: str = "warn"
     ) -> Optional[str]:
         """
         Restore original entity from working token.
@@ -98,9 +95,7 @@ class PostgresVault(VaultInterface):
         # Retrieve vault entry
         async with self._get_session() as session:
             result = await session.execute(
-                select(db.models.VaultEntry).where(
-                    db.models.VaultEntry.session_id == session_id
-                )
+                select(db.models.VaultEntry).where(db.models.VaultEntry.session_id == session_id)
             )
             db_entry = result.scalar_one_or_none()
 
@@ -161,11 +156,7 @@ class PostgresVault(VaultInterface):
             logger.info(f"Expired {len(entries)} vault entries for session {session_id}")
             return len(entries)
 
-    async def get_entry(
-        self,
-        session_id: str,
-        entity_id: str
-    ) -> Optional[VaultEntry]:
+    async def get_entry(self, session_id: str, entity_id: str) -> Optional[VaultEntry]:
         """
         Get a vault entry by session and entity ID.
 
@@ -181,8 +172,7 @@ class PostgresVault(VaultInterface):
         async with self._get_session() as session:
             result = await session.execute(
                 select(DBVaultEntry).where(
-                    DBVaultEntry.session_id == session_id,
-                    DBVaultEntry.entity_id == entity_id
+                    DBVaultEntry.session_id == session_id, DBVaultEntry.entity_id == entity_id
                 )
             )
             db_entry = result.scalar_one_or_none()
@@ -228,5 +218,3 @@ async def create_vault_tables():
 
     async with engine.begin() as conn:
         await conn.run_sync(Base.metadata.create_all)
-
-

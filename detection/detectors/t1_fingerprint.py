@@ -37,6 +37,7 @@ executor = ThreadPoolExecutor(max_workers=4)
 @dataclass
 class Fingerprint:
     """Fingerprint entry from database."""
+
     id: str
     name: str
     content_hash: str
@@ -67,12 +68,12 @@ class SimHash:
 
         # Process in 4-byte chunks (64-bit words)
         for i in range(0, len(text), 4):
-            chunk = text[i:i+4]
+            chunk = text[i : i + 4]
             if len(chunk) < 4:
-                chunk = chunk.ljust(4, '\x00')
+                chunk = chunk.ljust(4, "\x00")
 
             # Hash the chunk
-            hash_val = int.from_bytes(chunk.encode('utf-8'), byteorder='big')
+            hash_val = int.from_bytes(chunk.encode("utf-8"), byteorder="big")
 
             # Add to hash array
             for bit in range(self.size):
@@ -82,8 +83,8 @@ class SimHash:
                     hash_array[bit] -= 1
 
         # Convert to binary string
-        simhash_bits = ''.join(['1' if x >= 0 else '0' for x in hash_array])
-        return format(int(simhash_bits, 2), f'0{self.size}x')
+        simhash_bits = "".join(["1" if x >= 0 else "0" for x in hash_array])
+        return format(int(simhash_bits, 2), f"0{self.size}x")
 
     def hamming_distance(self, hash1: str, hash2: str) -> int:
         """
@@ -136,11 +137,7 @@ class FingerprintDatabase:
         return self.Session()
 
     def insert_fingerprint(
-        self,
-        name: str,
-        content: str,
-        data_class: str,
-        tags: str = ""
+        self, name: str, content: str, data_class: str, tags: str = ""
     ) -> Optional[Fingerprint]:
         """
         Insert a new fingerprint into database.
@@ -177,7 +174,7 @@ class FingerprintDatabase:
                     "simhash": simhash,
                     "data_class": data_class,
                     "tags": tags,
-                }
+                },
             )
 
             fingerprint = result.fetchone()
@@ -234,9 +231,7 @@ class FingerprintDatabase:
             return []
 
     def search_fingerprints(
-        self,
-        text: str,
-        threshold: int = DEFAULT_THRESHOLD
+        self, text: str, threshold: int = DEFAULT_THRESHOLD
     ) -> List[Tuple[Fingerprint, float]]:
         """
         Search for similar fingerprints in text.
@@ -267,10 +262,7 @@ class FingerprintDatabase:
                 LIMIT 10
             """)
 
-            results = session.execute(
-                query,
-                {"simhash": input_simhash}
-            )
+            results = session.execute(query, {"simhash": input_simhash})
 
             matches = []
             for row in results:
@@ -278,18 +270,20 @@ class FingerprintDatabase:
                 similarity = self.similarity(input_simhash, simhash)
 
                 if similarity >= (1 - (threshold / len(input_simhash))):
-                    matches.append((
-                        Fingerprint(
-                            id=row[0],
-                            name=row[1],
-                            content_hash=row[2],
-                            simhash=row[3],
-                            data_class=row[4],
-                            tags=row[5],
-                            created_at=row[6],
-                        ),
-                        similarity,
-                    ))
+                    matches.append(
+                        (
+                            Fingerprint(
+                                id=row[0],
+                                name=row[1],
+                                content_hash=row[2],
+                                simhash=row[3],
+                                data_class=row[4],
+                                tags=row[5],
+                                created_at=row[6],
+                            ),
+                            similarity,
+                        )
+                    )
 
             session.close()
             return matches
@@ -405,7 +399,7 @@ if __name__ == "__main__":
         name="Test Formula",
         content="my secret formula is 42+42=84",
         data_class="trade_secrets",
-        tags="test"
+        tags="test",
     )
 
     if fingerprint:

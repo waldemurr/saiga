@@ -30,32 +30,9 @@ REPO = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO / "scripts"))
 
 from validate import (  # noqa: E402
-    CJK_RE,
-    CYRILLIC_RE,
-    LATIN_RE,
     resolve_source,
+    script_violation,
 )
-
-# ---------- script detection (shared with validate.py) ----------
-def script_violation(text: str, lang: str | None) -> dict:
-    """None when the script agrees with the declared language, else details.
-
-    cjk_chars          CJK anywhere -> contamination, always a violation
-    language_flip_*    dominant script contradicts meta.language
-    latin_dominant_ru  report-only: Russian prose full of code/identifiers
-    """
-    if CJK_RE.search(text):
-        return {"violation": "cjk_chars",
-                "chars": "".join(sorted(set(CJK_RE.findall(text))))[:20]}
-    n_cyr = len(CYRILLIC_RE.findall(text))
-    n_lat = len(LATIN_RE.findall(text))
-    if lang == "en" and n_cyr > n_lat:
-        return {"violation": "language_flip_en_to_ru", "cyr": n_cyr, "lat": n_lat}
-    if lang == "ru" and n_cyr == 0 and n_lat > 0:
-        return {"violation": "language_flip_ru_to_en", "cyr": n_cyr, "lat": n_lat}
-    if lang == "ru" and n_lat > n_cyr:
-        return {"violation": "latin_dominant_ru", "cyr": n_cyr, "lat": n_lat}
-    return {}
 
 
 # ---------- load ----------

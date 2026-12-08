@@ -12,6 +12,7 @@ logger = logging.getLogger(__name__)
 @dataclass
 class Finding:
     """Detection finding."""
+
     data_class: str
     confidence: float
     spans: List[Tuple[int, int]]  # (start, end) positions
@@ -26,27 +27,27 @@ class RegexDetector:
         self.ru_patterns = {
             "passport": [
                 # Russian passport: 10 digits
-                r'\b\d{10}\b',
+                r"\b\d{10}\b",
                 # International passport: 9 letters + 7 digits
-                r'\b[A-Z]{2}\d{7}\b',
+                r"\b[A-Z]{2}\d{7}\b",
             ],
             "inn": [
                 # Russian INN (10 digits for legal, 12 digits for individual)
-                r'\b\d{10}\b',
-                r'\b\d{12}\b',
+                r"\b\d{10}\b",
+                r"\b\d{12}\b",
             ],
             "snils": [
                 # Russian SNILS: 3 digits + 2 digits + 3 digits + 2 digits + 1 digit
-                r'\b\d{3}\s?\d{2}\s?\d{3}\s?\d{2}\s?\d\b',
+                r"\b\d{3}\s?\d{2}\s?\d{3}\s?\d{2}\s?\d\b",
             ],
             "phone_ru": [
                 # Russian phone numbers
-                r'\b(7|8)\s?\(?\d{3}\)?\s?\d{3}\s?\d{2}\s?\d{2}\b',
-                r'\b(7|8)\s?\d{3}\s?\d{3}\s?\d{2}\s?\d{2}\b',
-                r'\b\+7\s?\(?\d{3}\)?\s?\d{3}\s?\d{2}\s?\d{2}\b',
+                r"\b(7|8)\s?\(?\d{3}\)?\s?\d{3}\s?\d{2}\s?\d{2}\b",
+                r"\b(7|8)\s?\d{3}\s?\d{3}\s?\d{2}\s?\d{2}\b",
+                r"\b\+7\s?\(?\d{3}\)?\s?\d{3}\s?\d{2}\s?\d{2}\b",
             ],
             "email": [
-                r'\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Z|a-z]{2,}\b',
+                r"\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Z|a-z]{2,}\b",
             ],
         }
 
@@ -54,17 +55,17 @@ class RegexDetector:
         self.en_patterns = {
             "passport": [
                 # US SSN: 3 digits-2 digits-4 digits
-                r'\b\d{3}-\d{2}-\d{4}\b',
+                r"\b\d{3}-\d{2}-\d{4}\b",
                 # US passport: 9 digits
-                r'\b\d{9}\b',
+                r"\b\d{9}\b",
             ],
             "phone_en": [
                 # US phone numbers
-                r'\b\(?\d{3}\)?[-.\s]?\d{3}[-.\s]?\d{4}\b',
-                r'\b\d{3}[-.\s]?\d{3}[-.\s]?\d{4}\b',
+                r"\b\(?\d{3}\)?[-.\s]?\d{3}[-.\s]?\d{4}\b",
+                r"\b\d{3}[-.\s]?\d{3}[-.\s]?\d{4}\b",
             ],
             "email": [
-                r'\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Z|a-z]{2,}\b',
+                r"\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Z|a-z]{2,}\b",
             ],
         }
 
@@ -85,24 +86,28 @@ class RegexDetector:
             for pattern in pattern_list:
                 for match in re.finditer(pattern, text, re.IGNORECASE):
                     span = (match.start(), match.end())
-                    findings.append(Finding(
-                        data_class=data_class,
-                        confidence=0.85,  # High confidence for regex patterns
-                        spans=[span],
-                        reason=f"Regex pattern matched: {pattern}"
-                    ))
+                    findings.append(
+                        Finding(
+                            data_class=data_class,
+                            confidence=0.85,  # High confidence for regex patterns
+                            spans=[span],
+                            reason=f"Regex pattern matched: {pattern}",
+                        )
+                    )
 
         # Detect English patterns
         for data_class, pattern_list in self.en_patterns.items():
             for pattern in pattern_list:
                 for match in re.finditer(pattern, text, re.IGNORECASE):
                     span = (match.start(), match.end())
-                    findings.append(Finding(
-                        data_class=data_class,
-                        confidence=0.85,
-                        spans=[span],
-                        reason=f"Regex pattern matched: {pattern}"
-                    ))
+                    findings.append(
+                        Finding(
+                            data_class=data_class,
+                            confidence=0.85,
+                            spans=[span],
+                            reason=f"Regex pattern matched: {pattern}",
+                        )
+                    )
 
         logger.info(f"Regex detector found {len(findings)} findings in {len(text)} bytes")
         return findings
@@ -164,7 +169,7 @@ class RegexDetector:
                     data_class=current.data_class,  # Keep first data class
                     confidence=max(current.confidence, next_finding.confidence),
                     spans=merged_spans,
-                    reason=f"Merged: {current.reason} + {next_finding.reason}"
+                    reason=f"Merged: {current.reason} + {next_finding.reason}",
                 )
             else:
                 merged.append(current)

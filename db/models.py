@@ -10,7 +10,8 @@ from db import Base
 
 class Event(Base):
     """Audit events (no raw text per A5)."""
-    __tablename__ = 'events'
+
+    __tablename__ = "events"
 
     event_id = Column(String(64), primary_key=True)
     schema_version = Column(String(32), nullable=False)
@@ -19,7 +20,7 @@ class Event(Base):
     occurred_at = Column(DateTime(timezone=True), nullable=False, server_default=func.now())
     tenant_id = Column(String(64), nullable=False)
     actor_json = Column(JSON, nullable=False)
-    raw_text = Column(String(64), nullable=False, server_default='none')
+    raw_text = Column(String(64), nullable=False, server_default="none")
     request_id = Column(String(64), nullable=True)
     session_id = Column(String(64), nullable=True)
     decision_id = Column(String(64), nullable=True)
@@ -33,10 +34,11 @@ class Event(Base):
 
 class Decision(Base):
     """Gateway decisions."""
-    __tablename__ = 'decisions'
+
+    __tablename__ = "decisions"
 
     decision_id = Column(String(64), primary_key=True)
-    event_id = Column(String(64), ForeignKey('events.event_id'), nullable=False)
+    event_id = Column(String(64), ForeignKey("events.event_id"), nullable=False)
     session_id = Column(String(64), nullable=False)
     action = Column(String(32), nullable=False)  # allow | warn | block | redact
     fail_mode_used = Column(String(64), nullable=False)
@@ -53,10 +55,11 @@ class Decision(Base):
 
 class Finding(Base):
     """Detection findings."""
-    __tablename__ = 'findings'
+
+    __tablename__ = "findings"
 
     finding_id = Column(String(64), primary_key=True)
-    decision_id = Column(String(64), ForeignKey('decisions.decision_id'), nullable=False)
+    decision_id = Column(String(64), ForeignKey("decisions.decision_id"), nullable=False)
     data_class = Column(String(64), nullable=False)
     detector = Column(String(32), nullable=False)  # t1 or t2
     detector_version = Column(String(32), nullable=False)
@@ -71,7 +74,8 @@ class Finding(Base):
 
 class Fingerprint(Base):
     """Fingerprint entries for known secrets (C4)."""
-    __tablename__ = 'fingerprints'
+
+    __tablename__ = "fingerprints"
 
     id = Column(String(64), primary_key=True)
     name = Column(String(256), nullable=False)
@@ -84,13 +88,14 @@ class Fingerprint(Base):
 
 class VaultEntry(Base):
     """Vault entries: placeholder <-> encrypted value, per session (ADR-003)."""
-    __tablename__ = 'vault_entries'
+
+    __tablename__ = "vault_entries"
 
     id = Column(Integer, primary_key=True, autoincrement=True)
     session_id = Column(String(64), nullable=False, index=True)
     entity_id = Column(String(512), nullable=False)  # Encrypted
     working_token = Column(String(128), nullable=False, unique=True, index=True)
-    restore_policy = Column(String(32), nullable=False, default='warn')
+    restore_policy = Column(String(32), nullable=False, default="warn")
     ttl = Column(Integer, nullable=False, default=3600)
     created_at = Column(DateTime(timezone=True), nullable=False, server_default=func.now())
     expires_at = Column(DateTime(timezone=True), nullable=False)

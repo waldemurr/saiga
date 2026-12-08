@@ -26,7 +26,7 @@ from contracts.types import (
 # Configure logging
 logging.basicConfig(
     level=os.getenv("LOG_LEVEL", "INFO"),
-    format="%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+    format="%(asctime)s - %(name)s - %(levelname)s - %(message)s",
 )
 logger = logging.getLogger(__name__)
 
@@ -34,6 +34,7 @@ logger = logging.getLogger(__name__)
 DETECTION_PORT = int(os.getenv("DETECTION_PORT", 50051))
 LATENCY_BUDGET_MS_1KB = int(os.getenv("LATENCY_BUDGET_MS_1KB", 50))
 LATENCY_BUDGET_MS_10KB = int(os.getenv("LATENCY_BUDGET_MS_10KB", 200))
+
 
 class DetectionServiceServicer:
     """gRPC service implementation for detection."""
@@ -44,7 +45,9 @@ class DetectionServiceServicer:
             "t2": "1.0.0-stub",
         }
 
-    async def Detect(self, request: DetectRequest, context: grpc.aio.ServicerContext) -> DetectResponse:
+    async def Detect(
+        self, request: DetectRequest, context: grpc.aio.ServicerContext
+    ) -> DetectResponse:
         """Detect sensitive content in text."""
         logger.info(f"Detect request: {request.request_id}, parts: {len(request.parts)}")
 
@@ -96,14 +99,26 @@ class DetectionServiceServicer:
                 detector_version=self.detector_versions["t1"],
                 status="ok",
                 latency_ms=0,  # Would be calculated per detector
-                covered_classes=["credentials", "trade_secrets", "export_controlled", "personal_data", "source_code"],
+                covered_classes=[
+                    "credentials",
+                    "trade_secrets",
+                    "export_controlled",
+                    "personal_data",
+                    "source_code",
+                ],
             ),
             DetectorStatus(
                 detector_id="t2",
                 detector_version=self.detector_versions["t2"],
                 status="ok",
                 latency_ms=0,
-                covered_classes=["credentials", "trade_secrets", "export_controlled", "personal_data", "source_code"],
+                covered_classes=[
+                    "credentials",
+                    "trade_secrets",
+                    "export_controlled",
+                    "personal_data",
+                    "source_code",
+                ],
             ),
         ]
 
@@ -187,7 +202,9 @@ class DetectionServiceServicer:
 
         return normalized
 
-    async def detect_t1_stub(self, text: str, detector_version: str, request_id: str) -> list[Finding]:
+    async def detect_t1_stub(
+        self, text: str, detector_version: str, request_id: str
+    ) -> list[Finding]:
         """
         T1 detection implementation using regex, checksums, secrets, file-type, and fingerprint detectors.
         """
@@ -230,7 +247,9 @@ class DetectionServiceServicer:
 
         return findings
 
-    async def detect_t2_stub(self, request: DetectRequest, detector_version: str, request_id: str) -> list[Finding]:
+    async def detect_t2_stub(
+        self, request: DetectRequest, detector_version: str, request_id: str
+    ) -> list[Finding]:
         """
         T2 detection implementation using Presidio and GLiNER with session history (D1).
         Per A4, gateway must handle this as fail-mode, not crash.
@@ -241,10 +260,12 @@ class DetectionServiceServicer:
         history = []
         for part in request.parts:
             if part.role == "user" or part.role == "assistant":
-                history.append({
-                    "role": part.role,
-                    "content": part.content,
-                })
+                history.append(
+                    {
+                        "role": part.role,
+                        "content": part.content,
+                    }
+                )
 
         # Run T2 detection on each text part with history
         findings = []
@@ -265,6 +286,7 @@ class DetectionServiceServicer:
             # D1/B4 - DistilBERT data-class classifier (grey-zone coverage)
             try:
                 from detection.detectors.t2_classifier import get_classifier
+
                 findings.extend(get_classifier().detect(part.content))
             except Exception as e:
                 logger.error(f"T2 classifier error: {e}")
@@ -300,6 +322,7 @@ class DetectionServiceServicer:
             logger.error(f"T2 health check failed: {e}")
             return False
 
+
 async def serve():
     """Start HTTP server (FastAPI) exposing Detect over JSON."""
     from fastapi import FastAPI
@@ -331,6 +354,7 @@ async def serve():
     config = uvicorn.Config(app, host="0.0.0.0", port=DETECTION_PORT, log_level="info")
     server = uvicorn.Server(config)
     await server.serve()
+
 
 if __name__ == "__main__":
     asyncio.run(serve())

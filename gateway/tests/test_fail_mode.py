@@ -5,6 +5,7 @@ import asyncio
 from policy.loader import Policy, ApiKeyPolicy
 from contracts.types import Finding
 
+
 async def test_fail_mode_high_risk():
     """Test fail-mode selection for high-risk classes."""
     print("Testing fail-mode for high-risk classes...")
@@ -41,8 +42,11 @@ async def test_fail_mode_high_risk():
     action, fail_mode = await policy.get_action_with_fail_mode(findings)
 
     assert action == "block", f"Expected action 'block', got '{action}'"
-    assert fail_mode == "block_high_risk_report_low_risk", f"Expected fail-mode 'block_high_risk_report_low_risk', got '{fail_mode}'"
+    assert fail_mode == "block_high_risk_report_low_risk", (
+        f"Expected fail-mode 'block_high_risk_report_low_risk', got '{fail_mode}'"
+    )
     print("✅ Fail-mode for high-risk classes passed")
+
 
 async def test_fail_mode_low_risk():
     """Test fail-mode selection for low-risk classes."""
@@ -80,8 +84,11 @@ async def test_fail_mode_low_risk():
     action, fail_mode = await policy.get_action_with_fail_mode(findings)
 
     assert action == "warn", f"Expected action 'warn', got '{action}'"
-    assert fail_mode == "block_high_risk_report_low_risk", f"Expected fail-mode 'block_high_risk_report_low_risk', got '{fail_mode}'"
+    assert fail_mode == "block_high_risk_report_low_risk", (
+        f"Expected fail-mode 'block_high_risk_report_low_risk', got '{fail_mode}'"
+    )
     print("✅ Fail-mode for low-risk classes passed")
+
 
 async def test_no_findings():
     """Test fail-mode selection when no findings."""
@@ -101,8 +108,11 @@ async def test_no_findings():
     action, fail_mode = await policy.get_action_with_fail_mode(findings)
 
     assert action == "allow", f"Expected action 'allow', got '{action}'"
-    assert fail_mode == "block_high_risk_report_low_risk", f"Expected fail-mode 'block_high_risk_report_low_risk', got '{fail_mode}'"
+    assert fail_mode == "block_high_risk_report_low_risk", (
+        f"Expected fail-mode 'block_high_risk_report_low_risk', got '{fail_mode}'"
+    )
     print("✅ Fail-mode with no findings passed")
+
 
 async def main():
     """Run all tests."""
@@ -113,6 +123,7 @@ async def main():
     await test_no_findings()
 
     print("\n✅ All fail-mode tests passed!")
+
 
 if __name__ == "__main__":
     asyncio.run(main())

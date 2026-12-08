@@ -102,10 +102,7 @@ class TestSigner(unittest.TestCase):
 
         # Verify signature
         verifier = PolicyVerifier(public_key_pem=public_key)
-        is_valid = verifier.verify_envelope(
-            envelope.to_dict(),
-            signature
-        )
+        is_valid = verifier.verify_envelope(envelope.to_dict(), signature)
 
         self.assertTrue(is_valid)
 
@@ -176,15 +173,10 @@ class TestPolicyVerifier(unittest.TestCase):
         """Test validation of valid policy structure."""
         policy_data = {
             "version": "1.0.0",
-            "api_keys": {
-                "key_1": {
-                    "actions": ["allow"],
-                    "fail_mode_override": None
-                }
-            },
+            "api_keys": {"key_1": {"actions": ["allow"], "fail_mode_override": None}},
             "fail_mode_default": "block_high_risk_report_low_risk",
             "fail_mode_high_risk_classes": ["credentials", "trade_secrets"],
-            "kill_switch_active": False
+            "kill_switch_active": False,
         }
 
         verifier = PolicyVerifier()
@@ -199,7 +191,7 @@ class TestPolicyVerifier(unittest.TestCase):
             "version": "invalid",
             "api_keys": {},
             "fail_mode_default": "block_high_risk_report_low_risk",
-            "fail_mode_high_risk_classes": []
+            "fail_mode_high_risk_classes": [],
         }
 
         verifier = PolicyVerifier()
@@ -214,7 +206,7 @@ class TestPolicyVerifier(unittest.TestCase):
             "version": "1.0.0",
             "api_keys": {},
             "fail_mode_default": "block_high_risk_report_low_risk",
-            "fail_mode_high_risk_classes": ["invalid_class"]
+            "fail_mode_high_risk_classes": ["invalid_class"],
         }
 
         verifier = PolicyVerifier()
@@ -250,15 +242,10 @@ class TestPolicySigningWorkflow(unittest.TestCase):
         # Create policy
         policy_data = {
             "version": "1.0.0",
-            "api_keys": {
-                "key_1": {
-                    "actions": ["allow"],
-                    "fail_mode_override": None
-                }
-            },
+            "api_keys": {"key_1": {"actions": ["allow"], "fail_mode_override": None}},
             "fail_mode_default": "block_high_risk_report_low_risk",
             "fail_mode_high_risk_classes": ["credentials", "trade_secrets"],
-            "kill_switch_active": False
+            "kill_switch_active": False,
         }
 
         # Sign policy
@@ -276,7 +263,7 @@ class TestPolicySigningWorkflow(unittest.TestCase):
             "version": "1.0.0",
             "api_keys": {},
             "fail_mode_default": "block_high_risk_report_low_risk",
-            "fail_mode_high_risk_classes": []
+            "fail_mode_high_risk_classes": [],
         }
 
         # Try to verify without signature

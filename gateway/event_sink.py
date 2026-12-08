@@ -45,7 +45,9 @@ class EventSink:
                 schema_version=event.schema_version,
                 type=event.type,
                 severity=event.severity,
-                occurred_at=event.occurred_at if isinstance(event.occurred_at, datetime) else datetime.fromisoformat(str(event.occurred_at)),
+                occurred_at=event.occurred_at
+                if isinstance(event.occurred_at, datetime)
+                else datetime.fromisoformat(str(event.occurred_at)),
                 tenant_id=event.tenant_id,
                 actor_json=event.actor,
                 raw_text=event.raw_text,
@@ -202,6 +204,8 @@ def get_event_sink() -> EventSink:
         import os
 
         load_dotenv()
-        db_url = os.getenv("DATABASE_URL", "postgresql+asyncpg://postgres:postgres@postgres:5432/saiga")
+        db_url = os.getenv(
+            "DATABASE_URL", "postgresql+asyncpg://postgres:postgres@postgres:5432/saiga"
+        )
         _event_sink = EventSink(db_url=db_url)
     return _event_sink

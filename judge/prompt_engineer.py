@@ -92,9 +92,11 @@ class PromptEngineer:
                 "Confirm or reject with a confidence score."
             )
 
-        return [{"role": "system", "content": JUDGE_SYSTEM_PROMPT}] + FEWSHOT_EXAMPLES + [
-            {"role": "user", "content": "\n\n".join(parts)}
-        ]
+        return (
+            [{"role": "system", "content": JUDGE_SYSTEM_PROMPT}]
+            + FEWSHOT_EXAMPLES
+            + [{"role": "user", "content": "\n\n".join(parts)}]
+        )
 
     def parse_verdict(self, raw: str) -> dict[str, Any]:
         """
@@ -127,8 +129,12 @@ class PromptEngineer:
         is_sensitive = bool(verdict.get("is_sensitive", False))
         data_class = str(verdict.get("data_class", "benign")).lower().strip()
         valid_classes = {
-            "credentials", "personal_data", "trade_secrets",
-            "export_controlled", "source_code", "benign",
+            "credentials",
+            "personal_data",
+            "trade_secrets",
+            "export_controlled",
+            "source_code",
+            "benign",
         }
         if data_class not in valid_classes:
             data_class = "benign" if not is_sensitive else "personal_data"

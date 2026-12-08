@@ -28,7 +28,7 @@ class TestSimHash(unittest.TestCase):
         # Should return a 64-bit hex string
         self.assertIsInstance(hash_result, str)
         self.assertEqual(len(hash_result), 16)  # 64 bits = 16 hex chars
-        self.assertTrue(all(c in '0123456789abcdef' for c in hash_result))
+        self.assertTrue(all(c in "0123456789abcdef" for c in hash_result))
 
     def test_identical_text_same_hash(self):
         """Test that identical text produces the same hash."""
@@ -172,7 +172,7 @@ class TestFingerprintDatabase(unittest.TestCase):
                 name="Test Formula",
                 content="my secret formula is 42+42=84",
                 data_class="trade_secrets",
-                tags="test"
+                tags="test",
             )
 
             self.assertIsNotNone(fingerprint)
@@ -193,7 +193,7 @@ class TestFingerprintDatabase(unittest.TestCase):
                 name="Test Formula",
                 content="my secret formula is 42+42=84",
                 data_class="trade_secrets",
-                tags="test"
+                tags="test",
             )
 
             # Search for it

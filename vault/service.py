@@ -22,13 +22,15 @@ from db import AsyncSessionLocal
 # Configure logging
 logging.basicConfig(
     level=os.getenv("LOG_LEVEL", "INFO"),
-    format="%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+    format="%(asctime)s - %(name)s - %(levelname)s - %(message)s",
 )
 logger = logging.getLogger(__name__)
 
 # Load configuration
 VAULT_PORT = int(os.getenv("VAULT_PORT", 8001))
-VAULT_DB_URL = os.getenv("VAULT_DB_URL", "postgresql+asyncpg://postgres:postgres@postgres:5432/saiga")
+VAULT_DB_URL = os.getenv(
+    "VAULT_DB_URL", "postgresql+asyncpg://postgres:postgres@postgres:5432/saiga"
+)
 VAULT_TTL_SECONDS = int(os.getenv("VAULT_TTL_SECONDS", 3600))
 DEFAULT_RESTORE_POLICY = os.getenv("DEFAULT_RESTORE_POLICY", "warn")
 
@@ -39,12 +41,13 @@ vault = PostgresVault(db_url=VAULT_DB_URL, default_ttl=VAULT_TTL_SECONDS)
 app = FastAPI(
     title="SAIGA Vault Service",
     description="Session-scoped redaction with encryption at rest",
-    version="0.0.1"
+    version="0.0.1",
 )
 
 
 class StoreRequest(BaseModel):
     """Request to store a vault entry."""
+
     session_id: str
     entity_id: str
     restore_policy: str = DEFAULT_RESTORE_POLICY
@@ -52,6 +55,7 @@ class StoreRequest(BaseModel):
 
 class RestoreRequest(BaseModel):
     """Request to restore a vault entry."""
+
     session_id: str
     working_token: str
     restore_policy: str = DEFAULT_RESTORE_POLICY
@@ -59,6 +63,7 @@ class RestoreRequest(BaseModel):
 
 class ExpireRequest(BaseModel):
     """Request to expire a session."""
+
     session_id: str
 
 
@@ -68,8 +73,7 @@ async def health_check():
     healthy = await vault.health_check()
     if not healthy:
         raise HTTPException(
-            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-            detail="Vault is unhealthy"
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail="Vault is unhealthy"
         )
     return {"status": "healthy"}
 
@@ -100,7 +104,9 @@ async def store_entry(request: StoreRequest):
     # Store in vault
     await vault.store(entry)
 
-    logger.info(f"Stored vault entry: session={request.session_id}, entity={request.entity_id[:50]}...")
+    logger.info(
+        f"Stored vault entry: session={request.session_id}, entity={request.entity_id[:50]}..."
+    )
 
     return {
         "working_token": working_token,
@@ -124,13 +130,13 @@ async def restore_entry(request: RestoreRequest) -> dict:
     entity_id = await vault.restore(
         session_id=request.session_id,
         working_token=request.working_token,
-        restore_policy=request.restore_policy
+        restore_policy=request.restore_policy,
     )
 
     if entity_id is None:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
-            detail="Restore failed - invalid token or expired"
+            detail="Restore failed - invalid token or expired",
         )
 
     logger.info(f"Restored vault entry: session={request.session_id}")

@@ -6,11 +6,14 @@ from typing import List
 
 logger = logging.getLogger(__name__)
 
+
 class Finding:
     """Simple finding class for corpus gate."""
+
     def __init__(self, data_class: str, confidence: float):
         self.data_class = data_class
         self.confidence = confidence
+
 
 class T1Detector:
     """T1 detection stub - no actual detection implemented."""

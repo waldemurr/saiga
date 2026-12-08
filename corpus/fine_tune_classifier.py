@@ -56,9 +56,7 @@ def build_dataset(samples: list[dict], tokenizer, label2id: dict):
         for lbl in batch.get("labels", []):
             if lbl in label2id:
                 multi_hot[label2id[lbl]] = 1.0
-        tokenized = tokenizer(
-            batch["text"], truncation=True, max_length=512, padding="max_length"
-        )
+        tokenized = tokenizer(batch["text"], truncation=True, max_length=512, padding="max_length")
         tokenized["labels"] = [multi_hot]
         return tokenized
 

@@ -34,7 +34,7 @@ from upstream.gemini_adapter import adapt_chat_completion as adapt_gemini
 # Configure logging
 logging.basicConfig(
     level=os.getenv("LOG_LEVEL", "INFO"),
-    format="%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+    format="%(asctime)s - %(name)s - %(levelname)s - %(message)s",
 )
 logger = logging.getLogger(__name__)
 
@@ -46,7 +46,9 @@ JUDGE_GREY_ZONE_LOW = float(os.getenv("JUDGE_GREY_ZONE_LOW", "0.4"))
 JUDGE_GREY_ZONE_HIGH = float(os.getenv("JUDGE_GREY_ZONE_HIGH", "0.75"))
 VAULT_TTL_SECONDS = int(os.getenv("VAULT_TTL_SECONDS", 3600))
 FAIL_MODE_DEFAULT = os.getenv("FAIL_MODE_DEFAULT", "block_high_risk_report_low_risk")
-FAIL_MODE_HIGH_RISK_CLASSES = os.getenv("FAIL_MODE_HIGH_RISK_CLASSES", "credentials,trade_secrets,export_controlled").split(",")
+FAIL_MODE_HIGH_RISK_CLASSES = os.getenv(
+    "FAIL_MODE_HIGH_RISK_CLASSES", "credentials,trade_secrets,export_controlled"
+).split(",")
 LATENCY_BUDGET_MS_1KB = int(os.getenv("LATENCY_BUDGET_MS_1KB", 50))
 LATENCY_BUDGET_MS_10KB = int(os.getenv("LATENCY_BUDGET_MS_10KB", 200))
 
@@ -72,6 +74,7 @@ POLICY = load_policy()
 vault_client = VaultClient(ttl=VAULT_TTL_SECONDS)
 detection_client = DetectionClient(DETECTION_SERVICE_URL)
 from gateway.judge_client import JudgeClient
+
 judge_client = JudgeClient(JUDGE_SERVICE_URL)
 
 # Initialize event sink
@@ -157,9 +160,7 @@ async def redact_request(
             content = msg.get("content", "")
 
             # Replace the span with token
-            new_content = (
-                content[:start] + working_token + content[end:]
-            )
+            new_content = content[:start] + working_token + content[end:]
             msg["content"] = new_content
 
     return redacted_payload, token_map
@@ -208,6 +209,7 @@ async def restore_response(
 
     return restored_response
 
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     """Startup and shutdown events."""
@@ -218,12 +220,14 @@ async def lifespan(app: FastAPI):
     yield
     logger.info("Gateway shutting down...")
 
+
 app = FastAPI(
     title="AI Protection Core Gateway",
     description="OpenAI-compatible gateway with inline detection (v1 Core)",
     version="0.0.1",
-    lifespan=lifespan
+    lifespan=lifespan,
 )
+
 
 class ChatCompletionRequest(BaseModel):
     model: str
@@ -232,6 +236,7 @@ class ChatCompletionRequest(BaseModel):
     temperature: Optional[float] = None
     max_tokens: Optional[int] = None
 
+
 class ChatCompletionResponse(BaseModel):
     id: str
     object: str = "chat.completion"
@@ -239,6 +244,7 @@ class ChatCompletionResponse(BaseModel):
     model: str
     choices: list
     usage: dict
+
 
 def create_event(
     event_type: str,
@@ -273,9 +279,11 @@ def create_event(
     )
     return event
 
+
 async def log_event(event: Event):
     """Emit event to PostgreSQL event sink."""
     await event_sink.emit_event(event)
+
 
 async def detect_t1(text: str, request_id: str, session_id: str) -> list[Finding]:
     """Run T1 detection on text."""
@@ -283,7 +291,7 @@ async def detect_t1(text: str, request_id: str, session_id: str) -> list[Finding
 
     try:
         # Detect text length to choose latency budget
-        text_bytes = len(text.encode('utf-8'))
+        text_bytes = len(text.encode("utf-8"))
         if text_bytes <= 1024:
             budget_ms = LATENCY_BUDGET_MS_1KB
         else:
@@ -300,19 +308,21 @@ async def detect_t1(text: str, request_id: str, session_id: str) -> list[Finding
         latency_ms = (time.time() - start_time) * 1000
 
         # Log event
-        await log_event(create_event(
-            event_type="detector_unavailable",
-            severity="warn",
-            actor={"kind": "system", "id": "gateway"},
-            payload={
-                "detector": "t1",
-                "error_code": result.get("error_code", "UNKNOWN"),
-                "error_message": result.get("error_message", ""),
-                "latency_ms": latency_ms,
-            },
-            request_id=request_id,
-            session_id=session_id,
-        ))
+        await log_event(
+            create_event(
+                event_type="detector_unavailable",
+                severity="warn",
+                actor={"kind": "system", "id": "gateway"},
+                payload={
+                    "detector": "t1",
+                    "error_code": result.get("error_code", "UNKNOWN"),
+                    "error_message": result.get("error_message", ""),
+                    "latency_ms": latency_ms,
+                },
+                request_id=request_id,
+                session_id=session_id,
+            )
+        )
 
         return result.get("findings", [])
 
@@ -321,22 +331,25 @@ async def detect_t1(text: str, request_id: str, session_id: str) -> list[Finding
         logger.error(f"T1 detection error: {e}")
 
         # Emit detector unavailable event
-        await log_event(create_event(
-            event_type="detector_unavailable",
-            severity="warn",
-            actor={"kind": "system", "id": "gateway"},
-            payload={
-                "detector": "t1",
-                "error_code": "TIMEOUT",
-                "error_message": str(e),
-                "latency_ms": latency_ms,
-            },
-            request_id=request_id,
-            session_id=session_id,
-        ))
+        await log_event(
+            create_event(
+                event_type="detector_unavailable",
+                severity="warn",
+                actor={"kind": "system", "id": "gateway"},
+                payload={
+                    "detector": "t1",
+                    "error_code": "TIMEOUT",
+                    "error_message": str(e),
+                    "latency_ms": latency_ms,
+                },
+                request_id=request_id,
+                session_id=session_id,
+            )
+        )
 
         # T1 detection failure is not fatal (fail-mode default)
         return []
+
 
 async def apply_fail_mode(findings: list[Finding]) -> tuple[str, str]:
     """Apply fail-mode per A4."""
@@ -349,10 +362,7 @@ async def apply_fail_mode(findings: list[Finding]) -> tuple[str, str]:
             return f.get("data_class", "")
         return getattr(f, "data_class", "")
 
-    has_high_risk = any(
-        _data_class(f) in high_risk_classes
-        for f in findings
-    )
+    has_high_risk = any(_data_class(f) in high_risk_classes for f in findings)
 
     if has_high_risk:
         return "block", "block_high_risk_report_low_risk"
@@ -382,10 +392,12 @@ async def get_session_history(session_id: str, last_n: int = 5) -> List[Dict[str
         logger.error(f"Error fetching session history: {e}")
         return []
 
+
 @app.get("/health")
 async def health_check():
     """Health check endpoint (B5)."""
     return {"status": "healthy"}
+
 
 @app.get("/ready")
 async def ready_check():
@@ -397,8 +409,9 @@ async def ready_check():
     except Exception as e:
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-            detail=f"detection service unavailable: {e}"
+            detail=f"detection service unavailable: {e}",
         )
+
 
 @app.post("/v1/chat/completions")
 async def chat_completions(request: ChatCompletionRequest, req: Request):
@@ -413,22 +426,20 @@ async def chat_completions(request: ChatCompletionRequest, req: Request):
         logger.warning(f"Kill switch is active - blocking all requests")
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-            detail="Kill switch active - all requests blocked"
+            detail="Kill switch active - all requests blocked",
         )
 
     # Extract API key from request headers
     api_key = req.headers.get("Authorization", "").replace("Bearer ", "")
     if api_key not in API_KEYS.values():
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Invalid API key"
-        )
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid API key")
 
     # Find API key ID
     api_key_id = next((k for k, v in API_KEYS.items() if v == api_key), "key_unknown")
 
     # Generate request ID
     import uuid
+
     request_id = f"req_{uuid.uuid4().hex[:26]}"
 
     # Create session ID
@@ -438,18 +449,20 @@ async def chat_completions(request: ChatCompletionRequest, req: Request):
     messages_text = "\n".join([msg.get("content", "") for msg in request.messages])
 
     # Log incoming request
-    await log_event(create_event(
-        event_type="request_completed",
-        severity="info",
-        actor={"kind": "api_key", "id": api_key_id},
-        payload={
-            "model": request.model,
-            "message_count": len(request.messages),
-            "stream": request.stream,
-        },
-        request_id=request_id,
-        session_id=session_id,
-    ))
+    await log_event(
+        create_event(
+            event_type="request_completed",
+            severity="info",
+            actor={"kind": "api_key", "id": api_key_id},
+            payload={
+                "model": request.model,
+                "message_count": len(request.messages),
+                "stream": request.stream,
+            },
+            request_id=request_id,
+            session_id=session_id,
+        )
+    )
 
     # T1 detection on incoming message
     t1_findings = await detect_t1(messages_text, request_id, session_id)
@@ -477,7 +490,8 @@ async def chat_completions(request: ChatCompletionRequest, req: Request):
     # E5 - Local LLM Judge: resolve grey-zone confidence findings
     try:
         grey_zone = [
-            f for f in t2_findings
+            f
+            for f in t2_findings
             if isinstance(f, dict)
             and JUDGE_GREY_ZONE_LOW <= float(f.get("confidence", 0.0)) < JUDGE_GREY_ZONE_HIGH
         ]
@@ -497,9 +511,13 @@ async def chat_completions(request: ChatCompletionRequest, req: Request):
                     gzf["data_class"] = "benign"
                     gzf["confidence"] = 0.0
                 gzf["validated"] = True
-                gzf["ext"] = dict(gzf.get("ext") or {}, judge_reasoning=verdict.get("reasoning", ""))
+                gzf["ext"] = dict(
+                    gzf.get("ext") or {}, judge_reasoning=verdict.get("reasoning", "")
+                )
         # Drop benign-ized grey-zone findings
-        t2_findings = [f for f in t2_findings if not (isinstance(f, dict) and f.get("data_class") == "benign")]
+        t2_findings = [
+            f for f in t2_findings if not (isinstance(f, dict) and f.get("data_class") == "benign")
+        ]
     except Exception as e:
         logger.warning(f"Judge grey-zone resolution error (fail-open): {e}")
 
@@ -545,8 +563,7 @@ async def chat_completions(request: ChatCompletionRequest, req: Request):
     # If action is block, return error
     if action == "block":
         raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail=f"Blocked by fail-mode: {fail_mode}"
+            status_code=status.HTTP_403_FORBIDDEN, detail=f"Blocked by fail-mode: {fail_mode}"
         )
 
     # Forward to upstream adapter based on model
@@ -554,7 +571,7 @@ async def chat_completions(request: ChatCompletionRequest, req: Request):
     if not adapter:
         raise HTTPException(
             status_code=status.HTTP_501_NOT_IMPLEMENTED,
-            detail=f"Model {request.model} not supported"
+            detail=f"Model {request.model} not supported",
         )
 
     # Forward request to upstream
@@ -574,16 +591,19 @@ async def chat_completions(request: ChatCompletionRequest, req: Request):
                             content = delta.get("content", "")
                             if content:
                                 import json
+
                                 sse_chunk = {
                                     "id": chunk.get("id", request_id),
                                     "object": "chat.completion.chunk",
                                     "created": chunk.get("created", int(time.time())),
                                     "model": chunk.get("model", request.model),
-                                    "choices": [{
-                                        "index": 0,
-                                        "delta": {"content": content},
-                                        "finish_reason": None,
-                                    }],
+                                    "choices": [
+                                        {
+                                            "index": 0,
+                                            "delta": {"content": content},
+                                            "finish_reason": None,
+                                        }
+                                    ],
                                 }
                                 yield f"data: {json.dumps(sse_chunk)}\n\n"
                                 if chunk.get("choices", [{}])[0].get("finish_reason") == "stop":
@@ -608,18 +628,29 @@ async def chat_completions(request: ChatCompletionRequest, req: Request):
                 # Convert to OpenAI-compatible format
                 content_text = ""
                 if response.candidates:
-                    content_text = response.candidates[0].get("content", {}).get("parts", [{}])[0].get("text", "")
+                    content_text = (
+                        response.candidates[0]
+                        .get("content", {})
+                        .get("parts", [{}])[0]
+                        .get("text", "")
+                    )
 
                 return ChatCompletionResponse(
                     id=request_id,
                     created=int(time.time()),
                     model=request.model,
-                    choices=[{
-                        "index": 0,
-                        "message": {"role": "assistant", "content": content_text},
-                        "finish_reason": "stop",
-                    }],
-                    usage={"prompt_tokens": len(messages_text), "completion_tokens": len(content_text), "total_tokens": len(messages_text) + len(content_text)},
+                    choices=[
+                        {
+                            "index": 0,
+                            "message": {"role": "assistant", "content": content_text},
+                            "finish_reason": "stop",
+                        }
+                    ],
+                    usage={
+                        "prompt_tokens": len(messages_text),
+                        "completion_tokens": len(content_text),
+                        "total_tokens": len(messages_text) + len(content_text),
+                    },
                 )
 
     except Exception as e:
@@ -631,18 +662,20 @@ async def chat_completions(request: ChatCompletionRequest, req: Request):
         # Streaming response
         async def generate() -> AsyncGenerator[str, None]:
             chunk1 = {
-                'id': request_id,
-                'object': 'chat.completion.chunk',
-                'created': int(time.time()),
-                'model': request.model,
-                'choices': [{'index': 0, 'delta': {'content': response_text}, 'finish_reason': None}]
+                "id": request_id,
+                "object": "chat.completion.chunk",
+                "created": int(time.time()),
+                "model": request.model,
+                "choices": [
+                    {"index": 0, "delta": {"content": response_text}, "finish_reason": None}
+                ],
             }
             chunk2 = {
-                'id': request_id,
-                'object': 'chat.completion.chunk',
-                'created': int(time.time()),
-                'model': request.model,
-                'choices': [{'index': 0, 'delta': {}, 'finish_reason': 'stop'}]
+                "id": request_id,
+                "object": "chat.completion.chunk",
+                "created": int(time.time()),
+                "model": request.model,
+                "choices": [{"index": 0, "delta": {}, "finish_reason": "stop"}],
             }
             yield f"data: {json.dumps(chunk1)}\n\n"
             yield f"data: {json.dumps(chunk2)}\n\n"
@@ -655,12 +688,18 @@ async def chat_completions(request: ChatCompletionRequest, req: Request):
             id=request_id,
             created=int(time.time()),
             model=request.model,
-            choices=[{
-                "index": 0,
-                "message": {"role": "assistant", "content": response_text},
-                "finish_reason": "stop",
-            }],
-            usage={"prompt_tokens": len(messages_text), "completion_tokens": len(response_text), "total_tokens": len(messages_text) + len(response_text)},
+            choices=[
+                {
+                    "index": 0,
+                    "message": {"role": "assistant", "content": response_text},
+                    "finish_reason": "stop",
+                }
+            ],
+            usage={
+                "prompt_tokens": len(messages_text),
+                "completion_tokens": len(response_text),
+                "total_tokens": len(messages_text) + len(response_text),
+            },
         )
 
 
@@ -675,10 +714,13 @@ async def dashboard(request: Request):
 async def list_detections(request: Request):
     """List recent detections from PostgreSQL."""
     decisions = await event_sink.get_recent_decisions(limit=100)
-    return templates.TemplateResponse("detections.html", {
-        "request": request,
-        "decisions": decisions,
-    })
+    return templates.TemplateResponse(
+        "detections.html",
+        {
+            "request": request,
+            "decisions": decisions,
+        },
+    )
 
 
 @app.get("/detections/{decision_id}/details")
@@ -690,12 +732,15 @@ async def decision_details(request: Request, decision_id: str):
 
     findings = await event_sink.get_findings_by_decision(decision_id)
 
-    return templates.TemplateResponse("detections.html", {
-        "request": request,
-        "decision": decision[0],
-        "findings": findings,
-        "show_details": True,
-    })
+    return templates.TemplateResponse(
+        "detections.html",
+        {
+            "request": request,
+            "decision": decision[0],
+            "findings": findings,
+            "show_details": True,
+        },
+    )
 
 
 @app.get("/switches")
@@ -706,12 +751,15 @@ async def policy_switches(request: Request):
     fail_mode = "block_high_risk_report_low_risk"
     high_risk_classes = ["credentials", "trade_secrets", "export_controlled"]
 
-    return templates.TemplateResponse("switches.html", {
-        "request": request,
-        "kill_switch_active": kill_switch_active,
-        "fail_mode": fail_mode,
-        "high_risk_classes": high_risk_classes,
-    })
+    return templates.TemplateResponse(
+        "switches.html",
+        {
+            "request": request,
+            "kill_switch_active": kill_switch_active,
+            "fail_mode": fail_mode,
+            "high_risk_classes": high_risk_classes,
+        },
+    )
 
 
 @app.post("/switches/kill")
@@ -725,12 +773,15 @@ async def toggle_kill_switch(request: Request):
     # 2. Store in Policy/Vault
     # 3. Update kill_switch flag
 
-    return templates.TemplateResponse("switches.html", {
-        "request": request,
-        "kill_switch_active": kill_switch_active,
-        "fail_mode": "block_high_risk_report_low_risk",
-        "high_risk_classes": ["credentials", "trade_secrets", "export_controlled"],
-    })
+    return templates.TemplateResponse(
+        "switches.html",
+        {
+            "request": request,
+            "kill_switch_active": kill_switch_active,
+            "fail_mode": "block_high_risk_report_low_risk",
+            "high_risk_classes": ["credentials", "trade_secrets", "export_controlled"],
+        },
+    )
 
 
 @app.get("/overrides")
@@ -754,25 +805,30 @@ async def feedback_list(request: Request):
             if filename.endswith(".json"):
                 filepath = os.path.join(feedback_dir, filename)
                 try:
-                    with open(filepath, 'r') as f:
+                    with open(filepath, "r") as f:
                         data = json.load(f)
-                        feedback_entries.append({
-                            "id": filename.replace(".json", ""),
-                            "timestamp": data.get("timestamp"),
-                            "request_id": data.get("request_id"),
-                            "session_id": data.get("session_id"),
-                            "finding": data.get("finding", {}),
-                            "feedback": data.get("feedback", "false_positive"),
-                            "confidence": data.get("confidence", "low"),
-                            "reviewed": data.get("reviewed", False),
-                        })
+                        feedback_entries.append(
+                            {
+                                "id": filename.replace(".json", ""),
+                                "timestamp": data.get("timestamp"),
+                                "request_id": data.get("request_id"),
+                                "session_id": data.get("session_id"),
+                                "finding": data.get("finding", {}),
+                                "feedback": data.get("feedback", "false_positive"),
+                                "confidence": data.get("confidence", "low"),
+                                "reviewed": data.get("reviewed", False),
+                            }
+                        )
                 except Exception as e:
                     logger.error(f"Error loading feedback {filename}: {e}")
 
-    return templates.TemplateResponse("feedback.html", {
-        "request": request,
-        "feedback_entries": feedback_entries,
-    })
+    return templates.TemplateResponse(
+        "feedback.html",
+        {
+            "request": request,
+            "feedback_entries": feedback_entries,
+        },
+    )
 
 
 @app.post("/feedback/{feedback_id}/submit")
@@ -829,18 +885,21 @@ async def submit_feedback(
     os.makedirs(feedback_dir, exist_ok=True)
     feedback_file = os.path.join(feedback_dir, f"{feedback_id}.json")
 
-    with open(feedback_file, 'w') as f:
+    with open(feedback_file, "w") as f:
         json.dump(feedback_entry, f, indent=2)
 
     logger.info(f"Feedback submitted: {feedback_id} - {feedback} (confidence: {confidence})")
 
-    return templates.TemplateResponse("feedback.html", {
-        "request": request,
-        "feedback_id": feedback_id,
-        "feedback": feedback,
-        "confidence": confidence,
-        "success": True,
-    })
+    return templates.TemplateResponse(
+        "feedback.html",
+        {
+            "request": request,
+            "feedback_id": feedback_id,
+            "feedback": feedback,
+            "confidence": confidence,
+            "success": True,
+        },
+    )
 
 
 @app.get("/health")
@@ -859,12 +918,13 @@ async def ready_check():
     except Exception as e:
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-            detail=f"detection service unavailable: {e}"
+            detail=f"detection service unavailable: {e}",
         )
 
 
 # Analytics Routes (B5)
 from gateway.routes_analytics import get_aggregator
+
 
 @app.get("/analytics")
 async def analytics_dashboard(request: Request):
@@ -881,10 +941,7 @@ async def get_detections_over_time(days: int = 7):
         return data
     except Exception as e:
         logger.error(f"Error getting detections over time: {e}")
-        raise HTTPException(
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=str(e)
-        )
+        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail=str(e))
 
 
 @app.get("/analytics/top-data-classes")
@@ -896,10 +953,7 @@ async def get_top_data_classes(limit: int = 10):
         return data
     except Exception as e:
         logger.error(f"Error getting top data classes: {e}")
-        raise HTTPException(
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=str(e)
-        )
+        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail=str(e))
 
 
 @app.get("/analytics/false-positive-rate")
@@ -911,10 +965,7 @@ async def get_false_positive_rate(days: int = 7):
         return data
     except Exception as e:
         logger.error(f"Error getting false positive rate: {e}")
-        raise HTTPException(
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=str(e)
-        )
+        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail=str(e))
 
 
 @app.get("/analytics/user-key-breakdown")
@@ -926,10 +977,7 @@ async def get_user_key_breakdown(days: int = 7):
         return data
     except Exception as e:
         logger.error(f"Error getting user/key breakdown: {e}")
-        raise HTTPException(
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=str(e)
-        )
+        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail=str(e))
 
 
 @app.get("/analytics/detection-trend")
@@ -941,17 +989,16 @@ async def get_detection_trend(days: int = 30):
         return data
     except Exception as e:
         logger.error(f"Error getting detection trend: {e}")
-        raise HTTPException(
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=str(e)
-        )
+        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail=str(e))
 
 
 # Analyst Copilot routes (B5, Slice 6)
 from gateway.routes_copilot import router as copilot_router
+
 app.include_router(copilot_router)
 
 
 if __name__ == "__main__":
     import uvicorn
+
     uvicorn.run(app, host="0.0.0.0", port=GATEWAY_PORT)

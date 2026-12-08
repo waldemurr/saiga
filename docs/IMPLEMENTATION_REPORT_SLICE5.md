@@ -168,6 +168,7 @@ def test_similarity_exact_match(self):
     similarity = simhash.similarity(hash1, hash2)
     self.assertEqual(similarity, 1.0)
 
+
 def test_hamming_distance_10_percent(self):
     similarity = simhash.similarity(hash1, hash2)
     self.assertAlmostEqual(similarity, 0.875, places=2)

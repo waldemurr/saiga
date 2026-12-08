@@ -15,6 +15,7 @@ from vault.interface import VaultInterface, VaultEntry
 
 logger = logging.getLogger(__name__)
 
+
 class InMemoryVault(VaultInterface):
     """In-memory vault implementation for v1."""
 
@@ -27,13 +28,15 @@ class InMemoryVault(VaultInterface):
         """
         self.ttl = ttl
         self.entries: Dict[str, VaultEntry] = {}
-        self.lock = asyncio.Lock() if hasattr(asyncio, 'Lock') else None
+        self.lock = asyncio.Lock() if hasattr(asyncio, "Lock") else None
 
     async def store(self, entry: VaultEntry) -> None:
         """Store a vault entry."""
         async with self.lock:
             self.entries[entry.working_token] = entry
-            logger.debug(f"Stored vault entry: session={entry.session_id}, entity={entry.entity_id}, token={entry.working_token[:16]}...")
+            logger.debug(
+                f"Stored vault entry: session={entry.session_id}, entity={entry.entity_id}, token={entry.working_token[:16]}..."
+            )
 
     async def restore(self, session_id: str, working_token: str) -> Optional[str]:
         """
@@ -56,7 +59,9 @@ class InMemoryVault(VaultInterface):
                 return None
 
             if entry.session_id != session_id:
-                logger.warning(f"Session mismatch: session_id={session_id}, entry.session_id={entry.session_id}")
+                logger.warning(
+                    f"Session mismatch: session_id={session_id}, entry.session_id={entry.session_id}"
+                )
                 return None
 
             if entry.is_expired():
@@ -76,7 +81,9 @@ class InMemoryVault(VaultInterface):
                 # Allow through with marker
                 return f"{{{{WORKING_{entry.entity_id}}}}}"
             else:
-                logger.warning(f"Unknown restore policy: {entry.restore_policy}, defaulting to warn")
+                logger.warning(
+                    f"Unknown restore policy: {entry.restore_policy}, defaulting to warn"
+                )
                 return entry.entity_id
 
     async def expire(self, session_id: str) -> int:

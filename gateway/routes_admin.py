@@ -38,14 +38,21 @@ SessionLocal = lambda: SessionLocal()
 # Request/Response Models
 class FingerprintCreate(BaseModel):
     """Create fingerprint request."""
+
     name: str
     content: str
     data_class: str
     tags: str = ""
 
-    @validator('data_class')
+    @validator("data_class")
     def validate_data_class(cls, v):
-        valid_classes = ["credentials", "trade_secrets", "personal_data", "source_code", "export_controlled"]
+        valid_classes = [
+            "credentials",
+            "trade_secrets",
+            "personal_data",
+            "source_code",
+            "export_controlled",
+        ]
         if v not in valid_classes:
             raise ValueError(f"Invalid data_class. Must be one of: {valid_classes}")
         return v
@@ -53,6 +60,7 @@ class FingerprintCreate(BaseModel):
 
 class FingerprintResponse(BaseModel):
     """Fingerprint response."""
+
     id: str
     name: str
     content_hash: str
@@ -64,13 +72,14 @@ class FingerprintResponse(BaseModel):
 
 class PolicyCreate(BaseModel):
     """Create policy request."""
+
     version: str
     api_keys: dict
     fail_mode_default: str = "block_high_risk_report_low_risk"
     fail_mode_high_risk_classes: list = None
     kill_switch_active: bool = False
 
-    @validator('fail_mode_high_risk_classes')
+    @validator("fail_mode_high_risk_classes")
     def validate_high_risk_classes(cls, v):
         if v is None:
             return ["credentials", "trade_secrets", "export_controlled"]
@@ -79,6 +88,7 @@ class PolicyCreate(BaseModel):
 
 class PolicySigned(BaseModel):
     """Signed policy envelope (C5)."""
+
     policy: PolicyCreate
     signature: str
     timestamp: str
@@ -86,7 +96,9 @@ class PolicySigned(BaseModel):
 
 
 # Fingerprint Endpoints
-@router.post("/fingerprints", response_model=FingerprintResponse, status_code=status.HTTP_201_CREATED)
+@router.post(
+    "/fingerprints", response_model=FingerprintResponse, status_code=status.HTTP_201_CREATED
+)
 async def create_fingerprint(fingerprint: FingerprintCreate):
     """
     Create a new fingerprint (C4).
@@ -109,13 +121,13 @@ async def create_fingerprint(fingerprint: FingerprintCreate):
             name=fingerprint.name,
             content=fingerprint.content,
             data_class=fingerprint.data_class,
-            tags=fingerprint.tags
+            tags=fingerprint.tags,
         )
 
         if not fp:
             raise HTTPException(
                 status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-                detail="Failed to create fingerprint"
+                detail="Failed to create fingerprint",
             )
 
         return FingerprintResponse(
@@ -125,19 +137,16 @@ async def create_fingerprint(fingerprint: FingerprintCreate):
             simhash=fp.simhash,
             data_class=fp.data_class,
             tags=fp.tags,
-            created_at=fp.created_at.isoformat()
+            created_at=fp.created_at.isoformat(),
         )
 
     except ValueError as e:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail=str(e)
-        )
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
     except Exception as e:
         logger.error(f"Error creating fingerprint: {e}")
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=f"Internal server error: {str(e)}"
+            detail=f"Internal server error: {str(e)}",
         )
 
 
@@ -157,7 +166,7 @@ async def list_fingerprints(skip: int = 0, limit: int = 100):
         all_fingerprints = detector.db.get_all_fingerprints()
 
         # Apply pagination
-        paginated = all_fingerprints[skip:skip + limit]
+        paginated = all_fingerprints[skip : skip + limit]
 
         return [
             FingerprintResponse(
@@ -167,7 +176,7 @@ async def list_fingerprints(skip: int = 0, limit: int = 100):
                 simhash=fp.simhash,
                 data_class=fp.data_class,
                 tags=fp.tags,
-                created_at=fp.created_at.isoformat()
+                created_at=fp.created_at.isoformat(),
             )
             for fp in paginated
         ]
@@ -176,7 +185,7 @@ async def list_fingerprints(skip: int = 0, limit: int = 100):
         logger.error(f"Error listing fingerprints: {e}")
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=f"Internal server error: {str(e)}"
+            detail=f"Internal server error: {str(e)}",
         )
 
 
@@ -196,14 +205,12 @@ async def delete_fingerprint(fingerprint_id: str):
 
         try:
             # Delete fingerprint
-            result = db.execute(
-                delete(Fingerprint).where(Fingerprint.id == fingerprint_id)
-            )
+            result = db.execute(delete(Fingerprint).where(Fingerprint.id == fingerprint_id))
 
             if result.rowcount == 0:
                 raise HTTPException(
                     status_code=status.HTTP_404_NOT_FOUND,
-                    detail=f"Fingerprint {fingerprint_id} not found"
+                    detail=f"Fingerprint {fingerprint_id} not found",
                 )
 
             db.commit()
@@ -222,7 +229,7 @@ async def delete_fingerprint(fingerprint_id: str):
         logger.error(f"Error deleting fingerprint: {e}")
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=f"Internal server error: {str(e)}"
+            detail=f"Internal server error: {str(e)}",
         )
 
 
@@ -271,7 +278,7 @@ async def create_policy(policy: PolicyCreate):
         logger.error(f"Error creating policy: {e}")
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=f"Internal server error: {str(e)}"
+            detail=f"Internal server error: {str(e)}",
         )
 
 
@@ -305,7 +312,7 @@ async def list_policies():
         logger.error(f"Error listing policies: {e}")
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=f"Internal server error: {str(e)}"
+            detail=f"Internal server error: {str(e)}",
         )
 
 
@@ -326,7 +333,7 @@ async def delete_policy(policy_version: str):
         logger.error(f"Error deleting policy: {e}")
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=f"Internal server error: {str(e)}"
+            detail=f"Internal server error: {str(e)}",
         )
 
 

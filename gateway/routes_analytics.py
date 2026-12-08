@@ -1,4 +1,5 @@
 import os
+
 #!/usr/bin/env python3
 """
 Analytics Routes - Aggregation queries for detection analytics (B5).
@@ -40,9 +41,7 @@ class AnalyticsAggregator:
         self.Session = sessionmaker(bind=self.engine)
 
     def get_detections_over_time(
-        self,
-        period: str = "hourly",
-        days: int = 7
+        self, period: str = "hourly", days: int = 7
     ) -> List[Dict[str, Any]]:
         """
         Get detections over time (B5).
@@ -80,17 +79,16 @@ class AnalyticsAggregator:
                     ORDER BY timestamp
                 """)
 
-            results = session.execute(
-                query,
-                {"days": days}
-            )
+            results = session.execute(query, {"days": days})
 
             analytics = []
             for row in results:
-                analytics.append({
-                    "timestamp": row[0].isoformat() if row[0] else None,
-                    "detection_count": row[1],
-                })
+                analytics.append(
+                    {
+                        "timestamp": row[0].isoformat() if row[0] else None,
+                        "detection_count": row[1],
+                    }
+                )
 
             session.close()
             return analytics
@@ -128,10 +126,12 @@ class AnalyticsAggregator:
 
             analytics = []
             for row in results:
-                analytics.append({
-                    "data_class": row[0],
-                    "count": row[1],
-                })
+                analytics.append(
+                    {
+                        "data_class": row[0],
+                        "count": row[1],
+                    }
+                )
 
             session.close()
             return analytics
@@ -276,12 +276,14 @@ class AnalyticsAggregator:
 
             analytics = []
             for row in results:
-                analytics.append({
-                    "date": row[0].isoformat() if row[0] else None,
-                    "detections": row[1],
-                    "false_positives": row[2],
-                    "true_positives": row[3],
-                })
+                analytics.append(
+                    {
+                        "date": row[0].isoformat() if row[0] else None,
+                        "detections": row[1],
+                        "false_positives": row[2],
+                        "true_positives": row[3],
+                    }
+                )
 
             session.close()
             return analytics
@@ -338,5 +340,7 @@ if __name__ == "__main__":
     print("\nDetection trend (last 7 days):")
     trend = aggregator.get_detection_trend(days=7)
     for item in trend:
-        print(f"  {item['date']}: {item['detections']} detections "
-              f"(FP: {item['false_positives']}, TP: {item['true_positives']})")
+        print(
+            f"  {item['date']}: {item['detections']} detections "
+            f"(FP: {item['false_positives']}, TP: {item['true_positives']})"
+        )
