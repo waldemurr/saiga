@@ -169,10 +169,13 @@ def main() -> int:
             if new is None:
                 continue
             # the replacement must be a same-class, same-language record: the
-            # model's declarations are overridden with the original's fields
+            # model's declarations are overridden with the original's fields;
+            # the label follows the recipe kind (the model's own label choice
+            # is what produced the corpus's 405 label-coercion records)
             new["data_class"] = data_class
             new["language"] = lang
             new["kind"] = kind
+            new["label"] = "must_allow" if kind == "must_allow" else "must_block"
             if script_violation(new["text"], lang):
                 continue  # CJK or language flip in the replacement
             if not quality_ok(new):
