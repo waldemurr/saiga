@@ -88,3 +88,7 @@ corpus/v1/all/report.json
 # Corpus v1 pipeline code lives in a directory named lib/ -- re-include it
 # (the global `lib/` rule above targets vendored python libraries)
 !corpus/v1/lib/
+
+# Fetched HF corpus snapshots (the Hub is the source of truth)
+out/
+.tmp_verify/

@@ -46,7 +46,7 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO / "scripts"))
 
-from validate import load_hf, load_local  # noqa: E402
+from validate import load_hf, load_local, load_snapshot  # noqa: E402
 
 DEFAULT_OUT = REPO / "reports"
 LABELS = ("must_block", "must_allow")
@@ -89,7 +89,16 @@ def swapped_field(a: dict, b: dict) -> str:
     return diff[0]
 
 
-def load_rows(cfg: dict, data_override: str | None) -> list:
+def load_rows(cfg: dict, data_override: str | None, source: str | None) -> list:
+    """Data source: --source wins ('auto' = out/hf-<pinned revision>, 'hf' =
+    the Hub, or a snapshot/frozen-build dir); then --data; then the config's
+    dataset block."""
+    if source and source != "config":
+        if source == "auto" or source == "hf":
+            from validate import resolve_source
+
+            return resolve_source(source)
+        return load_snapshot(Path(source))
     ds = cfg["dataset"]
     if data_override or ds.get("source", "local") == "local":
         path = Path(data_override or ds.get("local_path") or "corpus/v1/all")
@@ -470,6 +479,10 @@ def main() -> int:
     parser.add_argument("--b", required=True, help="config YAML for approach B")
     parser.add_argument("--limit", type=int, default=None,
                         help="cap the holdout size (smoke runs)")
+    parser.add_argument("--source", default="auto", metavar="SPEC",
+                        help="data source: 'auto' (out/hf-<pinned revision>), "
+                             "'hf' (the Hub), 'config' (dataset block from the "
+                             "config yaml), or a snapshot directory")
     parser.add_argument("--data", default=None, help="override dataset.local_path")
     parser.add_argument("--out", default=str(DEFAULT_OUT))
     args = parser.parse_args()
@@ -481,7 +494,7 @@ def main() -> int:
         cfg_a.get("name", "?"), cfg_a["layer3"]["approach"],
         cfg_b.get("name", "?"), cfg_b["layer3"]["approach"]))
 
-    rows = load_rows(cfg_a, args.data)
+    rows = load_rows(cfg_a, args.data, args.source)
     holdout = carve_holdout(rows, cfg_a, args.limit)
     train = [r for r in rows if r["split"] == "train"]
     log("holdout=%d of %d validation rows; train pool=%d" % (len(holdout), len(rows) - len(train), len(train)))

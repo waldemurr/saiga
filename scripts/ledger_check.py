@@ -93,10 +93,16 @@ def validate(data: dict[str, Any], *, staged: bool = False) -> list[str]:
             errors.append(f"{where}: status must be one of {sorted(STATUSES)}")
         if not str(f["evidence"]).strip():
             errors.append(f"{where}: evidence is empty (a finding needs a reproduction)")
-        if f["status"] in {"fix-proposed", "verified"} and not f.get("fix_commit"):
-            errors.append(f"{where}: {f['status']} needs fix_commit")
-        if f["status"] in {"fix-proposed", "verified"} and not f.get("test"):
-            errors.append(f"{where}: {f['status']} needs test (path::name or the reproduction command)")
+        # fix-proposed records the proposed fix (for kind=decision that is the
+        # decision text itself; no commit exists yet). Only `verified` — the
+        # state the verifier sets — demands the proof (AGENTS.md: "verified
+        # needs a test and a verifier").
+        if f["status"] == "verified" and not f.get("fix_commit"):
+            errors.append(f"{where}: verified needs fix_commit")
+        if f["status"] == "verified" and not f.get("test"):
+            errors.append(
+                f"{where}: verified needs test (path::name or the reproduction command)"
+            )
         if f["status"] == "verified" and not f.get("verified_by"):
             errors.append(f"{where}: verified needs verified_by")
         if f["status"] in {"wontfix", "rejected", "closed-prior"} and not f.get("decision"):
@@ -206,7 +212,11 @@ def main() -> int:
         rows.sort(key=lambda f: (SEVERITIES.index(f["severity"]), f["id"]))
         for f in rows:
             flag = " [needs decision]" if f.get("needs_decision") else ""
-            print(f"{f['id']}\t{f['severity']}\t{f['module']}\t{f['title']}{flag}" if a.verbose else f["id"])
+            print(
+                f"{f['id']}\t{f['severity']}\t{f['module']}\t{f['title']}{flag}"
+                if a.verbose
+                else f["id"]
+            )
         return 0
 
     if a.summary:

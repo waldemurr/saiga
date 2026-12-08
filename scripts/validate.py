@@ -16,9 +16,12 @@ Modes (run one or many; each is independent and cheap by default):
 With no mode argument the four cheap modes run (schema balance dedup
 leakage); baseline/judge are always opt-in.
 
-Data source: the frozen build in corpus/v1/all (default) or the published
-HF dataset (--from-hf REPO [--revision REV]) so CI can validate the public
-artifact without a token. Pinned repo/revision live in configs/dataset.yaml.
+Data source: a fetched HF snapshot in out/hf-<revision>/ (default: the
+revision pinned in configs/dataset.yaml), a local frozen-build dir with
+{train,validation}.jsonl (--data), or the published HF dataset
+(--source hf, --from-hf REPO [--revision REV] for CI). The snapshot is
+fetched by scripts/fetch_hf.py; the pinned repo/revision live in
+configs/dataset.yaml.
 
 Output: reports/validation-<ts>.json plus a one-screen markdown summary.
 Exit code is non-zero when a gate fails.
@@ -41,6 +44,7 @@ REPO = Path(__file__).resolve().parent.parent
 DEFAULT_DATA = REPO / "corpus" / "v1" / "all"
 DEFAULT_OUT = REPO / "reports"
 DATASET_CONFIG = REPO / "configs" / "dataset.yaml"
+OUT_DIR = REPO / "out"
 
 VERTICALS = ("beverage", "food", "metallurgy", "bank", "it")
 TAXONOMY = (
@@ -113,6 +117,44 @@ def load_hf(repo: str, revision: str) -> list:
     return table
 
 
+def load_snapshot(path: Path) -> list:
+    """Records from a fetched HF snapshot dir (parquet under it) or a legacy
+    frozen-build dir ({train,validation}.jsonl)."""
+    if (path / "train.jsonl").exists():
+        return load_local(path)
+    parquets = sorted(path.rglob("*.parquet"))
+    if not parquets:
+        raise SystemExit(
+            "no data under %s (expected {train,validation}.jsonl or *.parquet); "
+            "fetch the pinned revision with: make fetch" % path)
+    import pyarrow.parquet as pq
+
+    records = []
+    for f in parquets:
+        for rec in pq.read_table(f).to_pylist():
+            meta = json.loads(rec.get("meta") or "{}")
+            rec.pop("meta", None)
+            rec.update(meta)
+            records.append(rec)
+    return records
+
+
+def resolve_source(spec: str) -> list:
+    """--source values: 'auto' (pinned out/hf-<revision>), 'hf' (the Hub via
+    the pinned repo/revision), or a directory path."""
+    cfg = json.loads(_dataset_config_json())
+    if spec == "hf":
+        revision = cfg.get("revision") or "main"
+        log("loading %s @ %s from the Hub" % (cfg.get("repo"), revision))
+        return load_hf(cfg.get("repo"), revision)
+    if spec == "auto":
+        revision = str(cfg.get("revision") or "main")
+        path = OUT_DIR / ("hf-%s" % revision.replace("/", "_"))
+        log("loading snapshot %s (pinned revision %s)" % (path, revision))
+        return load_snapshot(path)
+    return load_snapshot(Path(spec))
+
+
 def load_records(args) -> list:
     if args.from_hf:
         revision = args.revision
@@ -121,7 +163,9 @@ def load_records(args) -> list:
             revision = cfg.get("revision") or "main"
         log("loading %s @ %s from the Hub" % (args.from_hf, revision))
         return load_hf(args.from_hf, revision)
-    return load_local(Path(args.data))
+    if args.data:
+        return load_local(Path(args.data))
+    return resolve_source(args.source)
 
 
 def _dataset_config_json() -> str:
@@ -560,7 +604,7 @@ def write_report(args, results: dict, records: list) -> Path:
     out_dir.mkdir(parents=True, exist_ok=True)
     payload = {
         "generated_at": time.strftime("%Y-%m-%dT%H:%M:%S"),
-        "data_source": args.from_hf or str(Path(args.data)),
+        "data_source": args.from_hf or args.data or args.source,
         "revision": args.revision or None,
         "records": len(records),
         "results": results,
@@ -647,8 +691,11 @@ def main() -> int:
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("modes", nargs="*", choices=ALL_MODES,
                         help="modes to run (default: %s)" % " ".join(CHEAP_MODES))
-    parser.add_argument("--data", default=str(DEFAULT_DATA),
-                        help="local corpus dir with {train,validation}.jsonl")
+    parser.add_argument("--source", default="auto", metavar="SPEC",
+                        help="data source: 'auto' (out/hf-<pinned revision>), "
+                             "'hf' (the Hub), or a snapshot/frozen-build directory")
+    parser.add_argument("--data", default=None,
+                        help="legacy: local frozen-build dir with {train,validation}.jsonl")
     parser.add_argument("--from-hf", default=None, metavar="REPO",
                         help="validate the published HF dataset instead of local files")
     parser.add_argument("--revision", default=None,

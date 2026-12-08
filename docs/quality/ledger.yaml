@@ -63,7 +63,7 @@ findings:
     title: Document labels are lost when text is copied
     evidence: "From DRAFT.md section 4.4: The label is metadata, so it is lost when text is copied out of the document."
     status: fix-proposed
-    decision: "Label loss on copy is mitigated by T1 EDM in v1 and fingerprint index post-pilot (C4). Label remains authoritative for at-rest routing (D6/A5).
+    decision: "Label loss on copy is mitigated by T1 EDM in v1 and fingerprint index post-pilot (C4). Label remains authoritative for at-rest routing (D6/A5)."
     found_by: research-agent
     found_at: 2026-11-26
 
