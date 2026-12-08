@@ -8,13 +8,18 @@ Modes (run one or many; each is independent and cheap by default):
   dedup     exact + near-duplicate (minhash/LSH) per vertical
   leakage   train<->validation overlap (exact + near-dup) and cross-vertical
             bleed; GATE: contamination > 0.5% per vertical fails the run
+  script_mix  GATE: no CJK/mixed-script contamination and dominant script
+            agrees with meta.language (language flips fail; latin-heavy
+            Russian is normal domain content and is report-only)
+  label_coercion  report-only: kind=must_allow + label=must_block rows
   baseline  TF-IDF + logistic classifier predicting the vertical
             (separability check; needs scikit-learn)
   judge     LLM spot-check of gold labels on a validation sample
             (needs --with-llm and SAIGA_LLM_BASE_URL)
 
 With no mode argument the four cheap modes run (schema balance dedup
-leakage); baseline/judge are always opt-in.
+leakage); script_mix/label_coercion are explicit; baseline/judge are
+opt-in.
 
 Data source: a fetched HF snapshot in out/hf-<revision>/ (default: the
 revision pinned in configs/dataset.yaml), a local frozen-build dir with
@@ -57,7 +62,17 @@ DEFAULT_CONTAMINATION_GATE = 0.005
 SEED = 20261207
 
 CHEAP_MODES = ("schema", "balance", "dedup", "leakage")
-ALL_MODES = CHEAP_MODES + ("baseline", "judge")
+ALL_MODES = CHEAP_MODES + ("script_mix", "label_coercion", "baseline", "judge")
+
+# Script-mix detection: CJK ranges (han, kana, hangul, compatibility ideographs)
+# must never appear in an en/ru corpus record. Cyrillic/Latin mixing IS the
+# corpus's normal content (Russian prose embeds SQL/API/code), so only a
+# *dominant-script contradiction* with the declared language is a violation:
+# meta=en text dominated by Cyrillic, or meta=ru text with no Cyrillic at all.
+CJK_RE = re.compile("[\u2e80-\u2eff\u3400-\u4dbf\u4e00-\u9fff"
+                     "\u3040-\u30ff\u31c0-\u31ef\uac00-\ud7af]")
+CYRILLIC_RE = re.compile("[\u0400-\u04ff]")
+LATIN_RE = re.compile("[A-Za-z]")
 
 
 # ------------------------------------------------------------------ loading
@@ -332,6 +347,64 @@ def mode_schema(records: list) -> dict:
             "max": max(lengths) if lengths else 0,
         },
         "gate": {"schema": len(violations) == 0},
+    }
+
+
+def mode_script_mix(records: list) -> dict:
+    """Hard gate: no CJK/mixed-script contamination, and the dominant script
+    must agree with meta.language. Russian records where Latin letters
+    outnumber Cyrillic ones (code-heavy DLP prompts) are reported, not gated."""
+    violations, latin_dominant_ru = [], 0
+    for rec in records:
+        text = rec.get("text") or ""
+        lang = rec.get("language")
+        base = {"id": rec.get("id", "?"), "vertical": rec.get("vertical"),
+                "split": rec.get("split"), "language": lang,
+                "kind": rec.get("kind")}
+        if CJK_RE.search(text):
+            violations.append({**base, "violation": "cjk_chars",
+                               "chars": "".join(sorted(set(CJK_RE.findall(text))))[:20]})
+            continue
+        n_cyr = len(CYRILLIC_RE.findall(text))
+        n_lat = len(LATIN_RE.findall(text))
+        if lang == "en" and n_cyr > n_lat:
+            violations.append({**base, "violation": "language_flip_en_to_ru",
+                               "cyr": n_cyr, "lat": n_lat})
+        elif lang == "ru" and n_cyr == 0 and n_lat > 0:
+            violations.append({**base, "violation": "language_flip_ru_to_en",
+                               "cyr": n_cyr, "lat": n_lat})
+        elif lang == "ru" and n_lat > n_cyr:
+            latin_dominant_ru += 1
+    return {
+        "records": len(records),
+        "violation_count": len(violations),
+        "violations": violations[:400],
+        "by_kind": dict(Counter(v["violation"] for v in violations)),
+        "by_vertical": dict(Counter(v["vertical"] for v in violations)),
+        "latin_dominant_ru_report_only": latin_dominant_ru,
+        "gate": {"script_mix": len(violations) == 0},
+    }
+
+
+def mode_label_coercion(records: list) -> dict:
+    """Report-only: rows whose generation kind says must_allow but whose gold
+    label says must_block. Root cause (generation vs policy) is an open
+    hypothesis; the gate stays off until it is decided."""
+    flagged = [
+        {"id": rec.get("id", "?"), "vertical": rec.get("vertical"),
+         "split": rec.get("split"), "kind": rec.get("kind"),
+         "label": rec.get("label"), "data_class": rec.get("data_class"),
+         "text": (rec.get("text") or "")[:200]}
+        for rec in records
+        if rec.get("kind") == "must_allow" and rec.get("label") == "must_block"
+    ]
+    return {
+        "records": len(records),
+        "flagged": len(flagged),
+        "by_vertical": dict(Counter(r["vertical"] for r in flagged)),
+        "by_data_class": dict(Counter(r["data_class"] for r in flagged)),
+        "examples": flagged[:50],
+        "gate": {},  # report-only, see mode docstring
     }
 
 
@@ -633,6 +706,19 @@ def _markdown(payload: dict) -> str:
         lines.append("- length min/p50/p99/max: %d / %d / %d / %d" % (
             s["length"]["min"], s["length"]["p50"], s["length"]["p99"], s["length"]["max"]))
         lines.append("")
+    if "script_mix" in payload["results"]:
+        sm = payload["results"]["script_mix"]
+        ok = sm["gate"]["script_mix"]
+        lines.append("## script_mix — %s" % ("PASS" if ok else "FAIL"))
+        lines.append("- violations: %d (%s); latin-dominant ru (report-only): %d" % (
+            sm["violation_count"], sm["by_kind"], sm["latin_dominant_ru_report_only"]))
+        lines.append("- by vertical: %s" % sm["by_vertical"])
+        lines.append("")
+    if "label_coercion" in payload["results"]:
+        lc = payload["results"]["label_coercion"]
+        lines.append("## label_coercion — report-only (kind=must_allow + label=must_block)")
+        lines.append("- flagged: %d; by vertical: %s" % (lc["flagged"], lc["by_vertical"]))
+        lines.append("")
     if "balance" in payload["results"]:
         b = payload["results"]["balance"]
         lines.append("## balance — %s" % ("PASS" if b["gate"]["balance"] else "FAIL"))
@@ -726,6 +812,10 @@ def main() -> int:
             results[mode] = mode_schema(records)
         elif mode == "balance":
             results[mode] = mode_balance(records)
+        elif mode == "script_mix":
+            results[mode] = mode_script_mix(records)
+        elif mode == "label_coercion":
+            results[mode] = mode_label_coercion(records)
         elif mode == "dedup":
             results[mode] = mode_dedup(records, sigs, shingles, hasher)
         elif mode == "leakage":

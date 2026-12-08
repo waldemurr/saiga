@@ -42,12 +42,12 @@ jobs:
           echo "repo=$(python -c 'import yaml;print(yaml.safe_load(open("configs/dataset.yaml"))["repo"])')" >> "$GITHUB_OUTPUT"
           echo "rev=$(python -c 'import yaml;print(yaml.safe_load(open("configs/dataset.yaml"))["revision"])')" >> "$GITHUB_OUTPUT"
 
-      - name: Validate published dataset (schema balance dedup leakage)
+      - name: Validate published dataset (schema balance dedup leakage script_mix)
         run: |
           python scripts/validate.py \
             --from-hf "${{ steps.pin.outputs.repo }}" \
             --revision "${{ steps.pin.outputs.rev }}" \
-            schema balance dedup leakage
+            schema balance dedup leakage script_mix label_coercion
 
       # Publishing is local-only for now (`make publish`). This placeholder
       # is a guarded no-op so the workflow never fails on it. When automation

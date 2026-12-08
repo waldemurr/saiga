@@ -97,15 +97,15 @@ publish: ## publish the frozen corpus to HF (public, CC-BY-4.0); DECONTAMINATE=1
 	$(UV_RUN) $(HF_DEPS) python3 scripts/publish_hf.py \
 		$(if $(DECONTAMINATE),--decontaminate)
 
-validate: ## cheap validation gates on out/hf-$(REV): schema balance dedup leakage
+validate: ## gates on out/hf-$(REV): schema balance dedup leakage script_mix
 	$(UV_RUN) --with numpy --with pyyaml --with scikit-learn $(HF_DEPS) \
 		python3 scripts/validate.py --source out/hf-$(REV) \
-		schema balance dedup leakage
+		schema balance dedup leakage script_mix label_coercion
 
 validate-full: ## validation + baseline (TF-IDF vertical separability)
 	$(UV_RUN) --with numpy --with pyyaml --with scikit-learn $(HF_DEPS) \
 		python3 scripts/validate.py --source out/hf-$(REV) \
-		schema balance dedup leakage baseline
+		schema balance dedup leakage script_mix label_coercion baseline
 
 compare: ## fair A/B comparison: make compare A=A-rag-tfidf-k8 B=B-ner-weaktag [LIMIT=300]
 	$(UV_RUN) --with numpy --with scikit-learn $(HF_DEPS) python3 scripts/compare.py \
