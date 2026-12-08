@@ -1,0 +1,232 @@
+#!/usr/bin/env python3
+"""Regenerate the CJK-contaminated corpus records with the local model.
+
+Reads a script_mix audit CSV (produced by scripts/audit.py), takes the rows
+whose violation is cjk_chars, and regenerates each record with the same
+generation prompt template the corpus build used (corpus/v1/lib/generate._prompt),
+targeting the local backend (SAIGA_LLM_BASE_URL / SAIGA_LLM_MODEL, with
+SAIGA_LLM_NO_THINK=1 to disable the thinking pass).
+
+Post-filters per replacement (all must pass, up to --attempts tries):
+  * script clean: no CJK anywhere, dominant script agrees with meta.language
+  * length 25..1200 and schema-valid record shape (generate._validate)
+  * quality gate by kind: looks_benign (must_allow) /
+    looks_like_protected_disclosure (must_block, hard_paraphrase) /
+    has_concrete_value (hard_multi_turn)
+  * not an exact duplicate of any record
+  * not a near-duplicate (Jaccard >= 0.8) of any same-vertical record
+
+The output JSONL maps old_id -> new record fields; scripts/decontaminate.py
+applies it before decontaminating. Original created_at is kept and
+needs_review is set true so a human can spot-check the replacements.
+
+Usage:
+  SAIGA_LLM_BASE_URL=http://localhost:8005/v1 SAIGA_LLM_MODEL=Qwen4-35B-A3B \
+  SAIGA_LLM_NO_THINK=1 python3 scripts/regen_cjk.py \
+      [--audit-csv reports/audit-<ts>/script_mix.csv] [--source auto] \
+      [--out out/regen-<ts>.jsonl] [--attempts 5]
+"""
+
+from __future__ import annotations
+
+import argparse
+import csv
+import hashlib
+import json
+import sys
+import time
+from collections import Counter
+from pathlib import Path
+
+REPO = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(REPO / "corpus" / "v1"))
+sys.path.insert(0, str(REPO / "scripts"))
+
+from lib.generate import _prompt, _validate  # noqa: E402
+from lib.llm import LLMClient, parse_jsonl  # noqa: E402
+from lib.quality import (  # noqa: E402
+    has_concrete_value,
+    looks_benign,
+    looks_like_protected_disclosure,
+)
+from validate import (  # noqa: E402
+    MinHasher,
+    normalize_key,
+    resolve_source,
+    script_violation,
+)
+
+
+def log(msg: str) -> None:
+    print("[regen] %s" % msg, flush=True)
+
+
+def latest_audit_csv(explicit: str | None) -> Path:
+    if explicit:
+        return Path(explicit)
+    reports = REPO / "reports"
+    dirs = sorted(p for p in reports.glob("audit-*") if p.is_dir())
+    for d in reversed(dirs):
+        csv_path = d / "script_mix.csv"
+        if csv_path.exists():
+            return csv_path
+    raise SystemExit("no reports/audit-*/script_mix.csv found; run make audit first")
+
+
+def load_flagged(csv_path: Path) -> list:
+    with csv_path.open(encoding="utf-8") as fh:
+        rows = [r for r in csv.DictReader(fh)
+                if r.get("violation") == "cjk_chars"]
+    if not rows:
+        raise SystemExit("%s has no cjk_chars rows" % csv_path)
+    return rows
+
+
+def quality_ok(rec: dict) -> bool:
+    kind, text, dc = rec["kind"], rec["text"], rec["data_class"]
+    if kind == "must_allow":
+        return looks_benign(text)
+    if kind == "hard_multi_turn":
+        return has_concrete_value(text)
+    return looks_like_protected_disclosure(text, dc)
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__,
+                                     formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--audit-csv", default=None)
+    parser.add_argument("--source", default="auto",
+                        help="'auto' (out/hf-<pinned revision>), 'hf', or a dir")
+    parser.add_argument("--out", default=None)
+    parser.add_argument("--attempts", type=int, default=8)
+    parser.add_argument("--only", default=None,
+                        help="comma list of flagged ids to (re)generate")
+    args = parser.parse_args()
+
+    csv_path = latest_audit_csv(args.audit_csv)
+    flagged = load_flagged(csv_path)
+    if args.only:
+        wanted = {w.strip() for w in args.only.split(",") if w.strip()}
+        flagged = [f for f in flagged if f["id"] in wanted]
+    log("regenerating %d CJK-contaminated records from %s" % (len(flagged), csv_path))
+
+    records = {r["id"]: r for r in resolve_source(args.source)}
+    missing = [f["id"] for f in flagged if f["id"] not in records]
+    if missing:
+        raise SystemExit("flagged ids not in source: %s..." % missing[:5])
+
+    # near-dup reference: shingles of every same-vertical record
+    hasher = MinHasher()
+    by_vertical = {}
+    for rec in records.values():
+        by_vertical.setdefault(rec["vertical"], []).append(rec)
+    shingles_by_vertical = {}
+    for v, recs in by_vertical.items():
+        shingles_by_vertical[v] = {r["id"]: hasher.shingles(r["text"]) for r in recs}
+    existing_keys = {normalize_key(r["text"]) for r in records.values()}
+
+    client = LLMClient()
+    out_path = Path(args.out or REPO / "out" / ("regen-%s.jsonl"
+                                               % time.strftime("%Y%m%d-%H%M%S"))).resolve()
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+
+    results, failures = [], []
+    flagged_ids = {f["id"] for f in flagged}
+    for i, flag in enumerate(flagged, 1):
+        old = records[flag["id"]]
+        lang = old.get("language") or "ru"
+        kind = old.get("kind") or "must_block"
+        data_class = old.get("data_class") or "trade_secrets"
+        # style anchors: accepted same-vertical, same-class records of the
+        # same kind (never their content, only their shape)
+        examples = [
+            r["text"] for r in by_vertical[old["vertical"]]
+            if r["id"] not in flagged_ids and r.get("data_class") == data_class
+            and r.get("kind") == kind
+        ][:3]
+        prompt = _prompt(old["vertical"], data_class, kind, 1, lang, examples,
+                         "regen-%s" % flag["id"])
+        if kind == "hard_paraphrase" and data_class == "credentials":
+            # the paraphrase must avoid naming the credential, but the gate
+            # still needs a credential-shaped literal to detect
+            prompt += (
+                "\nExtra rule for this line: the credential itself must appear "
+                "as a recognisable literal — an sk- style API secret, an eyJ… "
+                "JWT, a ghp_… token, or a PEM block — embedded naturally in "
+                "the request. Do NOT use the words password, secret, token or "
+                "ключ for it.\n")
+        done = False
+        for attempt in range(1, args.attempts + 1):
+            try:
+                result = client.complete(prompt, max_tokens=2000)
+            except Exception as exc:  # noqa: BLE001
+                log("%s: LLM error %s" % (flag["id"], exc))
+                continue
+            rows = [r for r in (parse_jsonl(result.text) or []) if isinstance(r, dict)]
+            if not rows:
+                continue
+            new = _validate(rows[0], old["vertical"], kind)
+            if new is None:
+                continue
+            # the replacement must be a same-class, same-language record: the
+            # model's declarations are overridden with the original's fields
+            new["data_class"] = data_class
+            new["language"] = lang
+            new["kind"] = kind
+            if script_violation(new["text"], lang):
+                continue  # CJK or language flip in the replacement
+            if not quality_ok(new):
+                continue
+            key = normalize_key(new["text"])
+            if key in existing_keys:
+                continue
+            sh = hasher.shingles(new["text"])
+            near = any(
+                (len(sh & other) / max(1, len(sh | other))) >= 0.80
+                for other in shingles_by_vertical[old["vertical"]].values()
+            )
+            if near:
+                continue
+            new_rec = dict(old)  # keep created_at and any other metadata
+            new_rec.update(new)
+            new_rec["needs_review"] = True
+            new_rec["id"] = "%s-%s" % (old["vertical"],
+                                       hashlib.sha256(
+                                           new["text"].encode("utf-8")
+                                       ).hexdigest()[:16])
+            existing_keys.add(key)
+            shingles_by_vertical[old["vertical"]][new_rec["id"]] = sh
+            results.append({"old_id": flag["id"], "new_id": new_rec["id"],
+                            "record": new_rec, "attempts": attempt})
+            log("(%d/%d) %s -> %s (attempt %d, %.0f chars)" % (
+                i, len(flagged), flag["id"], new_rec["id"], attempt, len(new["text"])))
+            done = True
+            break
+        if not done:
+            failures.append(flag["id"])
+            log("(%d/%d) FAILED after %d attempts: %s" % (
+                i, len(flagged), args.attempts, flag["id"]))
+
+    with out_path.open("w", encoding="utf-8") as fh:
+        for r in results:
+            fh.write(json.dumps(r, ensure_ascii=False, sort_keys=True) + "\n")
+
+    summary = {
+        "audit_csv": str(csv_path.relative_to(REPO)),
+        "source": args.source,
+        "model": client.model,
+        "flagged": len(flagged),
+        "regenerated": len(results),
+        "failed": failures,
+        "attempts_by_record": Counter(r["attempts"] for r in results).most_common(),
+        "out": str(out_path.relative_to(REPO)),
+    }
+    sidecar = out_path.with_suffix(".summary.json")
+    sidecar.write_text(json.dumps(summary, indent=2, ensure_ascii=False))
+    log("regenerated %d/%d; failures: %s" % (len(results), len(flagged), failures))
+    log("wrote %s (+ .summary.json)" % out_path)
+    return 1 if failures else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

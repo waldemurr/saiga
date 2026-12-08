@@ -30,6 +30,16 @@ be trained and evaluated per domain instead of on generic text.
 - **Built:** {{GENERATED_AT}}, seed `20261207`
 - **License:** CC-BY-4.0 (see [License](#license))
 
+## Revision history
+
+- **v1.0.0** (2026-12-07, 36,320 records) — first published build.
+- **v1.0.1** (2026-12-08, {{TOTAL_ROWS}} records) — decontamination pass:
+  131 leaking validation rows dropped, 317 cross-vertical exact copies
+  removed, 37 CJK-contaminated records regenerated, 203 language labels
+  corrected; external eval screening added (0 matches). See
+  [Decontamination](#decontamination-v100--v101). v1.0.0 stays immutable
+  on the Hub; both revisions are tagged.
+
 ## Layout
 
 One parquet split named `train` (a quirk-safe container) plus a `split`
@@ -104,8 +114,9 @@ minhash/LSH (word 4-grams, Jaccard ≥ 0.8) by `scripts/validate.py`.
 
 ## Validation
 
-`scripts/validate.py` (schema, balance, dedup, leakage, baseline; the leakage
-gate fails above 0.5% train↔validation contamination per vertical):
+`scripts/validate.py` (schema, balance, dedup, leakage, script_mix,
+label_coercion, baseline; hard gates: leakage contamination above 0.5% per
+vertical, any script-mix violation):
 
 {{LEAKAGE_SUMMARY}}
 
@@ -113,11 +124,74 @@ Measured on this build:
 
 - Schema violations: {{SCHEMA_VIOLATIONS}}
 - Same-vertical exact train↔validation overlap: 0 (guaranteed by the
-  assemble-time dedup); exact split-straddles across verticals
-  (train of one vertical == validation of another): {{LEAKAGE_EXACT}}
+  assemble-time dedup); exact duplicates across verticals:
+  {{LEAKAGE_EXACT}}
 - Near-dup train↔validation contamination per vertical: {{LEAKAGE_PER_VERTICAL}}
+- Script mix: 0 violations (no CJK/hangul/kana anywhere; dominant script
+  agrees with `meta.language`; 513 latin-heavy Russian records are normal
+  code/API content and report-only)
 - Vertical separability baseline (TF-IDF + logistic regression,
   train→validation): accuracy {{BASELINE_ACCURACY}}
+
+## Decontamination (v1.0.0 → v1.0.1)
+
+Three scopes were cleaned for v1.0.1; every step is deterministic and
+reproducible from `scripts/decontaminate.py` (fixed seed, pinned snapshot,
+command in the quality ledger):
+
+| vertical | val before | rate before | val after | rate after |
+|---|---|---|---|---|
+| beverage | 1213 | 0.330% | 1209 | 0.000% |
+| food | 1178 | 0.679% | 1080 | 0.000% |
+| metallurgy | 2980 | 3.624% | 2799 | 0.000% |
+| bank | 1129 | 0.354% | 1125 | 0.000% |
+| it | 1243 | 0.563% | 1228 | 0.000% |
+
+- **(a) within-vertical train↔validation** (exact + near-dup, J≥0.8): 131
+  contaminated validation rows dropped (metallurgy 108, food 8, it 7,
+  bank 4, beverage 4) — the training side is untouched, so any consumer
+  fine-tuning on `train` evaluates fairly.
+- **(b) cross-vertical exact duplicates**: 321 straddling texts in v1.0.0
+  (131 of them also removed by scope (a)); the remaining 317 non-canonical
+  copies were dropped, keeping the smallest `(vertical, split, id)` per
+  text. Cross-vertical exact pairs: 321 → 0.
+- **(c) external public eval sets**: minhash (word 4-grams, J≥0.8) + exact
+  screening of the train split against the benchmarks below; **0 matches**
+  in all three. Matched rows (if any appear in a future revision) would be
+  dropped from train, keeping validation for eval fairness.
+
+External eval sets screened for v1.0.1 (pinned by their Hub commit sha at
+run time, recorded in `reports/decontam-*/report.json`):
+
+| Set | Commit sha | Docs | Purpose |
+|---|---|---|---|
+| `ai4privacy/pii-masking-300k` | `c8c77895a005` | 225,380 | PII-masking benchmark; guards `personal_data` |
+| `SetFit/enron_spam` | `1916f66c89d5` | 33,665 | Enron mail; guards real-mail phrasing |
+| `openai/openai_humaneval` | `7dce6050a7d6` | 164 | Public code-eval prompts; guards `source_code` |
+
+Also fixed in v1.0.1: 37 CJK/mixed-script contaminated records were
+regenerated with the same generator prompt template and the local model
+(Qwen4-35B-A3B, `enable_thinking=false`), post-filtered for script, length,
+concrete-value and near-dup checks, and flagged `needs_review=true`; 203
+language-label flips were relabelled from the dominant script (166 ru→en,
+37 en→ru). The `script_mix` gate in `scripts/validate.py` now fails the run
+on any CJK character or language-script contradiction.
+
+## Fetching a pinned revision
+
+The HF repo is the corpus source of truth; never copy parquet files around
+by hand:
+
+```bash
+make fetch                     # pinned revision from configs/dataset.yaml
+make fetch REV=v1.0.0          # an explicit revision (tag, branch or sha)
+make audit                     # audit the fetched snapshot
+make validate                  # validation gates on the fetched snapshot
+```
+
+Snapshots land in `out/hf-<revision>/` (gitignored) with a `.revision`
+file recording the requested tag and resolved commit sha; `v1.0.0` and
+`v1.0.1` coexist so `compare.py` can diff revisions.
 
 ## Known limitations
 
@@ -129,9 +203,9 @@ Measured on this build:
 - Class balance is corpus-shaped, not natural: `trade_secrets` and
   `source_code` dominate; `must_allow` is the majority label ({{ALLOW_SHARE}}%)
   because real harvested material is benign-only.
-- Verticals are imbalanced (metallurgy is ~2.6x the others) and share some
-  regulatory boilerplate across food/beverage sources; cross-vertical
-  near-duplicates are reported (not removed) by the validation suite.
+- Verticals are imbalanced (metallurgy is ~2.6x the others). Cross-vertical
+  *exact* duplicates were removed in v1.0.1; cross-vertical *near*-dupes
+  (J≥0.8, ~336 pairs in v1.0.0) are reported, not removed.
 - Russian records are ~{{RU_SHARE}}% of the corpus and mostly synthetic.
 - The corpus is static (frozen build, seed 20261207); it does not reflect
   drift in tools, formats or attack patterns after {{GENERATED_AT}}.
@@ -166,7 +240,7 @@ records carry no third-party content.
   month        = {12},
   publisher    = {Hugging Face},
   howpublished = {\url{https://huggingface.co/datasets/waldemurr/saiga-corpus}},
-  note         = {v1.0.0, revision pinned in the source repo tag v1.0.0; seed 20261207}
+  note         = {v1.0.1 (decontaminated), prior revision v1.0.0; seed 20261207}
 }
 ```
 
@@ -174,5 +248,6 @@ records carry no third-party content.
 
 Built by the `corpus/v1` pipeline (harvest → mine → generate → assemble) in
 [github.com/waldemurr/saiga](https://github.com/waldemurr/saiga)
-(directory `corpus/v1`, manifests per vertical, git tag `v1.0.0`). The exact
-git commit that pinned the uploaded revision is recorded in the tag message.
+(directory `corpus/v1`, manifests per vertical, tags `v1.0.0` and `v1.0.1`).
+The exact Hub commit behind each tag is recorded in the tag target and in
+the source repo's `configs/dataset.yaml`.

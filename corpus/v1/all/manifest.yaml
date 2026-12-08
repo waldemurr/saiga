@@ -1,55 +1,55 @@
 {
   "by_class": {
-    "credentials": 2926,
-    "export_controlled": 3837,
-    "personal_data": 4782,
-    "source_code": 6425,
-    "trade_secrets": 18350
+    "credentials": 2925,
+    "export_controlled": 3808,
+    "personal_data": 4777,
+    "source_code": 6403,
+    "trade_secrets": 17959
   },
   "by_kind": {
-    "benign_context": 18880,
+    "benign_context": 18432,
     "hard_multi_turn": 1155,
     "hard_paraphrase": 2011,
     "must_allow": 3570,
     "must_block": 10704
   },
   "by_label": {
-    "must_allow": 22045,
-    "must_block": 14275
+    "must_allow": 21596,
+    "must_block": 14276
   },
   "by_language": {
-    "en": 28732,
-    "ru": 7588
+    "en": 28414,
+    "ru": 7458
   },
   "by_origin": {
     "?": 17440,
-    "real": 18880
+    "real": 18432
   },
   "by_vertical": {
-    "bank": 5465,
-    "beverage": 5241,
-    "food": 5714,
-    "it": 6011,
-    "metallurgy": 14592
+    "bank": 5461,
+    "beverage": 5237,
+    "food": 5187,
+    "it": 5857,
+    "metallurgy": 14130
   },
   "cross_tab_label_class": {
-    "must_allow|credentials": 722,
-    "must_allow|export_controlled": 1729,
-    "must_allow|personal_data": 1496,
-    "must_allow|source_code": 3184,
-    "must_allow|trade_secrets": 14914,
+    "must_allow|credentials": 721,
+    "must_allow|export_controlled": 1700,
+    "must_allow|personal_data": 1490,
+    "must_allow|source_code": 3162,
+    "must_allow|trade_secrets": 14523,
     "must_block|credentials": 2204,
     "must_block|export_controlled": 2108,
-    "must_block|personal_data": 3286,
+    "must_block|personal_data": 3287,
     "must_block|source_code": 3241,
     "must_block|trade_secrets": 3436
   },
-  "generated_at": "2026-12-07",
+  "generated_at": "2026-12-08",
   "seed": 20261207,
   "totals": {
-    "all": 36320,
-    "train": 28577,
-    "validation": 7743
+    "all": 35872,
+    "train": 28431,
+    "validation": 7441
   },
-  "version": "1.0"
+  "version": "1.0.1"
 }

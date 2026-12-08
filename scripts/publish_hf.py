@@ -273,6 +273,9 @@ def main() -> int:
                         help="drop validation rows that near/exact-match the train "
                              "split before upload (publish-side view; the frozen "
                              "build on disk is never modified)")
+    parser.add_argument("--tag", default=None, metavar="TAG",
+                        help="create a git tag on the dataset repo pointing at "
+                             "the uploaded revision (e.g. v1.0.1)")
     parser.add_argument("--dry-run", action="store_true",
                         help="build parquet + card locally and stop before upload")
     args = parser.parse_args()
@@ -355,6 +358,14 @@ def main() -> int:
 
     revision = api.repo_info(repo_id=args.repo, repo_type="dataset").sha
     pin_revision(revision)
+    if args.tag:
+        refs = api.list_repo_refs(repo_id=args.repo, repo_type="dataset")
+        if any(t.name == args.tag for t in refs.tags):
+            log("tag %s already exists on the repo; leaving it untouched" % args.tag)
+        else:
+            api.create_tag(repo_id=args.repo, repo_type="dataset", tag=args.tag,
+                           revision=revision)
+            log("tagged: %s -> %s" % (args.tag, revision))
     url = "https://huggingface.co/datasets/%s" % args.repo
     log("published: %s (private=%s)" % (url, args.private))
     log("revision:   %s" % revision)

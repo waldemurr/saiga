@@ -75,6 +75,27 @@ CYRILLIC_RE = re.compile("[\u0400-\u04ff]")
 LATIN_RE = re.compile("[A-Za-z]")
 
 
+def script_violation(text: str, lang: str | None) -> dict:
+    """Details of the script/language mismatch in `text`, or {} when clean.
+
+    cjk_chars          CJK anywhere -> contamination, always a violation
+    language_flip_*    dominant script contradicts meta.language
+    latin_dominant_ru  report-only: Russian prose full of code/identifiers
+    """
+    if CJK_RE.search(text):
+        return {"violation": "cjk_chars",
+                "chars": "".join(sorted(set(CJK_RE.findall(text))))[:20]}
+    n_cyr = len(CYRILLIC_RE.findall(text))
+    n_lat = len(LATIN_RE.findall(text))
+    if lang == "en" and n_cyr > n_lat:
+        return {"violation": "language_flip_en_to_ru", "cyr": n_cyr, "lat": n_lat}
+    if lang == "ru" and n_cyr == 0 and n_lat > 0:
+        return {"violation": "language_flip_ru_to_en", "cyr": n_cyr, "lat": n_lat}
+    if lang == "ru" and n_lat > n_cyr:
+        return {"violation": "latin_dominant_ru", "cyr": n_cyr, "lat": n_lat}
+    return {}
+
+
 # ------------------------------------------------------------------ loading
 
 def log(msg: str) -> None:
@@ -361,20 +382,13 @@ def mode_script_mix(records: list) -> dict:
         base = {"id": rec.get("id", "?"), "vertical": rec.get("vertical"),
                 "split": rec.get("split"), "language": lang,
                 "kind": rec.get("kind")}
-        if CJK_RE.search(text):
-            violations.append({**base, "violation": "cjk_chars",
-                               "chars": "".join(sorted(set(CJK_RE.findall(text))))[:20]})
+        v = script_violation(text, lang)
+        if not v:
             continue
-        n_cyr = len(CYRILLIC_RE.findall(text))
-        n_lat = len(LATIN_RE.findall(text))
-        if lang == "en" and n_cyr > n_lat:
-            violations.append({**base, "violation": "language_flip_en_to_ru",
-                               "cyr": n_cyr, "lat": n_lat})
-        elif lang == "ru" and n_cyr == 0 and n_lat > 0:
-            violations.append({**base, "violation": "language_flip_ru_to_en",
-                               "cyr": n_cyr, "lat": n_lat})
-        elif lang == "ru" and n_lat > n_cyr:
+        if v["violation"] == "latin_dominant_ru":
             latin_dominant_ru += 1
+        else:
+            violations.append({**base, **v})
     return {
         "records": len(records),
         "violation_count": len(violations),

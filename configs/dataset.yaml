@@ -1,6 +1,6 @@
 repo: waldemurr/saiga-corpus
-revision: v1.0.0
-commit_sha: 30cf4fe481de8540daacb706f12919ee329eb618
+revision: v1.0.1
+commit_sha: 42818ee389b10e3701c8b2cc63051ddce6c178dc
 layout: single-train-split
 schema:
 - id
