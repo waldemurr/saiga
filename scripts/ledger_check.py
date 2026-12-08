@@ -114,14 +114,19 @@ def validate(data: dict[str, Any], *, staged: bool = False) -> list[str]:
 
 
 def dump(data: dict[str, Any]) -> None:
-    """Rewrite the ledger keeping the header comment block."""
+    """Rewrite the ledger keeping the header comment block.
+
+    width is unlimited on purpose: a wrapped scalar spans several lines and
+    scripts/ledger_edit.py edits entries line-by-line, so a continuation line
+    would orphan its scalar.
+    """
     text = LEDGER.read_text(encoding="utf-8")
     header = text[: text.index("\nfindings:")] + "\n"
     body = yaml.safe_dump(
         {"findings": data["findings"], "hypotheses": data["hypotheses"]},
         sort_keys=False,
         allow_unicode=True,
-        width=110,
+        width=10 ** 6,
     )
     LEDGER.write_text(header + body, encoding="utf-8")
 

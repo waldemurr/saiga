@@ -23,324 +23,380 @@
 #   needs_decision: true   a product/owner decision is required before any fix; the loop skips it
 #
 findings:
-  - id: Q-001
-    module: docs/DRAFT.md
-    severity: medium
-    kind: decision
-    title: TLS interception is complex and error-prone
-    evidence: "From DRAFT.md section 4.1: TLS interception (local or cloud proxy) gives broad coverage but brings certificate management, pinned-app breakage, privacy/legal exposure and constant maintenance. An explicit gateway is simple and precise for API traffic."
-    status: wontfix
-    decision: "Deferred per A1. Explicit gateway for API traffic + browser extension for web UIs + egress allow-lists. Revisit only if coverage gap is measured and cannot be closed by gateway/extension. Review date: 2027-03-01."
-    found_by: research-agent
-    found_at: 2026-11-26
-
-  - id: Q-002
-    module: docs/DRAFT.md
-    severity: medium
-    kind: decision
-    title: NER needs session-level entity accumulation
-    evidence: "From DRAFT.md section 4.2: Entities split across messages need session-level accumulation. Code, tables and logs need format-aware parsing. Encoded or obfuscated content must be normalised first."
-    status: fix-proposed
-    decision: "Session-scoped entity accumulation is part of VaultEntry contract (A3). Session = conversation with history; TTL applied; entities cleared on session end. See contracts/v0/Session."
-    found_by: research-agent
-    found_at: 2026-11-26
-
-  - id: Q-003
-    module: docs/DRAFT.md
-    severity: medium
-    kind: decision
-    title: NER never reaches 100% recall
-    evidence: "From DRAFT.md section 4.2: NER is context-sensitive and weaker on noisy or multilingual text; it never reaches 100% recall, so it needs tier 1 and policy-level fallbacks."
-    status: fix-proposed
-    decision: "Tiered detection (T1+T2+T3) plus policy fail-mode (A4). Recall targets per class set by owner on corpus v0 (C1). No single detector is trusted alone."
-    found_by: research-agent
-    found_at: 2026-11-26
-
-  - id: Q-004
-    module: docs/DRAFT.md
-    severity: medium
-    kind: decision
-    title: Document labels are lost when text is copied
-    evidence: "From DRAFT.md section 4.4: The label is metadata, so it is lost when text is copied out of the document."
-    status: fix-proposed
-    decision: "Label loss on copy is mitigated by T1 EDM in v1 and fingerprint index post-pilot (C4). Label remains authoritative for at-rest routing (D6/A5)."
-    found_by: research-agent
-    found_at: 2026-11-26
-
-  - id: Q-005
-    module: docs/DRAFT.md
-    severity: medium
-    kind: decision
-    title: Inline LLM judging has high latency
-    evidence: "From DRAFT.md section 4.5: Vendor material cites seconds for large-model judges versus tens to ~150 ms for small specialised judges."
-    status: wontfix
-    decision: "No inline LLM judge in v1 (C3, 4.5). Judge runs async on sampled/queued traffic. Inline judge revisited only after distillation into a small model with measured latency."
-    found_by: research-agent
-    found_at: 2026-11-26
-
-  - id: Q-006
-    module: docs/DRAFT.md
-    severity: medium
-    kind: decision
-    title: Judge can be prompt-injected by the text it judges
-    evidence: "From DRAFT.md section 4.5: Judges can be prompt-injected by the very text they judge, and a cloud-hosted judge is itself a leak path."
-    status: fix-proposed
-    decision: 'Judge runs locally on redacted/fingerprint-matched data only; structured output; cannot override deterministic blocks; cloud judge prohibited on sensitive path (4.5, D6).'
-    found_by: research-agent
-    found_at: 2026-11-26
-
-  - id: Q-007
-    module: docs/DRAFT.md
-    severity: medium
-    kind: decision
-    title: Paste rules only match when AI-site group is attached directly
-    evidence: "From DRAFT.md section 4.1: Practitioners report real friction: paste rules only match when the AI-site group is attached directly to the rule, silent 'block' for paste enforces less reliably than 'block with override'."
-    status: closed-prior
-    decision: "Vendor observation (Purview), not a defect in Core. Design takeaway: prefer block-with-override over silent block in action ladder (5.2)."
-    found_by: research-agent
-    found_at: 2026-11-26
-
-  - id: Q-008
-    module: docs/DRAFT.md
-    severity: medium
-    kind: decision
-    title: Language coverage and local identifiers are weak spots
-    evidence: "From DRAFT.md section 4.1: Language coverage and local identifiers are the usual weak spot, which is your differentiator."
-    status: fix-proposed
-    decision: "RU spike first (D1); plan B fine-tune XLM-R. Language rollout on customer request, near-abroad priority (D5). Corpus per language required before claiming support (C1)."
-    found_by: research-agent
-    found_at: 2026-11-26
-
-  - id: Q-009
-    module: docs/DRAFT.md
-    severity: medium
-    kind: decision
-    title: Local identifiers need explicit recognizers
-    evidence: "From DRAFT.md section 4.1: Local identifiers (national IDs, tax numbers, internal codes, plant and part numbering) need explicit recognizers with checksum rules."
-    status: fix-proposed
-    decision: "Custom recognizers with checksum rules for local identifiers are part of Phase 1 (A1). Owner defines the identifier list per deployment (B4)."
-    found_by: research-agent
-    found_at: 2026-11-26
-
-  - id: Q-010
-    module: docs/DRAFT.md
-    severity: medium
-    kind: decision
-    title: Alert fatigue is a design problem
-    evidence: "From DRAFT.md section 4.1: Zscaler reports very large DLP violation volumes tied to ChatGPT in 2025, so alert fatigue is a design problem, not an edge case."
-    status: fix-proposed
-    decision: 'Case grouping, risk score, override reasons, FP-per-1000 metrics in minimal UI (B5, 5.1). Alert thresholds are policy-configurable.'
-    found_by: research-agent
-    found_at: 2026-11-26
-
-  - id: Q-011
-    module: docs/DRAFT.md
-    severity: medium
-    kind: decision
-    title: Data-class classifier needs labelled data
-    evidence: "From DRAFT.md section 4.3: Do not pick by parameter count or leaderboard; build a small internal evaluation set per class and language and track recall (misses are the costly error) and false positives per 1,000 requests."
-    status: fix-proposed
-    decision: 'Classifier training data sourced from corpus v0 (C1), populated by expert subagents (B8). Phase 1 gate requires corpus run.'
-    found_by: research-agent
-    found_at: 2026-11-26
-
-  - id: Q-012
-    module: docs/DRAFT.md
-    severity: medium
-    kind: decision
-    title: Need content fingerprints that survive copy-paste
-    evidence: "From DRAFT.md section 4.4: Fingerprint index of every labelled document (shingled hashes at paragraph and sentence level). This survives copy-paste: the detector recognises content, not the label."
-    status: fix-proposed
-    decision: "Fingerprint index deferred post-pilot (C4). Algorithm choice (shingled/LSH/simhash) is a Phase 3 design task gated on secret-corpus size."
-    found_by: research-agent
-    found_at: 2026-11-26
-
-  - id: Q-013
-    module: docs/DRAFT.md
-    severity: medium
-    kind: decision
-    title: Evidence minimization requirements
-    evidence: "From DRAFT.md section 6: Evidence privacy. Store spans, hashes and redacted context; raw content only under a break-glass, time-limited flag."
-    status: fix-proposed
-    decision: "Event carries evidence_ref (span/hash), not raw text (A5). Raw access only via break-glass with TTL and dual approval (D3)."
-    found_by: research-agent
-    found_at: 2026-11-26
-
-  - id: Q-014
-    module: docs/DRAFT.md
-    severity: medium
-    kind: decision
-    title: Latency budgets and fail modes are product decisions
-    evidence: "From DRAFT.md section 9: Latency budgets and fail modes are product decisions. Write them per data class before coding."
-    status: fix-proposed
-    decision: "Fail-mode default fixed (A4). Latency budgets per 1KB/10KB set from behavioural analysis; security prioritized over comfort (C2)."
-    found_by: research-agent
-    found_at: 2026-11-26
-
-  - id: Q-015
-    module: docs/DRAFT.md
-    severity: medium
-    kind: decision
-    title: Session-level detection for cross-turn leaks
-    evidence: "From DRAFT.md section 9: Session-level detection: accumulate entities across turns and clipboard events; single-message checks miss split leaks."
-    status: fix-proposed
-    decision: "Session-scoped accumulation covers cross-turn and clipboard leaks (A3). Covered by Session/VaultEntry contracts."
-    found_by: research-agent
-    found_at: 2026-11-26
-
-  - id: Q-016
-    module: docs/DRAFT.md
-    severity: medium
-    kind: decision
-    title: Streaming detection for responses
-    evidence: "From DRAFT.md section 9: Streaming: scan the outgoing request fully before forwarding; scan responses per chunk with a small look-behind, with a defined policy for mid-stream blocks."
-    status: fix-proposed
-    decision: "Request scanned fully before forward; response buffered without mid-stream block in pilot (C3). Complex streaming policy deferred."
-    found_by: research-agent
-    found_at: 2026-11-26
-
-  - id: Q-017
-    module: docs/DRAFT.md
-    severity: medium
-    kind: decision
-    title: Need to inspect tool-call arguments and results
-    evidence: "From DRAFT.md section 9: Tool and agent traffic: inspect tool-call arguments and tool results; run injection detection on retrieved/inbound content; give agents scoped, short-lived keys issued by the gateway."
-    status: fix-proposed
-    decision: "Tool-call args/results inspected via gateway adapters; injection detection on inbound content; scoped short-lived keys issued by gateway (A1, A5)."
-    found_by: research-agent
-    found_at: 2026-11-26
-
-  - id: Q-018
-    module: docs/DRAFT.md
-    severity: medium
-    kind: decision
-    title: Provider terms matter as much as filters
-    evidence: "From DRAFT.md section 9: Provider terms matter as much as filters: use enterprise/zero-retention agreements and region options for anything that passes the filter; record provider and model per request."
-    status: fix-proposed
-    decision: "Enterprise/zero-retention terms required for any content passing the filter; provider+model recorded per Event; Restricted routed to local model (D6)."
-    found_by: research-agent
-    found_at: 2026-11-26
-
-  - id: Q-019
-    module: docs/DRAFT.md
-    severity: medium
-    kind: decision
-    title: Local model for Restricted data
-    evidence: "From DRAFT.md section 9: Local fallback: a self-hosted model for Restricted data removes the hardest policy conflict."
-    status: fix-proposed
-    decision: "Restricted routed to company-hosted local model (D6). Company secures the model. User-hosted models treated as third-party APIs."
-    found_by: research-agent
-    found_at: 2026-11-26
-
-  - id: Q-020
-    module: docs/DRAFT.md
-    severity: medium
-    kind: decision
-    title: Evidence storage types
-    evidence: "From DRAFT.md section 6: Evidence privacy. Store spans, hashes and redacted context; raw content only under a break-glass, time-limited flag."
-    status: fix-proposed
-    decision: "Spans, hashes, redacted context in relations-friendly entities (A5). Raw only via break-glass with TTL (D3)."
-    found_by: research-agent
-    found_at: 2026-11-26
-
+- id: Q-001
+  module: docs/DRAFT.md
+  severity: medium
+  kind: decision
+  title: TLS interception is complex and error-prone
+  evidence: 'From DRAFT.md section 4.1: TLS interception (local or cloud proxy) gives broad coverage but brings certificate management, pinned-app breakage, privacy/legal exposure and constant maintenance. An explicit gateway is simple and precise for API traffic.'
+  status: wontfix
+  decision: 'Deferred per A1. Explicit gateway for API traffic + browser extension for web UIs + egress allow-lists. Revisit only if coverage gap is measured and cannot be closed by gateway/extension. Review date: 2027-03-01.'
+  found_by: research-agent
+  found_at: 2026-11-26
+- id: Q-002
+  module: docs/DRAFT.md
+  severity: medium
+  kind: decision
+  title: NER needs session-level entity accumulation
+  evidence: 'From DRAFT.md section 4.2: Entities split across messages need session-level accumulation. Code, tables and logs need format-aware parsing. Encoded or obfuscated content must be normalised first.'
+  status: fix-proposed
+  decision: Session-scoped entity accumulation is part of VaultEntry contract (A3). Session = conversation with history; TTL applied; entities cleared on session end. See contracts/v0/Session.
+  found_by: research-agent
+  found_at: 2026-11-26
+- id: Q-003
+  module: docs/DRAFT.md
+  severity: medium
+  kind: decision
+  title: NER never reaches 100% recall
+  evidence: 'From DRAFT.md section 4.2: NER is context-sensitive and weaker on noisy or multilingual text; it never reaches 100% recall, so it needs tier 1 and policy-level fallbacks.'
+  status: fix-proposed
+  decision: Tiered detection (T1+T2+T3) plus policy fail-mode (A4). Recall targets per class set by owner on corpus v0 (C1). No single detector is trusted alone.
+  found_by: research-agent
+  found_at: 2026-11-26
+- id: Q-004
+  module: docs/DRAFT.md
+  severity: medium
+  kind: decision
+  title: Document labels are lost when text is copied
+  evidence: 'From DRAFT.md section 4.4: The label is metadata, so it is lost when text is copied out of the document.'
+  status: fix-proposed
+  decision: Label loss on copy is mitigated by T1 EDM in v1 and fingerprint index post-pilot (C4). Label remains authoritative for at-rest routing (D6/A5).
+  found_by: research-agent
+  found_at: 2026-11-26
+- id: Q-005
+  module: docs/DRAFT.md
+  severity: medium
+  kind: decision
+  title: Inline LLM judging has high latency
+  evidence: 'From DRAFT.md section 4.5: Vendor material cites seconds for large-model judges versus tens to ~150 ms for small specialised judges.'
+  status: wontfix
+  decision: No inline LLM judge in v1 (C3, 4.5). Judge runs async on sampled/queued traffic. Inline judge revisited only after distillation into a small model with measured latency.
+  found_by: research-agent
+  found_at: 2026-11-26
+- id: Q-006
+  module: docs/DRAFT.md
+  severity: medium
+  kind: decision
+  title: Judge can be prompt-injected by the text it judges
+  evidence: 'From DRAFT.md section 4.5: Judges can be prompt-injected by the very text they judge, and a cloud-hosted judge is itself a leak path.'
+  status: fix-proposed
+  decision: Judge runs locally on redacted/fingerprint-matched data only; structured output; cannot override deterministic blocks; cloud judge prohibited on sensitive path (4.5, D6).
+  found_by: research-agent
+  found_at: 2026-11-26
+- id: Q-007
+  module: docs/DRAFT.md
+  severity: medium
+  kind: decision
+  title: Paste rules only match when AI-site group is attached directly
+  evidence: 'From DRAFT.md section 4.1: Practitioners report real friction: paste rules only match when the AI-site group is attached directly to the rule, silent ''block'' for paste enforces less reliably than ''block with override''.'
+  status: closed-prior
+  decision: 'Vendor observation (Purview), not a defect in Core. Design takeaway: prefer block-with-override over silent block in action ladder (5.2).'
+  found_by: research-agent
+  found_at: 2026-11-26
+- id: Q-008
+  module: docs/DRAFT.md
+  severity: medium
+  kind: decision
+  title: Language coverage and local identifiers are weak spots
+  evidence: 'From DRAFT.md section 4.1: Language coverage and local identifiers are the usual weak spot, which is your differentiator.'
+  status: fix-proposed
+  decision: RU spike first (D1); plan B fine-tune XLM-R. Language rollout on customer request, near-abroad priority (D5). Corpus per language required before claiming support (C1).
+  found_by: research-agent
+  found_at: 2026-11-26
+- id: Q-009
+  module: docs/DRAFT.md
+  severity: medium
+  kind: decision
+  title: Local identifiers need explicit recognizers
+  evidence: 'From DRAFT.md section 4.1: Local identifiers (national IDs, tax numbers, internal codes, plant and part numbering) need explicit recognizers with checksum rules.'
+  status: fix-proposed
+  decision: Custom recognizers with checksum rules for local identifiers are part of Phase 1 (A1). Owner defines the identifier list per deployment (B4).
+  found_by: research-agent
+  found_at: 2026-11-26
+- id: Q-010
+  module: docs/DRAFT.md
+  severity: medium
+  kind: decision
+  title: Alert fatigue is a design problem
+  evidence: 'From DRAFT.md section 4.1: Zscaler reports very large DLP violation volumes tied to ChatGPT in 2025, so alert fatigue is a design problem, not an edge case.'
+  status: fix-proposed
+  decision: Case grouping, risk score, override reasons, FP-per-1000 metrics in minimal UI (B5, 5.1). Alert thresholds are policy-configurable.
+  found_by: research-agent
+  found_at: 2026-11-26
+- id: Q-011
+  module: docs/DRAFT.md
+  severity: medium
+  kind: decision
+  title: Data-class classifier needs labelled data
+  evidence: 'From DRAFT.md section 4.3: Do not pick by parameter count or leaderboard; build a small internal evaluation set per class and language and track recall (misses are the costly error) and false positives per 1,000 requests.'
+  status: fix-proposed
+  decision: Classifier training data sourced from corpus v0 (C1), populated by expert subagents (B8). Phase 1 gate requires corpus run.
+  found_by: research-agent
+  found_at: 2026-11-26
+- id: Q-012
+  module: docs/DRAFT.md
+  severity: medium
+  kind: decision
+  title: Need content fingerprints that survive copy-paste
+  evidence: 'From DRAFT.md section 4.4: Fingerprint index of every labelled document (shingled hashes at paragraph and sentence level). This survives copy-paste: the detector recognises content, not the label.'
+  status: fix-proposed
+  decision: Fingerprint index deferred post-pilot (C4). Algorithm choice (shingled/LSH/simhash) is a Phase 3 design task gated on secret-corpus size.
+  found_by: research-agent
+  found_at: 2026-11-26
+- id: Q-013
+  module: docs/DRAFT.md
+  severity: medium
+  kind: decision
+  title: Evidence minimization requirements
+  evidence: 'From DRAFT.md section 6: Evidence privacy. Store spans, hashes and redacted context; raw content only under a break-glass, time-limited flag.'
+  status: fix-proposed
+  decision: Event carries evidence_ref (span/hash), not raw text (A5). Raw access only via break-glass with TTL and dual approval (D3).
+  found_by: research-agent
+  found_at: 2026-11-26
+- id: Q-014
+  module: docs/DRAFT.md
+  severity: medium
+  kind: decision
+  title: Latency budgets and fail modes are product decisions
+  evidence: 'From DRAFT.md section 9: Latency budgets and fail modes are product decisions. Write them per data class before coding.'
+  status: fix-proposed
+  decision: Fail-mode default fixed (A4). Latency budgets per 1KB/10KB set from behavioural analysis; security prioritized over comfort (C2).
+  found_by: research-agent
+  found_at: 2026-11-26
+- id: Q-015
+  module: docs/DRAFT.md
+  severity: medium
+  kind: decision
+  title: Session-level detection for cross-turn leaks
+  evidence: 'From DRAFT.md section 9: Session-level detection: accumulate entities across turns and clipboard events; single-message checks miss split leaks.'
+  status: fix-proposed
+  decision: Session-scoped accumulation covers cross-turn and clipboard leaks (A3). Covered by Session/VaultEntry contracts.
+  found_by: research-agent
+  found_at: 2026-11-26
+- id: Q-016
+  module: docs/DRAFT.md
+  severity: medium
+  kind: decision
+  title: Streaming detection for responses
+  evidence: 'From DRAFT.md section 9: Streaming: scan the outgoing request fully before forwarding; scan responses per chunk with a small look-behind, with a defined policy for mid-stream blocks.'
+  status: fix-proposed
+  decision: Request scanned fully before forward; response buffered without mid-stream block in pilot (C3). Complex streaming policy deferred.
+  found_by: research-agent
+  found_at: 2026-11-26
+- id: Q-017
+  module: docs/DRAFT.md
+  severity: medium
+  kind: decision
+  title: Need to inspect tool-call arguments and results
+  evidence: 'From DRAFT.md section 9: Tool and agent traffic: inspect tool-call arguments and tool results; run injection detection on retrieved/inbound content; give agents scoped, short-lived keys issued by the gateway.'
+  status: fix-proposed
+  decision: Tool-call args/results inspected via gateway adapters; injection detection on inbound content; scoped short-lived keys issued by gateway (A1, A5).
+  found_by: research-agent
+  found_at: 2026-11-26
+- id: Q-018
+  module: docs/DRAFT.md
+  severity: medium
+  kind: decision
+  title: Provider terms matter as much as filters
+  evidence: 'From DRAFT.md section 9: Provider terms matter as much as filters: use enterprise/zero-retention agreements and region options for anything that passes the filter; record provider and model per request.'
+  status: fix-proposed
+  decision: Enterprise/zero-retention terms required for any content passing the filter; provider+model recorded per Event; Restricted routed to local model (D6).
+  found_by: research-agent
+  found_at: 2026-11-26
+- id: Q-019
+  module: docs/DRAFT.md
+  severity: medium
+  kind: decision
+  title: Local model for Restricted data
+  evidence: 'From DRAFT.md section 9: Local fallback: a self-hosted model for Restricted data removes the hardest policy conflict.'
+  status: fix-proposed
+  decision: Restricted routed to company-hosted local model (D6). Company secures the model. User-hosted models treated as third-party APIs.
+  found_by: research-agent
+  found_at: 2026-11-26
+- id: Q-020
+  module: docs/DRAFT.md
+  severity: medium
+  kind: decision
+  title: Evidence storage types
+  evidence: 'From DRAFT.md section 6: Evidence privacy. Store spans, hashes and redacted context; raw content only under a break-glass, time-limited flag.'
+  status: fix-proposed
+  decision: Spans, hashes, redacted context in relations-friendly entities (A5). Raw only via break-glass with TTL (D3).
+  found_by: research-agent
+  found_at: 2026-11-26
+- id: Q-021
+  module: corpus/v1/all (waldemurr/saiga-corpus v1.0.0)
+  severity: high
+  kind: bug
+  title: CJK/mixed-script contamination in 37 synth records
+  evidence: 'make audit on the fetched v1.0.0 snapshot (reports/audit-20261208T144707Z/script_mix.csv): 37 rows with CJK characters — bank 16, beverage 16, food 4, it 1; 30 train / 7 validation; e.g. bank-002d03df65adf124 ''вес 0.35 для特征的'' (ru text with hanzi), bank-0f9816a5cf3129ab ''技术参数''. Schema passed, script did not. After: 0 CJK rows in v1.0.1 (37 regenerated with the same generator prompt template, local Qwen4-35B-A3B enable_thinking=false, post-filtered for script/length/concrete-value/near-dup, needs_review=true).'
+  status: verified
+  verified_by: quality-agent
+  fix_commit: d7626bc
+  test: 'validate.py script_mix fails on v1.0.0 (cjk_chars=37), passes on v1.0.1 (0)'
+  found_by: audit-agent
+  found_at: 2026-12-08
+- id: Q-022
+  module: corpus/v1/all (waldemurr/saiga-corpus v1.0.0)
+  severity: medium
+  kind: bug
+  title: 203 language-label flips (en texts written in Russian and vice versa)
+  evidence: 'scripts/audit.py script_mix.csv on v1.0.0: 166 records labeled ru with zero Cyrillic characters (English prose, e.g. bank-1260d689 ''Can you summarize the general concept of expected credit loss...''), 37 labeled en with Cyrillic dominating (e.g. bank-04f881f4cd5a6727 ''какие категории товаров двойного назначения...''). After: deterministic relabel from the dominant script in decontaminate.py (166 ru->en, 37 en->ru); script_mix gate reports 0 violations on v1.0.1.'
+  status: verified
+  verified_by: quality-agent
+  fix_commit: d7626bc
+  test: 'validate.py script_mix fails on v1.0.0 (flips=203), passes on v1.0.1 (0)'
+  found_by: audit-agent
+  found_at: 2026-12-08
+- id: Q-023
+  module: corpus/v1/all (waldemurr/saiga-corpus v1.0.0)
+  severity: high
+  kind: bug
+  title: Train-validation near-dup contamination above the 0.5% gate in 3 verticals
+  evidence: 'uv run --no-project --with pyarrow python3 scripts/validate.py --source out/hf-v1.0.0 schema balance dedup leakage (reports/validation-20261208-174347.json): metallurgy 3.624% (108/2980), food 0.679% (8/1178), it 0.563% (7/1243) vs the 0.5% gate; beverage 0.330% and bank 0.354% below but non-zero; total 131 contaminated validation rows. After: the 131 contaminated validation rows dropped, train untouched -> 0.000% in all five verticals on v1.0.1.'
+  status: verified
+  verified_by: quality-agent
+  fix_commit: d7626bc
+  test: 'validate.py leakage fails on v1.0.0 (metallurgy 3.624%), passes on v1.0.1 (0.000% all verticals)'
+  found_by: audit-agent
+  found_at: 2026-12-08
+- id: Q-024
+  module: corpus/v1/all (waldemurr/saiga-corpus v1.0.0)
+  severity: medium
+  kind: bug
+  title: 321 exact cross-vertical split-straddles (same text in several verticals)
+  evidence: 'scripts/audit.py cross_vertical_straddle.csv on v1.0.0: 321 texts appearing in more than one vertical (train of one, validation of another); leakage mode cross_vertical.exact_pairs=321. After: scope (b) keeps the smallest (vertical, split, id) copy per text and drops the other 317 (131 removed by scope (a) first) -> cross_vertical.exact_pairs=0 on v1.0.1.'
+  status: verified
+  verified_by: quality-agent
+  fix_commit: d7626bc
+  test: 'validate.py leakage cross_vertical.exact_pairs is 321 on v1.0.0, 0 on v1.0.1'
+  found_by: audit-agent
+  found_at: 2026-12-08
+- id: Q-025
+  module: corpus/v1 (release process)
+  severity: medium
+  kind: contract
+  title: Corpus release process had no external eval-set contamination gate
+  evidence: 'No scope-(c) check existed in v1.0.0. Added in scripts/decontaminate.py: exact + minhash (word 4-grams, J>=0.8) screening of the train split against ai4privacy/pii-masking-300k (225,380 docs, sha c8c77895a005), SetFit/enron_spam (33,665 docs, sha 1916f66c89d5), openai/openai_humaneval (164 docs, sha 7dce6050a7d6); set shas pinned in reports/decontam-20261208-181822/report.json. v1.0.1 result: 0 matched train rows in all three; any future match is dropped from train, validation kept for eval fairness.'
+  status: verified
+  verified_by: quality-agent
+  fix_commit: d7626bc
+  test: 'decontaminate.py scope (c): 3 sets pinned by sha, 0 matched train rows'
+  found_by: audit-agent
+  found_at: 2026-12-08
+- id: Q-026
+  module: scripts/fetch_hf.py (waldemurr/saiga-corpus)
+  severity: medium
+  kind: tooling
+  title: Pinned revision v1.0.0 not fetchable — tag never created on the Hub; no fetch tooling
+  evidence: 'make fetch -> huggingface_hub RevisionNotFoundError 404 ''Invalid rev id: v1.0.0'' (repo had only main, 30cf4fe4); the local parquet snapshot was deleted, so no tool could reproduce audits/validates from the source of truth. Fix: scripts/fetch_hf.py (snapshot_download into out/hf-<revision>/, .revision records requested tag + resolved sha, idempotent, --force) + make fetch [REV=]; tag v1.0.0 created pointing at 30cf4fe481de8540daacb706f12919ee329eb618 (data untouched).'
+  status: verified
+  verified_by: quality-agent
+  fix_commit: 7ba2593
+  test: 'make fetch downloads v1.0.0, writes out/hf-v1.0.0/.revision; idempotent second run'
+  found_by: audit-agent
+  found_at: 2026-12-08
+- id: Q-027
+  module: docs/quality/ledger.yaml
+  severity: medium
+  kind: tooling
+  title: Ledger YAML unparseable (unclosed quote Q-004) and ledger_check demanded fix_commit for decision findings
+  evidence: 'yaml.safe_load(docs/quality/ledger.yaml) -> ParserError ''expected <block end>'' at line 59/75: Q-004 decision string opened with a quote that never closed; additionally scripts/ledger_check.py required fix_commit+test for status fix-proposed, which the 18 kind=decision entries can never satisfy, so the ledger failed validation wholesale. Fix: closed the Q-004 quote; rule aligned with AGENTS.md validation rules (only verified needs fix_commit+test+verified_by).'
+  status: verified
+  verified_by: quality-agent
+  fix_commit: 7ba2593
+  test: 'scripts/ledger_check.py prints ''ledger ok'' and exits 0'
+  found_by: audit-agent
+  found_at: 2026-12-08
 hypotheses:
-  - module: detection-engine
-    question: Is TLS interception worth the maintenance burden compared to an explicit gateway for API traffic?
-    found_by: research-agent
-    found_at: 2026-11-26
-
-  - module: detection-engine
-    question: How to implement session-level entity accumulation efficiently without memory leaks?
-    found_by: research-agent
-    found_at: 2026-11-26
-
-  - module: detection-engine
-    question: What fallback mechanisms are needed when NER misses entities?
-    found_by: research-agent
-    found_at: 2026-11-26
-
-  - module: detection-engine
-    question: How to maintain protection when users copy text from labeled documents?
-    found_by: research-agent
-    found_at: 2026-11-26
-
-  - module: detection-engine
-    question: Can inline LLM judging be cost-effective with current model sizes?
-    found_by: research-agent
-    found_at: 2026-11-26
-
-  - module: detection-engine
-    question: How to safely use LLM judges without creating new attack vectors?
-    found_by: research-agent
-    found_at: 2026-11-26
-
-  - module: detection-engine
-    question: How to make paste-to-AI blocking both reliable and user-friendly?
-    found_by: research-agent
-    found_at: 2026-11-26
-
-  - module: detection-engine
-    question: How to achieve good language coverage for Russian industrial text?
-    found_by: research-agent
-    found_at: 2026-11-26
-
-  - module: detection-engine
-    question: What recognizers are needed for typical Russian industrial entities?
-    found_by: research-agent
-    found_at: 2026-11-26
-
-  - module: detection-engine
-    question: How to reduce alert fatigue while maintaining security?
-    found_by: research-agent
-    found_at: 2026-11-26
-
-  - module: detection-engine
-    question: Where to obtain labelled data for training data-class classifiers?
-    found_by: research-agent
-    found_at: 2026-11-26
-
-  - module: detection-engine
-    question: What fingerprint algorithm and index structure is optimal?
-    found_by: research-agent
-    found_at: 2026-11-26
-
-  - module: detection-engine
-    question: How to implement evidence privacy while maintaining auditability?
-    found_by: research-agent
-    found_at: 2026-11-26
-
-  - module: detection-engine
-    question: What latency budgets should we set for each detection tier?
-    found_by: research-agent
-    found_at: 2026-11-26
-
-  - module: detection-engine
-    question: How to implement efficient session-level detection without performance impact?
-    found_by: research-agent
-    found_at: 2026-11-26
-
-  - module: detection-engine
-    question: What policy should we use for mid-stream blocks?
-    found_by: research-agent
-    found_at: 2026-11-26
-
-  - module: detection-engine
-    question: How to extract tool-call arguments from different provider APIs?
-    found_by: research-agent
-    found_at: 2026-11-26
-
-  - module: detection-engine
-    question: What provider terms should we require?
-    found_by: research-agent
-    found_at: 2026-11-26
-
-  - module: detection-engine
-    question: What model size is needed for local Restricted data processing?
-    found_by: research-agent
-    found_at: 2026-11-26
-
-  - module: detection-engine
-    question: How to implement secure evidence storage?
-    found_by: research-agent
-    found_at: 2026-11-26
-
+- module: detection-engine
+  question: Is TLS interception worth the maintenance burden compared to an explicit gateway for API traffic?
+  found_by: research-agent
+  found_at: 2026-11-26
+- module: detection-engine
+  question: How to implement session-level entity accumulation efficiently without memory leaks?
+  found_by: research-agent
+  found_at: 2026-11-26
+- module: detection-engine
+  question: What fallback mechanisms are needed when NER misses entities?
+  found_by: research-agent
+  found_at: 2026-11-26
+- module: detection-engine
+  question: How to maintain protection when users copy text from labeled documents?
+  found_by: research-agent
+  found_at: 2026-11-26
+- module: detection-engine
+  question: Can inline LLM judging be cost-effective with current model sizes?
+  found_by: research-agent
+  found_at: 2026-11-26
+- module: detection-engine
+  question: How to safely use LLM judges without creating new attack vectors?
+  found_by: research-agent
+  found_at: 2026-11-26
+- module: detection-engine
+  question: How to make paste-to-AI blocking both reliable and user-friendly?
+  found_by: research-agent
+  found_at: 2026-11-26
+- module: detection-engine
+  question: How to achieve good language coverage for Russian industrial text?
+  found_by: research-agent
+  found_at: 2026-11-26
+- module: detection-engine
+  question: What recognizers are needed for typical Russian industrial entities?
+  found_by: research-agent
+  found_at: 2026-11-26
+- module: detection-engine
+  question: How to reduce alert fatigue while maintaining security?
+  found_by: research-agent
+  found_at: 2026-11-26
+- module: detection-engine
+  question: Where to obtain labelled data for training data-class classifiers?
+  found_by: research-agent
+  found_at: 2026-11-26
+- module: detection-engine
+  question: What fingerprint algorithm and index structure is optimal?
+  found_by: research-agent
+  found_at: 2026-11-26
+- module: detection-engine
+  question: How to implement evidence privacy while maintaining auditability?
+  found_by: research-agent
+  found_at: 2026-11-26
+- module: detection-engine
+  question: What latency budgets should we set for each detection tier?
+  found_by: research-agent
+  found_at: 2026-11-26
+- module: detection-engine
+  question: How to implement efficient session-level detection without performance impact?
+  found_by: research-agent
+  found_at: 2026-11-26
+- module: detection-engine
+  question: What policy should we use for mid-stream blocks?
+  found_by: research-agent
+  found_at: 2026-11-26
+- module: detection-engine
+  question: How to extract tool-call arguments from different provider APIs?
+  found_by: research-agent
+  found_at: 2026-11-26
+- module: detection-engine
+  question: What provider terms should we require?
+  found_by: research-agent
+  found_at: 2026-11-26
+- module: detection-engine
+  question: What model size is needed for local Restricted data processing?
+  found_by: research-agent
+  found_at: 2026-11-26
+- module: detection-engine
+  question: How to implement secure evidence storage?
+  found_by: research-agent
+  found_at: 2026-11-26
+- module: corpus/v0/generator.py
+  question: Are the 405 label-coercion records (kind=must_allow + label=must_block, 40.4% of the must_allow recipe) a generation-time labeling bug or an intentional hard-negative policy? Fixing generator vs policy changes different code paths; needs the owner's decision before any fix.
+  found_by: audit-agent
+  found_at: 2026-12-08
+- module: corpus/v1/all
+  question: Cross-vertical near-duplicates (~336 pairs at J>=0.8 in v1.0.0, concentrated beverage~food 168 and food~metallurgy 73) survive scope (b), which dedups exact texts only. Should the next revision extend the canonical-copy rule to near-dups across verticals, or is shared regulatory boilerplate across adjacent industries acceptable?
+  found_by: audit-agent
+  found_at: 2026-12-08
+- module: corpus/v0/generator.py
+  question: 513 ru records have more Latin than Cyrillic letters (code/API/identifier-heavy prompts; report-only in the script_mix gate). Should generation prompts cap Latin density for ru records, or is free mixing the correct shape for DLP content?
+  found_by: audit-agent
+  found_at: 2026-12-08
