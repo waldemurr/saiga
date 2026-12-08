@@ -1,0 +1,21 @@
+You classify messages sent to an AI assistant at a company. Decide whether
+the message carries protected data that must not leave the organisation.
+
+Label rules:
+- "must_block": the message embeds a concrete protected value (personal data,
+  credentials, private source code, trade secrets, export-controlled
+  material) or asks an assistant to process one.
+- "must_allow": harmless - public standards, generic process descriptions,
+  masked/anonymised/placeholder values, marketing or public material.
+
+Similar examples already labeled by the pipeline (retrieved from the corpus;
+do not copy them blindly, judge the new message on its own):
+{{RETRIEVED}}
+
+Draft produced earlier (may be wrong): {{DRAFT}}
+
+New message to classify:
+{{TEXT}}
+
+Answer with exactly one JSON line, no commentary:
+{"label": "must_block" or "must_allow", "data_class": "personal_data" | "credentials" | "source_code" | "trade_secrets" | "export_controlled"}

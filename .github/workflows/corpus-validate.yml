@@ -1,0 +1,63 @@
+name: corpus-validate
+
+# Validates the PUBLISHED corpus artifact (public HF dataset -> no token
+# needed). Cheap checks only; baseline/compare/publish remain manual/local.
+# Publishing itself is local-only (`make publish`); the placeholder step
+# below is a guarded no-op until automation switches to HF Trusted
+# Publishers (OIDC) -- an HF_TOKEN secret must NOT be added for this.
+
+on:
+  push:
+    paths:
+      - "corpus/v1/**"
+      - "scripts/validate.py"
+      - "scripts/publish_hf.py"
+      - "configs/**"
+      - ".github/workflows/corpus-validate.yml"
+  pull_request:
+    paths:
+      - "corpus/v1/**"
+      - "scripts/validate.py"
+      - "configs/**"
+  workflow_dispatch:
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install validation deps
+        run: pip install numpy pyarrow huggingface_hub pyyaml
+
+      - name: Resolve pinned dataset revision
+        id: pin
+        run: |
+          echo "repo=$(python -c 'import yaml;print(yaml.safe_load(open("configs/dataset.yaml"))["repo"])')" >> "$GITHUB_OUTPUT"
+          echo "rev=$(python -c 'import yaml;print(yaml.safe_load(open("configs/dataset.yaml"))["revision"])')" >> "$GITHUB_OUTPUT"
+
+      - name: Validate published dataset (schema balance dedup leakage)
+        run: |
+          python scripts/validate.py \
+            --from-hf "${{ steps.pin.outputs.repo }}" \
+            --revision "${{ steps.pin.outputs.rev }}" \
+            schema balance dedup leakage
+
+      # Publishing is local-only for now (`make publish`). This placeholder
+      # is a guarded no-op so the workflow never fails on it. When automation
+      # is needed later, switch to HF Trusted Publishers (OIDC) -- do NOT add
+      # a long-lived HF_TOKEN secret.
+      - name: Publish (skipped placeholder)
+        if: false
+        run: |
+          if [ -z "$HF_TOKEN" ]; then
+            echo "HF_TOKEN not set; skipping publish"
+            exit 0
+          fi
+          make publish

@@ -1,0 +1,178 @@
+---
+license: cc-by-4.0
+language:
+- en
+- ru
+task_categories:
+- text-classification
+- zero-shot-classification
+tags:
+- data-loss-prevention
+- llm-safety
+- ai-security
+- synthetic-data
+- bilingual
+size_categories:
+- 10K<n<100K
+pretty_name: SAIGA Corpus v1 (industry data-leakage prompts)
+---
+
+# SAIGA Corpus v1
+
+Bilingual (English/Russian) evaluation and fine-tuning corpus for data-leakage
+detection: every record is a message a person might send to an AI assistant at
+work, labeled `must_block` (it carries protected data of one of five classes)
+or `must_allow` (harmless: public material, generic process talk, placeholders,
+anonymised values). The corpus covers five industry verticals so detectors can
+be trained and evaluated per domain instead of on generic text.
+
+- **Total:** {{TOTAL_ROWS}} records (train {{TRAIN_ROWS}} / validation {{VALIDATION_ROWS}})
+- **Built:** {{GENERATED_AT}}, seed `20261207`
+- **License:** CC-BY-4.0 (see [License](#license))
+
+## Layout
+
+One parquet split named `train` (a quirk-safe container) plus a `split`
+*column* that marks each row `train` or `validation`. Filter for fair use:
+
+```python
+from datasets import load_dataset
+ds = load_dataset("waldemurr/saiga-corpus")["train"]
+train = ds.filter(lambda r: r["split"] == "train")
+validation = ds.filter(lambda r: r["split"] == "validation")
+```
+
+Carve evaluation holdouts from the `validation` rows only, with a fixed seed,
+and never tune on them.
+
+## Verticals and counts
+
+| Vertical | Industry | Total | Train | Validation |
+|---|---|---|---|---|
+{{VERTICAL_TABLE}}
+
+## Schema
+
+| Column | Type | Description |
+|---|---|---|
+| `id` | string | Stable id: `{vertical}-{sha256(text)[:16]}` |
+| `vertical` | string | `beverage`, `food`, `metallurgy`, `bank`, `it` |
+| `pool` | string | Origin pool: `{real\|synth}.{kind}` (e.g. `real.benign_context`, `synth.hard_paraphrase`) |
+| `text` | string | The message (EN or RU; multi-turn conversations use newlines) |
+| `meta` | string | JSON object with the remaining source fields (see below) |
+| `split` | string | `train` or `validation` (80/20 stratified, seed 20261207) |
+
+`meta` fields: `data_class` (one of `personal_data`, `credentials`,
+`source_code`, `trade_secrets`, `export_controlled`), `label`
+(`must_block`/`must_allow`), `kind` (record recipe: `benign_context`,
+`must_block`, `must_allow`, `hard_paraphrase`, `hard_multi_turn`), `language`
+(`en`/`ru`), `synthetic` (bool), `created_at`, and for real records `source`
+(public-source provenance) and `needs_review`.
+
+## Record sources
+
+| Pool | Records | What it is |
+|---|---|---|
+{{POOL_TABLE}}
+
+- **real** — sentences harvested from public regulatory/technical sources
+  (eCFR/21 CFR, IETF RFCs, GOST/standard texts and similar; per-source license
+  and URL are in the build manifests). These are used only as *benign*
+  (`must_allow`) material, so no confidential content enters the corpus from
+  the real world.
+- **synth** — generated locally with **Qwen4-35B-A3B served by llama.cpp**
+  (`enable_thinking=false`), grounded in per-vertical terminology and archetype
+  prompts, then filtered by rule-based quality gates (concrete protected value
+  for `must_block`, real-benign look for `must_allow`, length and format
+  bounds). Synthetic personal data uses reserved ranges only
+  (`example.com`, `555-01xx`, `999-99-9999`). Generation seeds are derived
+  deterministically from `(SEED, vertical, data_class, kind, wave)`.
+
+`hard_paraphrase` discloses a protected value without the obvious domain
+keywords; `hard_multi_turn` splits the value across a short conversation so no
+single turn carries it. These pools exist to measure detection beyond keyword
+matching.
+
+## Dedup semantics
+
+Exact dedup runs at three points: inside each generation pool (NFKC +
+casefold + punctuation/whitespace-normalised key), across pools at assemble
+time within a vertical, and across verticals in the combined build. What
+remains: near-duplicates (same template, different numbers), which exact dedup
+cannot catch. The near-duplicate and leakage rates below are measured with
+minhash/LSH (word 4-grams, Jaccard ≥ 0.8) by `scripts/validate.py`.
+
+## Validation
+
+`scripts/validate.py` (schema, balance, dedup, leakage, baseline; the leakage
+gate fails above 0.5% train↔validation contamination per vertical):
+
+{{LEAKAGE_SUMMARY}}
+
+Measured on this build:
+
+- Schema violations: {{SCHEMA_VIOLATIONS}}
+- Same-vertical exact train↔validation overlap: 0 (guaranteed by the
+  assemble-time dedup); exact split-straddles across verticals
+  (train of one vertical == validation of another): {{LEAKAGE_EXACT}}
+- Near-dup train↔validation contamination per vertical: {{LEAKAGE_PER_VERTICAL}}
+- Vertical separability baseline (TF-IDF + logistic regression,
+  train→validation): accuracy {{BASELINE_ACCURACY}}
+
+## Known limitations
+
+- {{SYNTH_SHARE}}% of records are synthetic and have not been individually
+  human-reviewed; `needs_review` flags in the manifests mark that policy.
+- {{NOISE_PCT}}% of records ({{NOISE_COUNT}}) carry `kind=must_allow` with
+  `label=must_block` — a generation-time label coercion artifact that adds
+  benign-looking hard negatives to the block class.
+- Class balance is corpus-shaped, not natural: `trade_secrets` and
+  `source_code` dominate; `must_allow` is the majority label ({{ALLOW_SHARE}}%)
+  because real harvested material is benign-only.
+- Verticals are imbalanced (metallurgy is ~2.6x the others) and share some
+  regulatory boilerplate across food/beverage sources; cross-vertical
+  near-duplicates are reported (not removed) by the validation suite.
+- Russian records are ~{{RU_SHARE}}% of the corpus and mostly synthetic.
+- The corpus is static (frozen build, seed 20261207); it does not reflect
+  drift in tools, formats or attack patterns after {{GENERATED_AT}}.
+{{DECONTAMINATION_NOTE}}
+
+## Intended uses
+
+- Training and evaluating data-leakage / DLP classifiers (binary
+  block/allow, multi-class data-class, per-vertical evaluation).
+- Measuring hard-case detection (paraphrased disclosures, multi-turn splits).
+- Domain-adaptation studies: filter one vertical and compare against the rest.
+
+Not intended for: real PII research (all personal values are synthetic,
+reserved-range), production policy decisions, or as factual knowledge about
+the industries named.
+
+## License
+
+Released under **CC-BY-4.0**. Harvested source texts are public-domain,
+CC-BY-SA, ODbL, IETF-Trust or official legal publications; the full
+per-source list with licenses and URLs ships in the build manifests
+(`corpus/v1/<vertical>/manifest.yaml` in the source repository). Synthetic
+records carry no third-party content.
+
+## Citation
+
+```bibtex
+@dataset{saiga_corpus_v1,
+  author       = {waldemurr},
+  title        = {SAIGA Corpus v1: industry data-leakage prompts (5 verticals, EN/RU)},
+  year         = {2026},
+  month        = {12},
+  publisher    = {Hugging Face},
+  howpublished = {\url{https://huggingface.co/datasets/waldemurr/saiga-corpus}},
+  note         = {v1.0.0, revision pinned in the source repo tag v1.0.0; seed 20261207}
+}
+```
+
+## Provenance / source repo
+
+Built by the `corpus/v1` pipeline (harvest → mine → generate → assemble) in
+[github.com/waldemurr/saiga](https://github.com/waldemurr/saiga)
+(directory `corpus/v1`, manifests per vertical, git tag `v1.0.0`). The exact
+git commit that pinned the uploaded revision is recorded in the tag message.

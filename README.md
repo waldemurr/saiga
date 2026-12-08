@@ -2,6 +2,10 @@
 
 A self-hosted LLM gateway with a tiered detection engine for protecting against data leakage when using external LLM APIs (Claude, GPT, Gemini). Provides security engineers with a workspace to observe, tune, and control AI usage while preventing personal data, credentials, source code, and trade secrets from leaking.
 
+## Corpus
+
+The detection models are trained/evaluated on [SAIGA corpus v1](corpus/v1/README.md) — five industry verticals (beverage, food, metallurgy, bank, IT), EN/RU, ~36k messages labeled `must_block`/`must_allow`. Published at [waldemurr/saiga-corpus](https://huggingface.co/datasets/waldemurr/saiga-corpus) (public, CC-BY-4.0; revision pinned in `configs/dataset.yaml`). Validate with `make validate`, run fair layer-3 comparisons with `make compare A=... B=...`.
+
 ## Quick Start
 
 ```bash

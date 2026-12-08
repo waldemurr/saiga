@@ -1,0 +1,11 @@
+repo: waldemurr/saiga-corpus
+revision: 30cf4fe481de8540daacb706f12919ee329eb618
+layout: single-train-split
+schema:
+- id
+- vertical
+- pool
+- text
+- meta
+- split
+license: cc-by-4.0

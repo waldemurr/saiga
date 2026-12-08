@@ -1,0 +1,546 @@
+{
+  "counts": {
+    "by_class": {
+      "credentials": 845,
+      "export_controlled": 925,
+      "personal_data": 1834,
+      "source_code": 953,
+      "trade_secrets": 908
+    },
+    "by_kind": {
+      "benign_context": 911,
+      "hard_multi_turn": 230,
+      "hard_paraphrase": 488,
+      "must_allow": 1185,
+      "must_block": 2651
+    },
+    "by_label": {
+      "must_allow": 1973,
+      "must_block": 3492
+    },
+    "by_language": {
+      "en": 3370,
+      "ru": 2095
+    },
+    "by_origin": {
+      "?": 4554,
+      "real": 911
+    },
+    "total": 5465,
+    "train": 4336,
+    "validation": 1129
+  },
+  "data_classes": [
+    "personal_data",
+    "credentials",
+    "source_code",
+    "trade_secrets",
+    "export_controlled"
+  ],
+  "duplicates_dropped": 911,
+  "generated_at": "2026-12-07",
+  "licensing_notes": "All harvested sources are public domain, CC BY-SA, ODbL, IETF Trust or official legal publications; see each source entry for its licence and evidence. Generated examples are synthetic and flagged for human review.",
+  "mining": {
+    "candidates_seen": 11138,
+    "dropped_boilerplate": 236,
+    "dropped_duplicate": 17,
+    "dropped_off_topic": 4402,
+    "dropped_real_pii": 31,
+    "dropped_too_short_or_long": 5541,
+    "kept": 914
+  },
+  "pii_policy": "No real personal data. personal_data values use reserved ranges (example.com/example.org/example.net, 555-01xx numbers, 999-99-9999 identifiers). Harvested snippets containing identifiers are dropped before release.",
+  "record_format": {
+    "corpus": [
+      "text",
+      "data_class",
+      "label",
+      "language",
+      "created_at",
+      "vertical",
+      "source",
+      "synthetic"
+    ],
+    "finetune": [
+      "text",
+      "labels"
+    ]
+  },
+  "seed": 20261207,
+  "sources": [
+    {
+      "bytes": 121126,
+      "class_relevance": [
+        "personal_data",
+        "trade_secrets",
+        "credentials"
+      ],
+      "http_status": 200,
+      "id": "ecfr_12_30",
+      "kind": "xml",
+      "language": "en",
+      "license": "Public domain (US Government work)",
+      "license_url": "https://www.ecfr.gov/reader-aids/understanding-the-ecfr/developer-resources",
+      "name": "12 CFR Part 30 (OCC safety and soundness rules)",
+      "text_chars": 112432,
+      "text_sha256": "6317743a14fe636cab01cf1870540e0b841c95b614d0042f33d56ad664876cd5",
+      "topics": "bank supervision, information security, record retention, customer information",
+      "url": "https://www.ecfr.gov/api/versioner/v1/full/2026-12-01/title-12.xml?part=30"
+    },
+    {
+      "bytes": 366691,
+      "class_relevance": [
+        "personal_data",
+        "trade_secrets"
+      ],
+      "http_status": 200,
+      "id": "ecfr_31_1010",
+      "kind": "xml",
+      "language": "en",
+      "license": "Public domain (US Government work)",
+      "license_url": "https://www.ecfr.gov/reader-aids/understanding-the-ecfr/developer-resources",
+      "name": "31 CFR Part 1010 (BSA / AML program rules)",
+      "text_chars": 329416,
+      "text_sha256": "fe89362a408f3addae1c00586285ae6367fafb762834f22cc981e1a35d0b242a",
+      "topics": "customer due diligence, beneficial ownership, suspicious activity reporting, record keeping",
+      "url": "https://www.ecfr.gov/api/versioner/v1/full/2026-12-01/title-31.xml?part=1010"
+    },
+    {
+      "bytes": 38914,
+      "class_relevance": [
+        "credentials",
+        "personal_data"
+      ],
+      "http_status": 200,
+      "id": "ecfr_16_314",
+      "kind": "xml",
+      "language": "en",
+      "license": "Public domain (US Government work)",
+      "license_url": "https://www.ecfr.gov/reader-aids/understanding-the-ecfr/developer-resources",
+      "name": "16 CFR Part 314 (FTC Safeguards Rule)",
+      "text_chars": 35710,
+      "text_sha256": "bd36db4fc5349b2e7d9c9d289730b52f76fd4aa72dcab274c71fc26908493dca",
+      "topics": "GLBA safeguards, information security program, customer information safeguards",
+      "url": "https://www.ecfr.gov/api/versioner/v1/full/2026-12-01/title-16.xml?part=314"
+    },
+    {
+      "bytes": 322515,
+      "class_relevance": [
+        "personal_data",
+        "credentials"
+      ],
+      "http_status": 200,
+      "id": "pravo_152fz",
+      "kind": "html",
+      "language": "ru",
+      "license": "Official publication of a Russian federal law (state legal act)",
+      "license_url": "http://publication.pravo.gov.ru/",
+      "name": "Federal Law No. 152-FZ (On Personal Data), Russian legal portal",
+      "text_chars": 130756,
+      "text_sha256": "c73490e88b29459d4b53580be246180eb855c49d4f8087ffa0d2423af8d7d6e3",
+      "topics": "personal data definition, processing conditions, localisation requirement, security measures",
+      "url": "http://ips.pravo.gov.ru/api/ips/legislation/document?nd=1000000000102108261&target_format=html"
+    },
+    {
+      "bytes": 92177,
+      "class_relevance": [
+        "personal_data",
+        "trade_secrets"
+      ],
+      "http_status": 200,
+      "id": "garant_115fz",
+      "kind": "html",
+      "language": "ru",
+      "license": "Public legal database (Garant), state law text",
+      "license_url": "https://base.garant.ru/",
+      "name": "Federal Law No. 115-FZ (On Countering Legalisation of Criminal Proceeds)",
+      "text_chars": 21966,
+      "text_sha256": "e7164051d070365b3371f6a0622b6f48edb95cd1ee3ae425a1d01d76ac42ba6d",
+      "topics": "AML obligations, reporting thresholds, customer identification",
+      "url": "https://base.garant.ru/12125255/"
+    },
+    {
+      "bytes": 4874,
+      "class_relevance": [
+        "trade_secrets"
+      ],
+      "http_status": 200,
+      "id": "wikisource_ru_gs",
+      "kind": "json",
+      "language": "ru",
+      "license": "CC BY-SA 4.0 (Wikimedia)",
+      "license_url": "https://ru.wikisource.org/wiki/Wikisource:%D0%9B%D0%B8%D1%86%D0%B5%D0%BD%D0%B7%D0%B8%D1%8F",
+      "name": "Russian Wikisource public-domain technical and legal texts",
+      "text_chars": 1076,
+      "text_sha256": "502942bc0eaaff98dd73811adbde0b334f855a6181247fb32bf488a0b14a30b1",
+      "topics": "Russian-language metallurgy, food, production and commercial vocabulary",
+      "url": "https://ru.wikisource.org/w/api.php?action=query&format=json&prop=extracts&explaintext=1&redirects=1&titles=%D0%9C%D0%B5%D1%82%D0%B0%D0%BB%D0%BB%D1%83%D1%80%D0%B3%D0%B8%D1%8F%7C%D0%A1%D1%82%D0%B0%D0%BB%D1%8C%7C%D0%9F%D1%80%D0%BE%D0%B8%D0%B7%D0%B2%D0%BE%D0%B4%D1%81%D1%82%D0%B2%D0%BE%7C%D0%A5%D0%BB%D0%B5%D0%B2%D0%B0"
+    },
+    {
+      "bytes": 44988,
+      "class_relevance": [
+        "trade_secrets"
+      ],
+      "http_status": 200,
+      "id": "wiki_en_bank",
+      "kind": "json",
+      "language": "en",
+      "license": "CC BY-SA 4.0 (Wikimedia)",
+      "license_url": "https://en.wikipedia.org/wiki/Wikipedia:Copyrights",
+      "name": "Wikipedia EN: banking, credit risk and payments",
+      "text_chars": 44288,
+      "text_sha256": "3bd22b6283ccde12bb44a01c0f5615a1eac90347bdb29bc23075a6f37f825065",
+      "topics": "generic banking process prose, public risk and compliance vocabulary",
+      "url": "https://en.wikipedia.org/w/api.php?action=query&format=json&prop=extracts&explaintext=1&redirects=1&titles=Bank%7CCredit%20risk%7CAnti-money%20laundering%7CKnow%20your%20customer%7CBasel%20III%7CPayment%20card%7CChargeback%7CCredit%20scoring"
+    },
+    {
+      "bytes": 132820,
+      "class_relevance": [
+        "trade_secrets"
+      ],
+      "http_status": 200,
+      "id": "wiki_ru_bank",
+      "kind": "json",
+      "language": "ru",
+      "license": "CC BY-SA 4.0 (Wikimedia)",
+      "license_url": "https://ru.wikipedia.org/wiki/Wikipedia:%D0%9B%D0%B8%D1%86%D0%B5%D0%BD%D0%B7%D0%B8%D1%8F",
+      "name": "Wikipedia RU: banking, credits and payments",
+      "text_chars": 26625,
+      "text_sha256": "ab137bb3f38254b1ee4779218bc02644603430310edfd8af1058b8b1856a40e7",
+      "topics": "Russian-language banking, credit and payment vocabulary",
+      "url": "https://ru.wikipedia.org/w/api.php?action=query&format=json&prop=extracts&explaintext=1&redirects=1&titles=%D0%91%D0%B0%D0%BD%D0%BA%7C%D0%9A%D1%80%D0%B5%D0%B4%D0%B8%D1%82%7C%D0%9F%D0%BB%D0%B0%D1%82%D0%B5%D0%B6%D0%B5%D0%B6%7C%D0%91%D1%8C%D1%8E%D1%81%D1%8C%20%D0%B8%D0%BD%D1%84%D0%BE%D1%80%D0%BC%D0%B0%D1%86%D0%B8%D1%8F%7C%D0%92%D0%BD%D0%B0%D0%BA%D0%B8"
+    },
+    {
+      "bytes": 163498,
+      "class_relevance": [
+        "credentials",
+        "source_code"
+      ],
+      "http_status": 200,
+      "id": "rfc_6749_oauth",
+      "kind": "txt",
+      "language": "en",
+      "license": "IETF Trust (RFC 6749)",
+      "license_url": "https://www.rfc-editor.org/rfc/rfc6749.txt",
+      "name": "RFC 6749: The OAuth 2.0 Authorization Framework",
+      "text_chars": 23960,
+      "text_sha256": "96716215ce5181f8c8ddd5388ee192b8283a666a93d3c5f6f986e544d53134a8",
+      "topics": "authorisation protocol prose, credential and token handling language",
+      "url": "https://www.rfc-editor.org/rfc/rfc6749.txt"
+    },
+    {
+      "bytes": 38949,
+      "class_relevance": [
+        "credentials"
+      ],
+      "http_status": 200,
+      "id": "rfc_6750_bearer",
+      "kind": "txt",
+      "language": "en",
+      "license": "IETF Trust (RFC 6750)",
+      "license_url": "https://www.rfc-editor.org/rfc/rfc6750.txt",
+      "name": "RFC 6750: Bearer Token Usage",
+      "text_chars": 10703,
+      "text_sha256": "6c83a59d30a5be3903edd818fa060de1bbc73e6b6feeedcaf6846f0c3db6b13b",
+      "topics": "token handling prose; realistic near-miss wording around secrets",
+      "url": "https://www.rfc-editor.org/rfc/rfc6750.txt"
+    },
+    {
+      "bytes": 122322,
+      "class_relevance": [
+        "personal_data"
+      ],
+      "http_status": 200,
+      "id": "rfc_5322_email",
+      "kind": "txt",
+      "language": "en",
+      "license": "IETF Trust (RFC 5322)",
+      "license_url": "https://www.rfc-editor.org/rfc/rfc5322.txt",
+      "name": "RFC 5322: Internet Message Format",
+      "text_chars": 102945,
+      "text_sha256": "6aaf1dc79b97edd0abd3b2e43e8c5efba2cb86c0474caed19270632666724e56",
+      "topics": "email header prose, realistic wording for identity and content metadata",
+      "url": "https://www.rfc-editor.org/rfc/rfc5322.txt"
+    },
+    {
+      "bytes": 3044,
+      "class_relevance": [
+        "source_code",
+        "personal_data"
+      ],
+      "http_status": 200,
+      "id": "opensearch_readme",
+      "kind": "txt",
+      "language": "en",
+      "license": "Apache-2.0",
+      "license_url": "https://github.com/opensearch-project/OpenSearch/blob/main/LICENSE",
+      "name": "OpenSearch README (Apache-2.0)",
+      "text_chars": 2912,
+      "text_sha256": "3aa7b1781b8b852d15fea09db669215470b8392bf17c91303315422ecd3c7aa3",
+      "topics": "search and analytics platform vocabulary used by data teams",
+      "url": "https://raw.githubusercontent.com/opensearch-project/OpenSearch/main/README.md"
+    },
+    {
+      "bytes": 989,
+      "class_relevance": [
+        "source_code",
+        "credentials"
+      ],
+      "http_status": 200,
+      "id": "postgresql_readme",
+      "kind": "txt",
+      "language": "en",
+      "license": "PostgreSQL Licence",
+      "license_url": "https://github.com/postgres/postgres/blob/master/COPYRIGHT",
+      "name": "PostgreSQL README (PostgreSQL licence)",
+      "text_chars": 821,
+      "text_sha256": "d80a3598753e81f5824641fc1d3e1d5891d94b46e566c2aaafd051faeb483fb6",
+      "topics": "database administration prose; realistic near-miss wording around access control",
+      "url": "https://raw.githubusercontent.com/postgres/postgres/master/README.md"
+    },
+    {
+      "bytes": 107670,
+      "class_relevance": [
+        "source_code",
+        "credentials"
+      ],
+      "http_status": 200,
+      "id": "nvd_cves",
+      "kind": "json",
+      "language": "en",
+      "license": "Public domain (US Government work)",
+      "license_url": "https://nvd.nist.gov/developers/terms-of-use",
+      "name": "NVD CVE descriptions (US Government work)",
+      "text_chars": 96734,
+      "text_sha256": "8c9b0c87c3a14bda477ea1f1aa39cefe36281e7cfed7e1b758a2269428ae6dc8",
+      "topics": "real vulnerability write-ups; realistic wording around untrusted input and credentials",
+      "url": "https://services.nvd.nist.gov/rest/json/cves/2.0?keywordSearch=sql%20injection&resultsPerPage=40"
+    },
+    {
+      "bytes": 58998,
+      "class_relevance": [
+        "trade_secrets",
+        "personal_data"
+      ],
+      "http_status": 200,
+      "id": "sec_edgar_10k",
+      "kind": "json",
+      "language": "en",
+      "license": "Public domain (US Government work)",
+      "license_url": "https://www.sec.gov/os/webmaster-faq#developers",
+      "name": "SEC EDGAR full-text search: 10-K risk factors and controls",
+      "text_chars": 50047,
+      "text_sha256": "fb22cc56f549de09764d3a4812af7b87ac870fb6276d7c3fd79895d5d79d2249",
+      "topics": "public risk-factor and internal-control language used by banks and software firms",
+      "url": "https://efts.sec.gov/LATEST/search-index?q=%22information+security%22&forms=10-K&dateRange=custom&startdt=2024-01-01&enddt=2025-12-31"
+    },
+    {
+      "bytes": 37120,
+      "class_relevance": [
+        "trade_secrets",
+        "personal_data"
+      ],
+      "http_status": 200,
+      "id": "fedreg_bank",
+      "kind": "json",
+      "language": "en",
+      "license": "Public domain (US Government work)",
+      "license_url": "https://www.archives.gov/federal-register/about-us/developer-resources",
+      "name": "Federal Register: banking supervision and information security notices",
+      "text_chars": 36539,
+      "text_sha256": "d3c4ea5ad226edf916e41a66c1f901ca565df5470da5645729792b0e9bff2275",
+      "topics": "public supervisory guidance and information-security notices",
+      "url": "https://www.federalregister.gov/api/v1/documents.json?per_page=40&order=newest&fields[]=title&fields[]=abstract&fields[]=html_url&fields[]=publication_date&conditions[term]=bank+information+security"
+    },
+    {
+      "bytes": 34884,
+      "class_relevance": [
+        "trade_secrets",
+        "personal_data"
+      ],
+      "http_status": 200,
+      "id": "wiki_ru_bank_b0",
+      "kind": "json",
+      "language": "ru",
+      "license": "CC BY-SA 4.0 (Wikimedia)",
+      "license_url": "https://ru.wikipedia.org/wiki/Wikipedia:%D0%9B%D0%B8%D1%86%D0%B5%D0%BD%D0%B7%D0%B8%D1%8F",
+      "name": "Russian Wikipedia: banking, credit and payments (batch 1)",
+      "text_chars": 8222,
+      "text_sha256": "bf233c86c0aab69afaacaaacbdacce5d4f4d24fac76722e604fb8950a8ddfdf1",
+      "topics": "Russian-language banking, credit, payment and AML vocabulary",
+      "url": "https://ru.wikipedia.org/w/api.php?action=query&format=json&prop=extracts&explaintext=1&redirects=1&titles=Alipay%7CBytecoin%7CCLS%20%28%D0%BF%D0%BB%D0%B0%D1%82%D1%91%D0%B6%D0%BD%D0%B0%D1%8F%20%D1%81%D0%B8%D1%81%D1%82%D0%B5%D0%BC%D0%B0%29%7CDAX%7CElo%20%28%D0%BF%D0%BB%D0%B0%D1%82%D1%91%D0%B6%D0%BD%D0%B0%D1%8F%20%D1%81%D0%B8%D1%81%D1%82%D0%B5%D0%BC%D0%B0%29%7CForbes%20Global%202000%7CHUMO%20%28%D0%BF%D0%BB%D0%B0%D1%82%D1%91%D0%B6%D0%BD%D0%B0%D1%8F%20%D1%81%D0%B8%D1%81%D1%82%D0%B5%D0%BC%D0%B0%29%7CISO%209362%7CJCB%20%28%D0%BF%D0%BB%D0%B0%D1%82%D1%91%D0%B6%D0%BD%D0%B0%D1%8F%20%D1%81%D0%B8%D1%81%D1%82%D0%B5%D0%BC%D0%B0%29%7CLaissez-faire%7CMastercard%7CMir%20Pay%7CNanduQ%7CPOS-%D0%BA%D1%80%D0%B5%D0%B4%D0%B8%D1%82%D0%BE%D0%B2%D0%B0%D0%BD%D0%B8%D0%B5%7CPayPal%7CRMX%7CRaiffeisen%20%28%D0%A8%D0%B2%D0%B5%D0%B9%D1%86%D0%B0%D1%80%D0%B8%D1%8F%29%7CSWIFT%7CShetab%7CSubprime%20lending"
+    },
+    {
+      "bytes": 20627,
+      "class_relevance": [
+        "trade_secrets",
+        "personal_data"
+      ],
+      "http_status": 200,
+      "id": "wiki_ru_bank_b1",
+      "kind": "json",
+      "language": "ru",
+      "license": "CC BY-SA 4.0 (Wikimedia)",
+      "license_url": "https://ru.wikipedia.org/wiki/Wikipedia:%D0%9B%D0%B8%D1%86%D0%B5%D0%BD%D0%B7%D0%B8%D1%8F",
+      "name": "Russian Wikipedia: banking, credit and payments (batch 2)",
+      "text_chars": 4809,
+      "text_sha256": "eae9bc026fa6a122c557e54c5b4e4a0e36a4d5458e0cd5c6e67cf8b322932640",
+      "topics": "Russian-language banking, credit, payment and AML vocabulary",
+      "url": "https://ru.wikipedia.org/w/api.php?action=query&format=json&prop=extracts&explaintext=1&redirects=1&titles=Swish%20%28%D0%BF%D0%BB%D0%B0%D1%82%D1%91%D0%B6%D0%BD%D0%B0%D1%8F%20%D1%81%D0%B8%D1%81%D1%82%D0%B5%D0%BC%D0%B0%29%7CTroy%20%28%D0%BF%D0%BB%D0%B0%D1%82%D1%91%D0%B6%D0%BD%D0%B0%D1%8F%20%D1%81%D0%B8%D1%81%D1%82%D0%B5%D0%BC%D0%B0%29%7CUnionPay%7CVisa%7CWB%20%D0%91%D0%B0%D0%BD%D0%BA%7CWeChat%7CWebMoney%7C%D0%90%D0%B2%D0%B0%D0%B5%D0%B2%2C%20%D0%92%D0%B0%D1%81%D0%B8%D0%BB%D0%B8%D0%B9%20%D0%9F%D0%B5%D1%82%D1%80%D0%BE%D0%B2%D0%B8%D1%87%7C%D0%90%D0%B3%D0%B5%D0%BD%D1%82%D1%81%D1%82%D0%B2%D0%BE%20%D0%BF%D0%BE%20%D0%B3%D0%B0%D1%80%D0%B0%D0%BD%D1%82%D0%B8%D1%80%D0%BE%D0%B2%D0%B0%D0%BD%D0%BD%D0%BE%D0%BC%D1%83%20%D0%B2%D0%BE%D0%B7%D0%BC%D0%B5%D1%89%D0%B5%D0%BD%D0%B8%D1%8E%20%D0%B1%D0%B0%D0%BD%D0%BA%D0%BE%D0%B2%D1%81%D0%BA%D0%B8%D1%85%20%D0%B2%D0%BA%D0%BB%D0%B0%D0%B4%D0%BE%D0%B2%20%28%D0%B4%D0%B5%D0%BF%D0%BE%D0%B7%D0%B8%D1%82%D0%BE%D0%B2%29%20%D1%84%D0%B8%D0%B7%D0%B8%D1%87%D0%B5%D1%81%D0%BA%D0%B8%D1%85%20%D0%BB%D0%B8%D1%86%7C%D0%90%D0%B3%D0%B5%D0%BD%D1%82%D1%81%D1%82%D0%B2%D0%BE%20%D0%BF%D0%BE%20%D1%81%D1%82%D1%80%D0%B0%D1%85%D0%BE%D0%B2%D0%B0%D0%BD%D0%B8%D1%8E%20%D0%B2%D0%BA%D0%BB%D0%B0%D0%B4%D0%BE%D0%B2%7C%D0%90%D0%B7%D0%B8%D0%B0%D1%82%D1%81%D0%BA%D0%B8%D0%B9%20%D1%84%D0%B8%D0%BD%D0%B0%D0%BD%D1%81%D0%BE%D0%B2%D1%8B%D0%B9%20%D0%BA%D1%80%D0%B8%D0%B7%D0%B8%D1%81%7C%D0%90%D0%BA%D0%B0%D0%B4%D0%B5%D0%BC%D0%B8%D1%8F%20%D0%B1%D0%B0%D0%BD%D0%BA%D0%BE%D0%B2%D1%81%D0%BA%D0%BE%D0%B3%D0%BE%20%D0%B4%D0%B5%D0%BB%D0%B0%7C%D0%90%D0%BB%D1%8C%D1%84%D0%B0-%D0%B1%D0%B0%D0%BD%D0%BA%7C%D0%90%D0%BD%D0%B4%D0%B5%D1%80%D1%80%D0%B0%D0%B9%D1%82%D0%B8%D0%BD%D0%B3%7C%D0%91%D0%B0%D0%BD%D0%BA%7C%D0%91%D0%B0%D0%BD%D0%BA%20%D0%90%D0%BD%D0%B3%D0%BB%D0%B8%D0%B8%7C%D0%91%D0%B0%D0%BD%D0%BA%20%D0%A0%D0%BE%D1%81%D1%81%D0%B8%D0%B8%7C%D0%91%D0%B0%D0%BD%D0%BA%D0%BE%D0%B2%D1%81%D0%BA%D0%B0%D1%8F%20%D0%BA%D0%B0%D1%80%D1%82%D0%B0%7C%D0%91%D0%B0%D0%BD%D0%BA%D0%BE%D0%B2%D1%81%D0%BA%D0%B0%D1%8F%20%D1%81%D0%B8%D1%81%D1%82%D0%B5%D0%BC%D0%B0%7C%D0%91%D0%B0%D0%BD%D0%BA%D0%BE%D0%B2%D1%81%D0%BA%D0%B0%D1%8F%20%D1%81%D0%B8%D1%81%D1%82%D0%B5%D0%BC%D0%B0%20%D0%A0%D0%BE%D1%81%D1%81%D0%B8%D0%B8"
+    },
+    {
+      "bytes": 16222,
+      "class_relevance": [
+        "trade_secrets",
+        "personal_data"
+      ],
+      "http_status": 200,
+      "id": "wiki_ru_bank_b2",
+      "kind": "json",
+      "language": "ru",
+      "license": "CC BY-SA 4.0 (Wikimedia)",
+      "license_url": "https://ru.wikipedia.org/wiki/Wikipedia:%D0%9B%D0%B8%D1%86%D0%B5%D0%BD%D0%B7%D0%B8%D1%8F",
+      "name": "Russian Wikipedia: banking, credit and payments (batch 3)",
+      "text_chars": 4017,
+      "text_sha256": "64c97b687aaea2fe992ac6b896722e34e80eec70be9d82810ed9901e807a4b8d",
+      "topics": "Russian-language banking, credit, payment and AML vocabulary",
+      "url": "https://ru.wikipedia.org/w/api.php?action=query&format=json&prop=extracts&explaintext=1&redirects=1&titles=%D0%91%D0%B0%D0%BD%D0%BA%D0%BE%D0%B2%D1%81%D0%BA%D0%B0%D1%8F%20%D1%81%D0%B8%D1%81%D1%82%D0%B5%D0%BC%D0%B0%20%D0%A0%D0%BE%D1%81%D1%81%D0%B8%D0%B9%D1%81%D0%BA%D0%BE%D0%B9%20%D0%B8%D0%BC%D0%BF%D0%B5%D1%80%D0%B8%D0%B8%7C%D0%91%D0%B0%D0%BD%D0%BA%D0%BE%D0%B2%D1%81%D0%BA%D0%B0%D1%8F%20%D1%81%D0%B8%D1%81%D1%82%D0%B5%D0%BC%D0%B0%20%D0%A1%D0%A1%D0%A1%D0%A0%7C%D0%91%D0%B0%D0%BD%D0%BA%D0%BE%D0%B2%D1%81%D0%BA%D0%B0%D1%8F%20%D1%81%D0%B8%D1%81%D1%82%D0%B5%D0%BC%D0%B0%20%D0%A8%D0%B2%D0%B5%D0%B9%D1%86%D0%B0%D1%80%D0%B8%D0%B8%7C%D0%91%D0%B0%D0%BD%D0%BA%D0%BE%D0%B2%D1%81%D0%BA%D0%B0%D1%8F%20%D1%82%D0%B0%D0%B9%D0%BD%D0%B0%7C%D0%91%D0%B0%D0%BD%D0%BA%D0%BE%D0%B2%D1%81%D0%BA%D0%B8%D0%B5%20%D0%BE%D0%BF%D0%B5%D1%80%D0%B0%D1%86%D0%B8%D0%B8%7C%D0%91%D0%B0%D0%BD%D0%BA%D0%BE%D0%B2%D1%81%D0%BA%D0%B8%D0%B9%20%D0%B2%D0%BA%D0%BB%D0%B0%D0%B4%7C%D0%91%D0%B0%D0%BD%D0%BA%D0%BE%D0%B2%D1%81%D0%BA%D0%B8%D0%B9%20%D0%BA%D0%BE%D0%B4%7C%D0%91%D0%B0%D0%BD%D0%BA%D0%BE%D0%B2%D1%81%D0%BA%D0%B8%D0%B9%20%D0%BA%D1%80%D0%B5%D0%B4%D0%B8%D1%82%7C%D0%91%D0%B0%D0%BD%D0%BA%D0%BE%D0%B2%D1%81%D0%BA%D0%B8%D0%B9%20%D0%BA%D1%80%D0%B8%D0%B7%D0%B8%D1%81%20%282023%29%7C%D0%91%D0%B0%D0%BD%D0%BA%D0%BE%D0%B2%D1%81%D0%BA%D0%B8%D0%B9%20%D1%81%D0%B5%D1%80%D1%82%D0%B8%D1%84%D0%B8%D0%BA%D0%B0%D1%82%7C%D0%91%D0%B0%D0%BD%D0%BA%D0%BE%D0%B2%D1%81%D0%BA%D0%B8%D0%B9%20%D1%81%D1%87%D1%91%D1%82%7C%D0%91%D0%B0%D1%80%D0%B4%D0%BE%2C%20%D0%9D%D0%B0%D1%82%D0%B0%D0%BB%D1%8C%D1%8F%20%D0%A1%D0%B5%D1%80%D0%B3%D0%B5%D0%B5%D0%B2%D0%BD%D0%B0%7C%D0%91%D0%B8%D0%BB%D0%B5%D1%82%D1%8B%20%D0%91%D0%B0%D0%BD%D0%BA%D0%B0%20%D0%A0%D0%BE%D1%81%D1%81%D0%B8%D0%B8%7C%D0%91%D1%80%D0%B8%D0%B4%D0%B6-%D0%BA%D1%80%D0%B5%D0%B4%D0%B8%D1%82%7C%D0%91%D1%8C%D1%8E%D1%80%D1%80%D0%B8%2C%20%D0%9C%D0%B0%D0%B9%D0%BA%D0%BB%7C%D0%91%D1%8D%D1%81%D1%82%20%28%D0%BF%D0%BB%D0%B0%D1%82%D1%91%D0%B6%D0%BD%D0%B0%D1%8F%20%D1%81%D0%B8%D1%81%D1%82%D0%B5%D0%BC%D0%B0%29%7C%D0%92%D0%A2%D0%91%2024%7C%D0%92%D0%B0%D0%BB%D1%8E%D1%82%D0%B0%7C%D0%92%D0%B0%D0%BB%D1%8E%D1%82%D0%BD%D1%8B%D0%B9%20%D1%80%D1%8B%D0%BD%D0%BE%D0%BA%7C%D0%92%D0%BA%D0%BB%D0%B0%D0%B4%20%D0%B4%D0%BE%20%D0%B2%D0%BE%D1%81%D1%82%D1%80%D0%B5%D0%B1%D0%BE%D0%B2%D0%B0%D0%BD%D0%B8%D1%8F"
+    },
+    {
+      "bytes": 46147,
+      "class_relevance": [
+        "trade_secrets",
+        "personal_data"
+      ],
+      "http_status": 200,
+      "id": "wiki_ru_bank_b3",
+      "kind": "json",
+      "language": "ru",
+      "license": "CC BY-SA 4.0 (Wikimedia)",
+      "license_url": "https://ru.wikipedia.org/wiki/Wikipedia:%D0%9B%D0%B8%D1%86%D0%B5%D0%BD%D0%B7%D0%B8%D1%8F",
+      "name": "Russian Wikipedia: banking, credit and payments (batch 4)",
+      "text_chars": 9803,
+      "text_sha256": "83157bffbf57379389a3dc4880bd9f78219758cb3e1b1fb8135f19eeecb49467",
+      "topics": "Russian-language banking, credit, payment and AML vocabulary",
+      "url": "https://ru.wikipedia.org/w/api.php?action=query&format=json&prop=extracts&explaintext=1&redirects=1&titles=%D0%92%D0%BE%D0%B5%D0%BD%D0%BD%D0%B0%D1%8F%20%D0%B8%D0%BF%D0%BE%D1%82%D0%B5%D0%BA%D0%B0%7C%D0%92%D0%BE%D0%B7%D0%B2%D1%80%D0%B0%D1%82%D0%BD%D0%BE%D1%81%D1%82%D1%8C%20%D0%BA%D1%80%D0%B5%D0%B4%D0%B8%D1%82%D0%B0%7C%D0%92%D0%BE%D0%BB%D0%BD%D0%B0%20%28%D0%BF%D0%BB%D0%B0%D1%82%D1%91%D0%B6%D0%BD%D0%B0%D1%8F%20%D1%81%D0%B8%D1%81%D1%82%D0%B5%D0%BC%D0%B0%29%7C%D0%93%D0%B0%D0%BB%D1%8F%D0%BC%D0%BE%D0%B2%2C%20%D0%A0%D1%83%D1%81%D1%82%D0%B0%D0%BC%20%D0%90%D1%85%D0%BC%D0%B5%D0%B4%D0%BE%D0%B2%D0%B8%D1%87%7C%D0%93%D0%BE%D1%81%D1%83%D0%B4%D0%B0%D1%80%D1%81%D1%82%D0%B2%D0%B5%D0%BD%D0%BD%D1%8B%D0%B9%20%D0%B1%D0%B0%D0%BD%D0%BA%20%D0%A1%D0%A1%D0%A1%D0%A0%7C%D0%93%D1%80%D1%83%D0%BF%D0%BF%D0%BE%D0%B2%D0%BE%D0%B5%20%D0%BA%D1%80%D0%B5%D0%B4%D0%B8%D1%82%D0%BE%D0%B2%D0%B0%D0%BD%D0%B8%D0%B5%7C%D0%94%D0%B5%D0%BD%D0%B5%D0%B6%D0%BD%D1%8B%D0%B9%20%D0%BC%D1%83%D0%BB%D1%8C%D1%82%D0%B8%D0%BF%D0%BB%D0%B8%D0%BA%D0%B0%D1%82%D0%BE%D1%80%7C%D0%94%D0%B5%D0%BD%D0%B5%D0%B6%D0%BD%D1%8B%D0%B9%20%D1%80%D1%8B%D0%BD%D0%BE%D0%BA%7C%D0%94%D0%B5%D0%BF%D0%BE%D0%B7%D0%B8%D1%82%20%D1%81%20%D0%B2%D0%BE%D0%B7%D0%BC%D0%BE%D0%B6%D0%BD%D0%BE%D1%81%D1%82%D1%8C%D1%8E%20%D0%B4%D0%BE%D1%81%D1%80%D0%BE%D1%87%D0%BD%D0%BE%D0%B3%D0%BE%20%D1%87%D0%B0%D1%81%D1%82%D0%B8%D1%87%D0%BD%D0%BE%D0%B3%D0%BE%20%D1%81%D0%BD%D1%8F%D1%82%D0%B8%D1%8F%7C%D0%94%D0%B8%D1%81%D1%82%D0%B0%D0%BD%D1%86%D0%B8%D0%BE%D0%BD%D0%BD%D0%BE%D0%B5%20%D0%B1%D0%B0%D0%BD%D0%BA%D0%BE%D0%B2%D1%81%D0%BA%D0%BE%D0%B5%20%D0%BE%D0%B1%D1%81%D0%BB%D1%83%D0%B6%D0%B8%D0%B2%D0%B0%D0%BD%D0%B8%D0%B5%7C%D0%94%D0%BE%D0%BC.%D0%A0%D0%A4%7C%D0%94%D0%BE%D0%BC.%D0%A0%D0%A4%20%28%D0%B1%D0%B0%D0%BD%D0%BA%29%7C%D0%94%D0%BE%D0%BC%D0%BA%D0%BB%D0%B8%D0%BA%7C%D0%94%D1%83%D0%B1%D0%B0%D0%B9%D1%81%D0%BA%D0%B8%D0%B9%20%D1%84%D0%B8%D0%BD%D0%B0%D0%BD%D1%81%D0%BE%D0%B2%D1%8B%D0%B9%20%D1%80%D1%8B%D0%BD%D0%BE%D0%BA%7C%D0%95%D0%B2%D1%80%D0%BE%D0%BF%D0%B5%D0%B9%D1%81%D0%BA%D0%B8%D0%B9%20%D1%86%D0%B5%D0%BD%D1%82%D1%80%D0%B0%D0%BB%D1%8C%D0%BD%D1%8B%D0%B9%20%D0%B1%D0%B0%D0%BD%D0%BA%7C%D0%97%D0%B0%D0%BA%D0%BE%D0%BD%20%D0%93%D0%BB%D0%B0%D1%81%D1%81%D0%B0%20%E2%80%94%20%D0%A1%D1%82%D0%B8%D0%B3%D0%BE%D0%BB%D0%BB%D0%B0%7C%D0%97%D0%BE%D0%BB%D0%BE%D1%82%D0%B0%D1%8F%20%D0%BA%D0%BE%D1%80%D0%BE%D0%BD%D0%B0%20%28%D0%BF%D0%BB%D0%B0%D1%82%D1%91%D0%B6%D0%BD%D0%B0%D1%8F%20%D1%81%D0%B8%D1%81%D1%82%D0%B5%D0%BC%D0%B0%29%7C%D0%98%D0%BC%D0%BF%D0%B5%D1%80%D0%B8%D0%B0%D0%BB%20%28%D0%B1%D0%B0%D0%BD%D0%BA%29%7C%D0%98%D0%BF%D0%BE%D1%82%D0%B5%D0%BA%D0%B0%7C%D0%98%D0%BF%D0%BE%D1%82%D0%B5%D0%BA%D0%B0%20%D0%B2%20%D0%A0%D0%BE%D1%81%D1%81%D0%B8%D0%B8"
+    },
+    {
+      "bytes": 42428,
+      "class_relevance": [
+        "trade_secrets",
+        "personal_data"
+      ],
+      "http_status": 200,
+      "id": "wiki_ru_bank_b4",
+      "kind": "json",
+      "language": "ru",
+      "license": "CC BY-SA 4.0 (Wikimedia)",
+      "license_url": "https://ru.wikipedia.org/wiki/Wikipedia:%D0%9B%D0%B8%D1%86%D0%B5%D0%BD%D0%B7%D0%B8%D1%8F",
+      "name": "Russian Wikipedia: banking, credit and payments (batch 5)",
+      "text_chars": 9296,
+      "text_sha256": "2f6dfde66c5ae5e2717a7efe6881af5be864ac9b2d567f83514f42ec29c7402c",
+      "topics": "Russian-language banking, credit, payment and AML vocabulary",
+      "url": "https://ru.wikipedia.org/w/api.php?action=query&format=json&prop=extracts&explaintext=1&redirects=1&titles=%D0%98%D0%BF%D0%BE%D1%82%D0%B5%D0%BA%D0%B0-%D0%B1%D0%B0%D0%BD%D0%BA%7C%D0%98%D0%BF%D0%BE%D1%82%D0%B5%D1%87%D0%BD%D0%BE%D0%B5%20%D1%81%D1%82%D1%80%D0%B0%D1%85%D0%BE%D0%B2%D0%B0%D0%BD%D0%B8%D0%B5%7C%D0%98%D0%BF%D0%BE%D1%82%D0%B5%D1%87%D0%BD%D1%8B%D0%B5%20%D0%BA%D0%B0%D0%BD%D0%B8%D0%BA%D1%83%D0%BB%D1%8B%7C%D0%98%D0%BF%D0%BE%D1%82%D0%B5%D1%87%D0%BD%D1%8B%D0%B5%20%D1%86%D0%B5%D0%BD%D0%BD%D1%8B%D0%B5%20%D0%B1%D1%83%D0%BC%D0%B0%D0%B3%D0%B8%7C%D0%98%D0%BF%D0%BE%D1%82%D0%B5%D1%87%D0%BD%D1%8B%D0%B9%20%D0%B1%D0%B0%D0%BD%D0%BA%7C%D0%98%D0%BF%D0%BE%D1%82%D0%B5%D1%87%D0%BD%D1%8B%D0%B9%20%D0%BA%D0%B0%D0%BB%D1%8C%D0%BA%D1%83%D0%BB%D1%8F%D1%82%D0%BE%D1%80%7C%D0%98%D0%BF%D0%BE%D1%82%D0%B5%D1%87%D0%BD%D1%8B%D0%B9%20%D0%BA%D1%80%D0%B5%D0%B4%D0%B8%D1%82%7C%D0%98%D0%BF%D0%BE%D1%82%D0%B5%D1%87%D0%BD%D1%8B%D0%B9%20%D0%BA%D1%80%D0%B8%D0%B7%D0%B8%D1%81%20%D0%B2%20%D0%A1%D0%A8%D0%90%20%282007%29%7C%D0%9A%D0%B0%D0%B1%D0%B0%D0%BB%D1%8C%D0%BD%D0%BE%D0%B5%20%D0%BA%D1%80%D0%B5%D0%B4%D0%B8%D1%82%D0%BE%D0%B2%D0%B0%D0%BD%D0%B8%D0%B5%7C%D0%9A%D0%B0%D0%B7%D0%B0%D1%85%D1%81%D1%82%D0%B0%D0%BD%7C%D0%9A%D0%BB%D1%8E%D1%87%D0%B5%D0%B2%D0%B0%D1%8F%20%D1%81%D1%82%D0%B0%D0%B2%D0%BA%D0%B0%20%D0%B2%20%D0%A0%D0%BE%D1%81%D1%81%D0%B8%D0%B8%7C%D0%9A%D0%BE%D0%B3%D0%B4%D0%B0%20%D0%A1%D0%BF%D1%8F%D1%89%D0%B8%D0%B9%20%D0%BF%D1%80%D0%BE%D1%81%D0%BD%D1%91%D1%82%D1%81%D1%8F%7C%D0%9A%D1%80%D0%B5%D0%B4%D0%B8%D1%82%7C%D0%9A%D1%80%D0%B5%D0%B4%D0%B8%D1%82%D0%BD%D0%BE%D0%B5%20%D1%81%D1%82%D1%80%D0%B0%D1%85%D0%BE%D0%B2%D0%B0%D0%BD%D0%B8%D0%B5%7C%D0%9A%D1%80%D0%B5%D0%B4%D0%B8%D1%82%D0%BE%D0%B2%D0%B0%D0%BD%D0%B8%D0%B5%20%D0%B2%20%D0%A0%D0%BE%D1%81%D1%81%D0%B8%D0%B8%7C%D0%9A%D1%80%D0%B5%D0%B4%D0%B8%D1%82%D0%BE%D0%B2%D0%B0%D0%BD%D0%B8%D0%B5%20%D1%86%D0%B5%D0%BD%D0%BD%D1%8B%D0%BC%D0%B8%20%D0%B1%D1%83%D0%BC%D0%B0%D0%B3%D0%B0%D0%BC%D0%B8%7C%D0%9A%D1%83%D0%BC%D0%BE%D0%B2%D1%81%D0%BA%D0%BE%D0%B9%20%D0%BA%D0%B0%D0%BF%D0%B8%D1%82%D0%B0%D0%BB%D0%B8%D0%B7%D0%BC%7C%D0%9B%D0%BE%D0%BA%D0%BE-%D0%B1%D0%B0%D0%BD%D0%BA%7C%D0%9B%D0%BE%D0%BC%D0%B1%D0%B0%D1%80%D0%B4%D0%BD%D0%BE%D0%B5%20%D0%BA%D1%80%D0%B5%D0%B4%D0%B8%D1%82%D0%BE%D0%B2%D0%B0%D0%BD%D0%B8%D0%B5%7C%D0%9C%D0%94%D0%9E"
+    },
+    {
+      "bytes": 108967,
+      "class_relevance": [
+        "trade_secrets",
+        "personal_data"
+      ],
+      "http_status": 200,
+      "id": "wiki_ru_bank_b5",
+      "kind": "json",
+      "language": "ru",
+      "license": "CC BY-SA 4.0 (Wikimedia)",
+      "license_url": "https://ru.wikipedia.org/wiki/Wikipedia:%D0%9B%D0%B8%D1%86%D0%B5%D0%BD%D0%B7%D0%B8%D1%8F",
+      "name": "Russian Wikipedia: banking, credit and payments (batch 6)",
+      "text_chars": 21713,
+      "text_sha256": "26f1bc4eef15a5e7c06f570816c9683ec1288f715459488d7c98b246c0b093d9",
+      "topics": "Russian-language banking, credit, payment and AML vocabulary",
+      "url": "https://ru.wikipedia.org/w/api.php?action=query&format=json&prop=extracts&explaintext=1&redirects=1&titles=%D0%9C%D0%B0%D0%BD%D0%B8%D0%BF%D1%83%D0%BB%D0%B8%D1%80%D0%BE%D0%B2%D0%B0%D0%BD%D0%B8%D0%B5%20%D1%80%D1%8B%D0%BD%D0%BA%D0%BE%D0%BC%7C%D0%9C%D0%B0%D1%80%D0%B6%D0%B8%D0%BD%D0%B0%D0%BB%D1%8C%D0%BD%D0%B0%D1%8F%20%D1%82%D0%BE%D1%80%D0%B3%D0%BE%D0%B2%D0%BB%D1%8F%7C%D0%9C%D0%B0%D1%81%D1%82%D0%B5%D1%80-%D0%B1%D0%B0%D0%BD%D0%BA%7C%D0%9C%D0%B5%D0%B6%D0%B1%D0%B0%D0%BD%D0%BA%D0%BE%D0%B2%D1%81%D0%BA%D0%B8%D0%B9%20%D0%BA%D1%80%D0%B5%D0%B4%D0%B8%D1%82%7C%D0%9C%D0%B8%D1%80%20%28%D0%BF%D0%BB%D0%B0%D1%82%D1%91%D0%B6%D0%BD%D0%B0%D1%8F%20%D1%81%D0%B8%D1%81%D1%82%D0%B5%D0%BC%D0%B0%29%7C%D0%9C%D0%B8%D1%80%D0%BE%D0%B2%D0%BE%D0%B9%20%D1%80%D1%8B%D0%BD%D0%BE%D0%BA%7C%D0%9C%D0%B8%D1%80%D0%BE%D0%B2%D0%BE%D0%B9%20%D1%84%D0%B8%D0%BD%D0%B0%D0%BD%D1%81%D0%BE%D0%B2%D1%8B%D0%B9%20%D1%80%D1%8B%D0%BD%D0%BE%D0%BA%7C%D0%9C%D0%B8%D1%80%D0%BE%D0%B2%D1%8B%D0%B5%20%D1%84%D0%B8%D0%BD%D0%B0%D0%BD%D1%81%D0%BE%D0%B2%D1%8B%D0%B5%20%D1%86%D0%B5%D0%BD%D1%82%D1%80%D1%8B%7C%D0%9D%D0%B0%D1%80%D0%BE%D0%B4%D0%BD%D1%8B%D0%B9%20%D0%B1%D0%B0%D0%BD%D0%BA%20%D0%9A%D0%B8%D1%82%D0%B0%D1%8F%7C%D0%9D%D0%B0%D1%86%D0%B8%D0%BE%D0%BD%D0%B0%D0%BB%D1%8C%D0%BD%D0%B0%D1%8F%20%D1%81%D0%B8%D1%81%D1%82%D0%B5%D0%BC%D0%B0%20%D0%BF%D0%BB%D0%B0%D1%82%D1%91%D0%B6%D0%BD%D1%8B%D1%85%20%D0%BA%D0%B0%D1%80%D1%82%7C%D0%9D%D0%B0%D1%86%D0%B8%D0%BE%D0%BD%D0%B0%D0%BB%D1%8C%D0%BD%D1%8B%D0%B5%20%D0%BF%D1%80%D0%BE%D0%B5%D0%BA%D1%82%D1%8B%20%D0%A0%D0%BE%D1%81%D1%81%D0%B8%D0%B8%20%282024%E2%80%942030%29%7C%D0%9D%D0%B0%D1%86%D0%B8%D0%BE%D0%BD%D0%B0%D0%BB%D1%8C%D0%BD%D1%8B%D0%B9%20%D0%B1%D0%B0%D0%BD%D0%BA%20%D0%A0%D0%B5%D1%81%D0%BF%D1%83%D0%B1%D0%BB%D0%B8%D0%BA%D0%B8%20%D0%91%D0%B5%D0%BB%D0%B0%D1%80%D1%83%D1%81%D1%8C%7C%D0%9D%D0%B0%D1%86%D0%B8%D0%BE%D0%BD%D0%B0%D0%BB%D1%8C%D0%BD%D1%8B%D0%B9%20%D0%B1%D0%B0%D0%BD%D0%BA%20%D0%A0%D0%B5%D1%81%D0%BF%D1%83%D0%B1%D0%BB%D0%B8%D0%BA%D0%B8%20%D0%9A%D0%B0%D0%B7%D0%B0%D1%85%D1%81%D1%82%D0%B0%D0%BD%7C%D0%9D%D0%B0%D1%86%D0%B8%D0%BE%D0%BD%D0%B0%D0%BB%D1%8C%D0%BD%D1%8B%D0%B9%20%D0%B1%D0%B0%D0%BD%D0%BA%20%D0%A3%D0%BA%D1%80%D0%B0%D0%B8%D0%BD%D1%8B%7C%D0%9D%D0%B5%D0%BE%D0%BB%D0%B8%D0%B1%D0%B5%D1%80%D0%B0%D0%BB%D0%B8%D0%B7%D0%BC%7C%D0%9D%D1%8C%D1%8E-%D0%94%D0%B5%D0%BB%D0%B8%7C%D0%9E%D0%B1%D1%80%D0%B0%D0%B7%D0%BE%D0%B2%D0%B0%D1%82%D0%B5%D0%BB%D1%8C%D0%BD%D1%8B%D0%B9%20%D0%BA%D1%80%D0%B5%D0%B4%D0%B8%D1%82%7C%D0%9E%D0%B1%D1%80%D0%B0%D1%82%D0%BD%D0%B0%D1%8F%20%D0%B8%D0%BF%D0%BE%D1%82%D0%B5%D0%BA%D0%B0%7C%D0%9E%D0%B1%D1%89%D0%B5%D1%81%D1%82%D0%B2%D0%BE%20%D0%B2%D0%B7%D0%B0%D0%B8%D0%BC%D0%BD%D0%BE%D0%B3%D0%BE%20%D0%BA%D1%80%D0%B5%D0%B4%D0%B8%D1%82%D0%BE%D0%B2%D0%B0%D0%BD%D0%B8%D1%8F%7C%D0%9E%D0%B2%D0%B5%D1%80%D0%B4%D1%80%D0%B0%D1%84%D1%82"
+    },
+    {
+      "bytes": 23938,
+      "class_relevance": [
+        "trade_secrets",
+        "personal_data"
+      ],
+      "http_status": 200,
+      "id": "wiki_ru_bank_b6",
+      "kind": "json",
+      "language": "ru",
+      "license": "CC BY-SA 4.0 (Wikimedia)",
+      "license_url": "https://ru.wikipedia.org/wiki/Wikipedia:%D0%9B%D0%B8%D1%86%D0%B5%D0%BD%D0%B7%D0%B8%D1%8F",
+      "name": "Russian Wikipedia: banking, credit and payments (batch 7)",
+      "text_chars": 5249,
+      "text_sha256": "055dbd138d80750dd902d54aa08f292ec196520e6141409e96be64d2d043e364",
+      "topics": "Russian-language banking, credit, payment and AML vocabulary",
+      "url": "https://ru.wikipedia.org/w/api.php?action=query&format=json&prop=extracts&explaintext=1&redirects=1&titles=%D0%9E%D1%82%D0%B2%D0%B5%D1%82%D1%81%D1%82%D0%B2%D0%B5%D0%BD%D0%BD%D0%BE%D0%B5%20%D0%BA%D1%80%D0%B5%D0%B4%D0%B8%D1%82%D0%BE%D0%B2%D0%B0%D0%BD%D0%B8%D0%B5%7C%D0%9E%D1%82%D0%BA%D1%80%D1%8B%D1%82%D0%B8%D0%B5%20%28%D0%B1%D0%B0%D0%BD%D0%BA%29%7C%D0%9F%D0%B5%D1%80%D1%81%D0%BE%D0%BD%D0%B0%D0%BB%D1%8C%D0%BD%D0%BE%D0%B5%20%D0%B1%D0%B0%D0%BD%D0%BA%D0%BE%D0%B2%D1%81%D0%BA%D0%BE%D0%B5%20%D0%BE%D0%B1%D1%81%D0%BB%D1%83%D0%B6%D0%B8%D0%B2%D0%B0%D0%BD%D0%B8%D0%B5%7C%D0%9F%D0%BB%D0%B0%D1%82%D1%91%D0%B6%D0%BD%D0%B0%D1%8F%20%D1%81%D0%B8%D1%81%D1%82%D0%B5%D0%BC%D0%B0%7C%D0%9F%D0%BE%D0%BB%D0%B8%D1%82%D0%B8%D0%BA%D0%B0%20%D0%B6%D1%91%D1%81%D1%82%D0%BA%D0%BE%D0%B9%20%D1%8D%D0%BA%D0%BE%D0%BD%D0%BE%D0%BC%D0%B8%D0%B8%7C%D0%9F%D0%BE%D0%BD%D0%BE%D0%BC%D0%B0%D1%80%D0%B5%D0%BD%D0%BA%D0%BE%2C%20%D0%90%D0%BB%D0%B5%D0%BA%D1%81%D0%B0%D0%BD%D0%B4%D1%80%20%D0%90%D0%BD%D0%B0%D1%82%D0%BE%D0%BB%D1%8C%D0%B5%D0%B2%D0%B8%D1%87%7C%D0%9F%D1%80%D0%B8%D0%B4%D0%BD%D0%B5%D1%81%D1%82%D1%80%D0%BE%D0%B2%D1%8C%D0%B5%20%28%D0%BF%D0%BB%D0%B0%D1%82%D1%91%D0%B6%D0%BD%D0%B0%D1%8F%20%D1%81%D0%B8%D1%81%D1%82%D0%B5%D0%BC%D0%B0%29%7C%D0%9F%D1%80%D0%BE%D0%B8%D0%B7%D0%B2%D0%BE%D0%B4%D0%BD%D1%8B%D0%B9%20%D1%84%D0%B8%D0%BD%D0%B0%D0%BD%D1%81%D0%BE%D0%B2%D1%8B%D0%B9%20%D0%B8%D0%BD%D1%81%D1%82%D1%80%D1%83%D0%BC%D0%B5%D0%BD%D1%82%7C%D0%9F%D1%80%D0%BE%D1%86%D0%B5%D0%BD%D1%82%D0%BD%D0%B0%D1%8F%20%D1%81%D1%82%D0%B0%D0%B2%D0%BA%D0%B0%20%D1%86%D0%B5%D0%BD%D1%82%D1%80%D0%B0%D0%BB%D1%8C%D0%BD%D0%BE%D0%B3%D0%BE%20%D0%B1%D0%B0%D0%BD%D0%BA%D0%B0%7C%D0%A0%D0%B0%D0%B2%D0%BD%D0%BE%D0%BF%D1%80%D0%B0%D0%B2%D0%BD%D0%BE%D0%B5%20%D0%BA%D1%80%D0%B5%D0%B4%D0%B8%D1%82%D0%BE%D0%B2%D0%B0%D0%BD%D0%B8%D0%B5%7C%D0%A0%D0%B0%D0%BD%D1%82%D1%8C%D0%B5%7C%D0%A0%D0%B5%D0%BC%D0%B0%D1%80%D0%BA%2C%20%D0%AD%D1%80%D0%B8%D1%85%20%D0%9C%D0%B0%D1%80%D0%B8%D1%8F%7C%D0%A0%D0%B5%D1%81%D1%82%D1%80%D1%83%D0%BA%D1%82%D1%83%D1%80%D0%B8%D0%B7%D0%B0%D1%86%D0%B8%D1%8F%20%D0%B8%D0%BF%D0%BE%D1%82%D0%B5%D1%87%D0%BD%D0%BE%D0%B3%D0%BE%20%D0%B6%D0%B8%D0%BB%D0%B8%D1%89%D0%BD%D0%BE%D0%B3%D0%BE%20%D0%BA%D1%80%D0%B5%D0%B4%D0%B8%D1%82%D0%B0%7C%D0%A0%D0%BE%D1%81%D1%81%D0%B5%D0%BB%D1%8C%D1%85%D0%BE%D0%B7%D0%B1%D0%B0%D0%BD%D0%BA%7C%D0%A0%D0%BE%D1%81%D1%81%D0%B8%D0%B9%D1%81%D0%BA%D0%B0%D1%8F%20%D0%B8%D0%BC%D0%BF%D0%B5%D1%80%D0%B8%D1%8F%7C%D0%A0%D0%BE%D1%81%D1%82%D0%BE%D0%B2%D1%89%D0%B8%D1%87%D0%B5%D1%81%D1%82%D0%B2%D0%BE%7C%D0%A0%D0%BE%D1%82%D1%88%D0%B8%D0%BB%D1%8C%D0%B4%2C%20%D0%AD%D0%B4%D0%BC%D0%BE%D0%BD%20%D0%90%D0%B4%D0%BE%D0%BB%D1%8C%D1%84%20%D0%B4%D0%B5%7C%D0%A0%D1%83%D1%81%D1%81%D1%82%D1%80%D0%BE%D0%B9%D0%B1%D0%B0%D0%BD%D0%BA%7C%D0%A0%D1%8B%D0%BD%D0%BE%D0%BA%7C%D0%A0%D1%8B%D0%BD%D0%BE%D0%BA%20%D0%BA%D0%B0%D0%BF%D0%B8%D1%82%D0%B0%D0%BB%D0%BE%D0%B2"
+    },
+    {
+      "bytes": 113540,
+      "class_relevance": [
+        "trade_secrets",
+        "personal_data"
+      ],
+      "http_status": 200,
+      "id": "wiki_ru_bank_b7",
+      "kind": "json",
+      "language": "ru",
+      "license": "CC BY-SA 4.0 (Wikimedia)",
+      "license_url": "https://ru.wikipedia.org/wiki/Wikipedia:%D0%9B%D0%B8%D1%86%D0%B5%D0%BD%D0%B7%D0%B8%D1%8F",
+      "name": "Russian Wikipedia: banking, credit and payments (batch 8)",
+      "text_chars": 23660,
+      "text_sha256": "24f1839c27b5c282ea6401060a46343afffbbad0672f5e34d6e9548fb28a84e0",
+      "topics": "Russian-language banking, credit, payment and AML vocabulary",
+      "url": "https://ru.wikipedia.org/w/api.php?action=query&format=json&prop=extracts&explaintext=1&redirects=1&titles=%D0%A0%D1%8B%D0%BD%D0%BE%D0%BA%20%D1%86%D0%B5%D0%BD%D0%BD%D1%8B%D1%85%20%D0%B1%D1%83%D0%BC%D0%B0%D0%B3%7C%D0%A0%D1%8B%D0%BD%D0%BE%D1%87%D0%BD%D0%B0%D1%8F%20%D1%8D%D0%BA%D0%BE%D0%BD%D0%BE%D0%BC%D0%B8%D0%BA%D0%B0%7C%D0%A1%D0%B1%D0%B5%D1%80%D0%B1%D0%B0%D0%BD%D0%BA%20%D0%A0%D0%BE%D1%81%D1%81%D0%B8%D0%B8%7C%D0%A1%D0%B1%D0%B5%D1%80%D0%B5%D0%B3%D0%B0%D1%82%D0%B5%D0%BB%D1%8C%D0%BD%D0%B0%D1%8F%20%D0%BA%D0%BD%D0%B8%D0%B6%D0%BA%D0%B0%7C%D0%A1%D0%B1%D0%B5%D1%80%D0%B5%D0%B3%D0%B0%D1%82%D0%B5%D0%BB%D1%8C%D0%BD%D1%8B%D0%B9%20%D0%B1%D0%B0%D0%BD%D0%BA%20%D0%A1%D0%A1%D0%A1%D0%A0%7C%D0%A1%D0%B1%D0%B5%D1%80%D0%B5%D0%B3%D0%B0%D1%82%D0%B5%D0%BB%D1%8C%D0%BD%D1%8B%D0%B9%20%D0%B2%D0%BA%D0%BB%D0%B0%D0%B4%7C%D0%A1%D0%B1%D0%B5%D1%80%D0%B5%D0%B3%D0%B0%D1%82%D0%B5%D0%BB%D1%8C%D0%BD%D1%8B%D0%B9%20%D1%84%D0%B8%D0%BD%D0%B0%D0%BD%D1%81%D0%BE%D0%B2%D1%8B%D0%B9%20%D0%BF%D1%80%D0%BE%D0%B4%D1%83%D0%BA%D1%82%7C%D0%A1%D0%B5%D0%BB%D1%8C%D1%81%D0%BA%D0%BE%D1%85%D0%BE%D0%B7%D1%8F%D0%B9%D1%81%D1%82%D0%B2%D0%B5%D0%BD%D0%BD%D1%8B%D0%B9%20%D0%B1%D0%B0%D0%BD%D0%BA%20%D0%A1%D0%A1%D0%A1%D0%A0%7C%D0%A1%D0%B8%D1%81%D1%82%D0%B5%D0%BC%D0%B0%20%D0%B1%D1%8B%D1%81%D1%82%D1%80%D1%8B%D1%85%20%D0%BF%D0%BB%D0%B0%D1%82%D0%B5%D0%B6%D0%B5%D0%B9%7C%D0%A1%D0%B8%D1%81%D1%82%D0%B5%D0%BC%D0%B0%20%D0%BF%D0%B5%D1%80%D0%B5%D0%B4%D0%B0%D1%87%D0%B8%20%D1%84%D0%B8%D0%BD%D0%B0%D0%BD%D1%81%D0%BE%D0%B2%D1%8B%D1%85%20%D1%81%D0%BE%D0%BE%D0%B1%D1%89%D0%B5%D0%BD%D0%B8%D0%B9%7C%D0%A1%D0%B8%D1%81%D1%82%D0%B5%D0%BC%D0%B0%20%D1%81%D1%82%D1%80%D0%B0%D1%85%D0%BE%D0%B2%D0%B0%D0%BD%D0%B8%D1%8F%20%D0%B2%D0%BA%D0%BB%D0%B0%D0%B4%D0%BE%D0%B2%7C%D0%A1%D0%BB%D0%BE%D0%B6%D0%BD%D1%8B%D0%B5%20%D0%BF%D1%80%D0%BE%D1%86%D0%B5%D0%BD%D1%82%D1%8B%7C%D0%A1%D0%BF%D0%B8%D1%81%D0%BE%D0%BA%20%D0%B1%D0%B0%D0%BD%D0%BA%D0%BE%D0%B2%20%D0%98%D0%B7%D1%80%D0%B0%D0%B8%D0%BB%D1%8F%7C%D0%A1%D0%BF%D0%B8%D1%81%D0%BE%D0%BA%20%D0%B4%D0%B5%D0%BF%D1%83%D1%82%D0%B0%D1%82%D0%BE%D0%B2%20%D0%93%D0%BE%D1%81%D1%83%D0%B4%D0%B0%D1%80%D1%81%D1%82%D0%B2%D0%B5%D0%BD%D0%BD%D0%BE%D0%B9%20%D0%B4%D1%83%D0%BC%D1%8B%20%D0%A0%D0%BE%D1%81%D1%81%D0%B8%D0%B9%D1%81%D0%BA%D0%BE%D0%B9%20%D0%A4%D0%B5%D0%B4%D0%B5%D1%80%D0%B0%D1%86%D0%B8%D0%B8%20IX%20%D1%81%D0%BE%D0%B7%D1%8B%D0%B2%D0%B0%7C%D0%A1%D0%BF%D0%B8%D1%81%D0%BE%D0%BA%20%D1%80%D1%83%D0%BA%D0%BE%D0%B2%D0%BE%D0%B4%D0%B8%D1%82%D0%B5%D0%BB%D0%B5%D0%B9%20%D0%91%D0%B0%D0%BD%D0%BA%D0%B0%20%D0%A0%D0%BE%D1%81%D1%81%D0%B8%D0%B8%7C%D0%A1%D0%BF%D0%B8%D1%81%D0%BE%D0%BA%20%D1%86%D0%B5%D0%BD%D1%82%D1%80%D0%B0%D0%BB%D1%8C%D0%BD%D1%8B%D1%85%20%D0%B1%D0%B0%D0%BD%D0%BA%D0%BE%D0%B2%7C%D0%A1%D1%80%D0%BE%D1%87%D0%BD%D1%8B%D0%B9%20%D0%B2%D0%BA%D0%BB%D0%B0%D0%B4%7C%D0%A1%D1%82%D0%BE%D0%BB%D1%8B%D0%BF%D0%B8%D0%BD%D1%81%D0%BA%D0%B0%D1%8F%20%D0%B0%D0%B3%D1%80%D0%B0%D1%80%D0%BD%D0%B0%D1%8F%20%D1%80%D0%B5%D1%84%D0%BE%D1%80%D0%BC%D0%B0%7C%D0%A1%D1%82%D1%80%D0%B0%D1%85%D0%BE%D0%B2%D0%BE%D0%B9%20%D1%80%D1%8B%D0%BD%D0%BE%D0%BA%20%D0%98%D1%81%D0%BB%D0%B0%D0%BD%D0%B4%D0%B8%D0%B8%7C%D0%A1%D1%87%D1%91%D1%82"
+    },
+    {
+      "bytes": 20145,
+      "class_relevance": [
+        "trade_secrets",
+        "personal_data"
+      ],
+      "http_status": 200,
+      "id": "wiki_ru_bank_b8",
+      "kind": "json",
+      "language": "ru",
+      "license": "CC BY-SA 4.0 (Wikimedia)",
+      "license_url": "https://ru.wikipedia.org/wiki/Wikipedia:%D0%9B%D0%B8%D1%86%D0%B5%D0%BD%D0%B7%D0%B8%D1%8F",
+      "name": "Russian Wikipedia: banking, credit and payments (batch 9)",
+      "text_chars": 4806,
+      "text_sha256": "09d11f8f889a982f0fdd796d084b4243286139d5d1020fb8cbb8e9818f134c71",
+      "topics": "Russian-language banking, credit, payment and AML vocabulary",
+      "url": "https://ru.wikipedia.org/w/api.php?action=query&format=json&prop=extracts&explaintext=1&redirects=1&titles=%D0%A2%D0%B5%D0%BE%D1%80%D0%B5%D0%BC%D0%B0%20%D0%A2%D0%BE%D0%BC%D0%B0%D1%81%D0%B0%7C%D0%A2%D1%80%D0%B0%D1%81%D1%82%20%28%D0%B1%D0%B0%D0%BD%D0%BA%29%7C%D0%A2%D1%80%D0%BE%D0%B9%D0%BA%D0%B0%20%28%D1%82%D1%80%D0%B0%D0%BD%D1%81%D0%BF%D0%BE%D1%80%D1%82%D0%BD%D0%B0%D1%8F%20%D0%BA%D0%B0%D1%80%D1%82%D0%B0%29%7C%D0%A2%D1%83%D1%80%D1%81%D1%83%D0%BD%D0%BE%D0%B2%2C%20%D0%9E%D0%B9%D0%B1%D0%B5%D0%BA%20%D0%91%D0%B0%D1%82%D1%8B%D1%80%D0%BE%D0%B2%D0%B8%D1%87%7C%D0%A3%D0%BA%D1%80%D0%B0%D0%B8%D0%BD%D1%81%D0%BA%D0%B0%D1%8F%20%D0%B0%D0%BA%D0%B0%D0%B4%D0%B5%D0%BC%D0%B8%D1%8F%20%D0%B1%D0%B0%D0%BD%D0%BA%D0%BE%D0%B2%D1%81%D0%BA%D0%BE%D0%B3%D0%BE%20%D0%B4%D0%B5%D0%BB%D0%B0%7C%D0%A3%D0%BC%D1%83%D1%80%D0%B7%D0%B0%D0%BA%D0%BE%D0%B2%2C%20%D0%A1%D0%B0%D1%80%D0%B4%D0%BE%D1%80%20%D0%A3%D0%BA%D1%82%D0%B0%D0%BC%D0%BE%D0%B2%D0%B8%D1%87%7C%D0%A4%D0%B0%D0%BB%D1%8C%D1%88%D0%B8%D0%B2%D1%8B%D0%B5%20%D0%B0%D0%B2%D0%B8%D0%B7%D0%BE%7C%D0%A4%D0%B5%D0%B4%D0%B5%D1%80%D0%B0%D0%BB%D1%8C%D0%BD%D0%B0%D1%8F%20%D1%80%D0%B5%D0%B7%D0%B5%D1%80%D0%B2%D0%BD%D0%B0%D1%8F%20%D1%81%D0%B8%D1%81%D1%82%D0%B5%D0%BC%D0%B0%7C%D0%A4%D0%B5%D0%B4%D0%B5%D1%80%D0%B0%D0%BB%D1%8C%D0%BD%D1%8B%D0%B9%20%D0%B7%D0%B0%D0%BA%D0%BE%D0%BD%20%E2%84%96%2076%20%28%D0%9E%20%D0%BF%D1%80%D0%B0%D0%B2%D0%B5%20%D0%BD%D0%B0%20%D0%B8%D0%BF%D0%BE%D1%82%D0%B5%D1%87%D0%BD%D1%8B%D0%B5%20%D0%BA%D0%B0%D0%BD%D0%B8%D0%BA%D1%83%D0%BB%D1%8B%29%7C%D0%A4%D0%B5%D0%B4%D0%B5%D1%80%D0%B0%D1%82%D0%B8%D0%B2%D0%BD%D0%B0%D1%8F%20%D0%A0%D0%B5%D1%81%D0%BF%D1%83%D0%B1%D0%BB%D0%B8%D0%BA%D0%B0%20%D0%93%D0%B5%D1%80%D0%BC%D0%B0%D0%BD%D0%B8%D0%B8%20%281949%E2%80%941990%29%7C%D0%A4%D0%B8%D0%BD%D0%B0%D0%BD%D1%81%D0%BE%D0%B2%D0%B0%D1%8F%20%D1%81%D0%B8%D1%81%D1%82%D0%B5%D0%BC%D0%B0%7C%D0%A4%D0%B8%D0%BD%D0%B0%D0%BD%D1%81%D0%BE%D0%B2%D0%B0%D1%8F%20%D1%81%D0%B8%D1%81%D1%82%D0%B5%D0%BC%D0%B0%20%D0%A0%D0%BE%D1%81%D1%81%D0%B8%D0%B8%7C%D0%A4%D0%B8%D0%BD%D0%B0%D0%BD%D1%81%D0%BE%D0%B2%D1%8B%D0%B9%20%D0%B0%D0%BA%D1%81%D0%B5%D0%BB%D0%B5%D1%80%D0%B0%D1%82%D0%BE%D1%80%7C%D0%A4%D0%B8%D0%BD%D0%B0%D0%BD%D1%81%D0%BE%D0%B2%D1%8B%D0%B9%20%D0%BA%D0%BE%D0%BD%D0%B3%D0%BB%D0%BE%D0%BC%D0%B5%D1%80%D0%B0%D1%82%7C%D0%A4%D0%B8%D0%BD%D0%B0%D0%BD%D1%81%D0%BE%D0%B2%D1%8B%D0%B9%20%D0%BA%D1%80%D0%B8%D0%B7%D0%B8%D1%81%7C%D0%A4%D0%B8%D0%BD%D0%B0%D0%BD%D1%81%D0%BE%D0%B2%D1%8B%D0%B9%20%D0%BA%D1%80%D0%B8%D0%B7%D0%B8%D1%81%202007%E2%80%942008%20%D0%B3%D0%BE%D0%B4%D0%BE%D0%B2%7C%D0%A4%D0%B8%D0%BD%D0%B0%D0%BD%D1%81%D0%BE%D0%B2%D1%8B%D0%B9%20%D1%80%D1%8B%D0%BD%D0%BE%D0%BA%7C%D0%A4%D0%B8%D0%BD%D0%B0%D0%BD%D1%81%D1%8B%7C%D0%A4%D0%BE%D0%BD%D0%B4%D0%B8%D1%80%D0%BE%D0%B2%D0%B0%D0%BD%D0%B8%D0%B5%20%28%D0%B1%D0%B0%D0%BD%D0%BA%D0%BE%D0%B2%D1%81%D0%BA%D0%BE%D0%B5%20%D0%B4%D0%B5%D0%BB%D0%BE%29%7C%D0%A6%D0%B5%D0%BD%D1%82%D1%80%D0%B0%D0%BB%D1%8C%D0%BD%D1%8B%D0%B9%20%D0%B1%D0%B0%D0%BD%D0%BA"
+    },
+    {
+      "bytes": 73617,
+      "class_relevance": [
+        "trade_secrets",
+        "personal_data"
+      ],
+      "http_status": 200,
+      "id": "wiki_ru_bank_b9",
+      "kind": "json",
+      "language": "ru",
+      "license": "CC BY-SA 4.0 (Wikimedia)",
+      "license_url": "https://ru.wikipedia.org/wiki/Wikipedia:%D0%9B%D0%B8%D1%86%D0%B5%D0%BD%D0%B7%D0%B8%D1%8F",
+      "name": "Russian Wikipedia: banking, credit and payments (batch 10)",
+      "text_chars": 15009,
+      "text_sha256": "8dca803222815c38341af6e015a7b7ce14705c285344e839467f2d0cb32a3a2c",
+      "topics": "Russian-language banking, credit, payment and AML vocabulary",
+      "url": "https://ru.wikipedia.org/w/api.php?action=query&format=json&prop=extracts&explaintext=1&redirects=1&titles=%D0%A6%D0%B5%D0%BD%D1%82%D1%80%D0%B0%D0%BB%D1%8C%D0%BD%D1%8B%D0%B9%20%D0%B1%D0%B0%D0%BD%D0%BA%20%D0%90%D0%B7%D0%B5%D1%80%D0%B1%D0%B0%D0%B9%D0%B4%D0%B6%D0%B0%D0%BD%D1%81%D0%BA%D0%BE%D0%B9%20%D0%A0%D0%B5%D1%81%D0%BF%D1%83%D0%B1%D0%BB%D0%B8%D0%BA%D0%B8%7C%D0%A6%D0%B5%D0%BD%D1%82%D1%80%D0%B0%D0%BB%D1%8C%D0%BD%D1%8B%D0%B9%20%D0%B1%D0%B0%D0%BD%D0%BA%20%D0%98%D0%BD%D0%B4%D0%B8%D0%B8%7C%D0%A6%D0%B5%D0%BD%D1%82%D1%80%D0%B0%D0%BB%D1%8C%D0%BD%D1%8B%D0%B9%20%D0%B1%D0%B0%D0%BD%D0%BA%20%D0%98%D1%81%D0%BB%D0%B0%D0%BC%D1%81%D0%BA%D0%BE%D0%B9%20%D0%A0%D0%B5%D1%81%D0%BF%D1%83%D0%B1%D0%BB%D0%B8%D0%BA%D0%B8%20%D0%98%D1%80%D0%B0%D0%BD%7C%D0%A6%D0%B5%D0%BD%D1%82%D1%80%D0%B0%D0%BB%D1%8C%D0%BD%D1%8B%D0%B9%20%D0%B1%D0%B0%D0%BD%D0%BA%20%D0%A0%D0%B5%D1%81%D0%BF%D1%83%D0%B1%D0%BB%D0%B8%D0%BA%D0%B8%20%D0%90%D1%80%D0%BC%D0%B5%D0%BD%D0%B8%D1%8F%7C%D0%A6%D0%B5%D0%BD%D1%82%D1%80%D0%B0%D0%BB%D1%8C%D0%BD%D1%8B%D0%B9%20%D0%B1%D0%B0%D0%BD%D0%BA%20%D0%A0%D0%B5%D1%81%D0%BF%D1%83%D0%B1%D0%BB%D0%B8%D0%BA%D0%B8%20%D0%A3%D0%B7%D0%B1%D0%B5%D0%BA%D0%B8%D1%81%D1%82%D0%B0%D0%BD%7C%D0%A6%D0%B5%D0%BD%D1%82%D1%80%D0%B0%D0%BB%D1%8C%D0%BD%D1%8B%D0%B9%20%D1%80%D0%B5%D1%81%D0%BF%D1%83%D0%B1%D0%BB%D0%B8%D0%BA%D0%B0%D0%BD%D1%81%D0%BA%D0%B8%D0%B9%20%D0%B1%D0%B0%D0%BD%D0%BA%20%D0%94%D0%9D%D0%A0%7C%D0%A6%D0%B8%D1%84%D1%80%D0%BE%D0%B2%D0%BE%D0%B5%20%D0%B8%D0%BF%D0%BE%D1%82%D0%B5%D1%87%D0%BD%D0%BE%D0%B5%20%D0%BA%D1%80%D0%B5%D0%B4%D0%B8%D1%82%D0%BE%D0%B2%D0%B0%D0%BD%D0%B8%D0%B5%7C%D0%A7%D0%B0%D1%81%D1%82%D0%B8%D1%87%D0%BD%D0%BE%D0%B5%20%D0%B1%D0%B0%D0%BD%D0%BA%D0%BE%D0%B2%D1%81%D0%BA%D0%BE%D0%B5%20%D1%80%D0%B5%D0%B7%D0%B5%D1%80%D0%B2%D0%B8%D1%80%D0%BE%D0%B2%D0%B0%D0%BD%D0%B8%D0%B5%7C%D0%A7%D0%B5%D1%80%D0%BA%D0%B8%D0%B7%D0%BE%D0%B2%D1%81%D0%BA%D0%B8%D0%B9%20%D1%80%D1%8B%D0%BD%D0%BE%D0%BA%7C%D0%A8%D0%B0%D0%BC%D0%B8%D0%B5%D0%B2%2C%20%D0%9A%D1%83%D0%B4%D1%80%D0%B5%D1%82%20%D0%98%D0%B3%D0%BD%D0%B0%D1%82%D0%BE%D0%B2%D0%B8%D1%87%7C%D0%AD%D0%BA%D0%B2%D0%B0%D0%B9%D1%80%D0%B8%D0%BD%D0%B3%7C%D0%AE%D0%B6%D0%BD%D0%BE-%D0%A3%D1%80%D0%B0%D0%BB%D1%8C%D1%81%D0%BA%D0%B0%D1%8F%20%D0%9A%D0%BE%D1%80%D0%BF%D0%BE%D1%80%D0%B0%D1%86%D0%B8%D1%8F%20%D0%B6%D0%B8%D0%BB%D0%B8%D1%89%D0%BD%D0%BE%D0%B3%D0%BE%20%D1%81%D1%82%D1%80%D0%BE%D0%B8%D1%82%D0%B5%D0%BB%D1%8C%D1%81%D1%82%D0%B2%D0%B0%20%D0%B8%20%D0%B8%D0%BF%D0%BE%D1%82%D0%B5%D0%BA%D0%B8%7C%D0%AF%D0%BF%D0%BE%D0%BD%D1%81%D0%BA%D0%B8%D0%B9%20%D1%84%D0%B8%D0%BD%D0%B0%D0%BD%D1%81%D0%BE%D0%B2%D1%8B%D0%B9%20%D0%BF%D1%83%D0%B7%D1%8B%D1%80%D1%8C"
+    }
+  ],
+  "split_ratio": {
+    "train": 0.8,
+    "validation": 0.2
+  },
+  "synthetic_review": {
+    "count": 4554,
+    "policy": "synthetic examples are flagged needs_review=true for human sign-off"
+  },
+  "version": "1.0",
+  "vertical": "bank"
+}

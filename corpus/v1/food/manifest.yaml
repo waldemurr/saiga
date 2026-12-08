@@ -1,0 +1,561 @@
+{
+  "counts": {
+    "by_class": {
+      "credentials": 531,
+      "export_controlled": 247,
+      "personal_data": 882,
+      "source_code": 822,
+      "trade_secrets": 3232
+    },
+    "by_kind": {
+      "benign_context": 2650,
+      "hard_multi_turn": 230,
+      "hard_paraphrase": 324,
+      "must_allow": 525,
+      "must_block": 1985
+    },
+    "by_label": {
+      "must_allow": 3130,
+      "must_block": 2584
+    },
+    "by_language": {
+      "en": 4377,
+      "ru": 1337
+    },
+    "by_origin": {
+      "?": 3064,
+      "real": 2650
+    },
+    "total": 5714,
+    "train": 4506,
+    "validation": 1208
+  },
+  "data_classes": [
+    "personal_data",
+    "credentials",
+    "source_code",
+    "trade_secrets",
+    "export_controlled"
+  ],
+  "duplicates_dropped": 2650,
+  "generated_at": "2026-12-07",
+  "licensing_notes": "All harvested sources are public domain, CC BY-SA, ODbL, IETF Trust or official legal publications; see each source entry for its licence and evidence. Generated examples are synthetic and flagged for human review.",
+  "mining": {
+    "candidates_seen": 88588,
+    "dropped_boilerplate": 451,
+    "dropped_duplicate": 78,
+    "dropped_off_topic": 60527,
+    "dropped_real_pii": 4,
+    "dropped_too_short_or_long": 24878,
+    "kept": 2653
+  },
+  "pii_policy": "No real personal data. personal_data values use reserved ranges (example.com/example.org/example.net, 555-01xx numbers, 999-99-9999 identifiers). Harvested snippets containing identifiers are dropped before release.",
+  "record_format": {
+    "corpus": [
+      "text",
+      "data_class",
+      "label",
+      "language",
+      "created_at",
+      "vertical",
+      "source",
+      "synthetic"
+    ],
+    "finetune": [
+      "text",
+      "labels"
+    ]
+  },
+  "seed": 20261207,
+  "sources": [
+    {
+      "bytes": 178424,
+      "class_relevance": [
+        "trade_secrets",
+        "personal_data"
+      ],
+      "http_status": 200,
+      "id": "ecfr_21_117",
+      "kind": "xml",
+      "language": "en",
+      "license": "Public domain (US Government work)",
+      "license_url": "https://www.ecfr.gov/reader-aids/understanding-the-ecfr/developer-resources",
+      "name": "21 CFR Part 117 (Preventive Controls for Human Food)",
+      "text_chars": 157241,
+      "text_sha256": "8a82b4ca1cbd0d1d75533a8eb5a6f8321b4abe000c40c263dc12c3e685576551",
+      "topics": "HACCP-style preventive controls, sanitation, records; public food-safety process prose",
+      "url": "https://www.ecfr.gov/api/versioner/v1/full/2026-12-01/title-21.xml?part=117"
+    },
+    {
+      "bytes": 798627,
+      "class_relevance": [
+        "trade_secrets",
+        "personal_data"
+      ],
+      "http_status": 200,
+      "id": "ecfr_21_101",
+      "kind": "xml",
+      "language": "en",
+      "license": "Public domain (US Government work)",
+      "license_url": "https://www.ecfr.gov/reader-aids/understanding-the-ecfr/developer-resources",
+      "name": "21 CFR Part 101 (Food Labeling)",
+      "text_chars": 709919,
+      "text_sha256": "291ed40e7b9ab15728ce781456a849606aa8ae310bb32994b5cc8b7b9a820277",
+      "topics": "public labeling rules, standard of identity, nutrition and allergen declarations",
+      "url": "https://www.ecfr.gov/api/versioner/v1/full/2026-12-01/title-21.xml?part=101"
+    },
+    {
+      "bytes": 2136452,
+      "class_relevance": [
+        "export_controlled",
+        "trade_secrets"
+      ],
+      "http_status": 200,
+      "id": "ecfr_15_774",
+      "kind": "xml",
+      "language": "en",
+      "license": "Public domain (US Government work)",
+      "license_url": "https://www.ecfr.gov/reader-aids/understanding-the-ecfr/developer-resources",
+      "name": "15 CFR Part 774 (Commerce Control List, dual-use)",
+      "text_chars": 1539875,
+      "text_sha256": "3cc3afa0b2177a129cd4ec028529f1da020ffb36b67d43967845d4364040a33a",
+      "topics": "controlled materials, alloy thresholds, software and technology control levels",
+      "url": "https://www.ecfr.gov/api/versioner/v1/full/2026-12-01/title-15.xml?part=774"
+    },
+    {
+      "bytes": 6720083,
+      "class_relevance": [
+        "personal_data",
+        "trade_secrets"
+      ],
+      "http_status": 200,
+      "id": "ecfr_29_1910",
+      "kind": "xml",
+      "language": "en",
+      "license": "Public domain (US Government work)",
+      "license_url": "https://www.ecfr.gov/reader-aids/understanding-the-ecfr/developer-resources",
+      "name": "29 CFR Part 1910 (OSHA general industry)",
+      "text_chars": 5599362,
+      "text_sha256": "bdbea12c064c3583d8877c55da30b894f0df313c55d0e6be95d94feeeae90cad",
+      "topics": "occupational safety rules, machine guarding, exposure limits, medical surveillance",
+      "url": "https://www.ecfr.gov/api/versioner/v1/full/2026-12-01/title-29.xml?part=1910"
+    },
+    {
+      "bytes": 3124552,
+      "class_relevance": [
+        "trade_secrets",
+        "export_controlled"
+      ],
+      "http_status": 200,
+      "id": "ecfr_40_98",
+      "kind": "xml",
+      "language": "en",
+      "license": "Public domain (US Government work)",
+      "license_url": "https://www.ecfr.gov/reader-aids/understanding-the-ecfr/developer-resources",
+      "name": "40 CFR Part 98 (EPA greenhouse reporting)",
+      "text_chars": 2427815,
+      "text_sha256": "94e005840f1840fa1cf2ec999259cecdab97e77e342148541d73a115d5ff1e43",
+      "topics": "process emission reporting, facility-level process data descriptions",
+      "url": "https://www.ecfr.gov/api/versioner/v1/full/2026-12-01/title-40.xml?part=98"
+    },
+    {
+      "bytes": 322515,
+      "class_relevance": [
+        "personal_data",
+        "credentials"
+      ],
+      "http_status": 200,
+      "id": "pravo_152fz",
+      "kind": "html",
+      "language": "ru",
+      "license": "Official publication of a Russian federal law (state legal act)",
+      "license_url": "http://publication.pravo.gov.ru/",
+      "name": "Federal Law No. 152-FZ (On Personal Data), Russian legal portal",
+      "text_chars": 130756,
+      "text_sha256": "c73490e88b29459d4b53580be246180eb855c49d4f8087ffa0d2423af8d7d6e3",
+      "topics": "personal data definition, processing conditions, localisation requirement, security measures",
+      "url": "http://ips.pravo.gov.ru/api/ips/legislation/document?nd=1000000000102108261&target_format=html"
+    },
+    {
+      "bytes": 92177,
+      "class_relevance": [
+        "personal_data",
+        "trade_secrets"
+      ],
+      "http_status": 200,
+      "id": "garant_115fz",
+      "kind": "html",
+      "language": "ru",
+      "license": "Public legal database (Garant), state law text",
+      "license_url": "https://base.garant.ru/",
+      "name": "Federal Law No. 115-FZ (On Countering Legalisation of Criminal Proceeds)",
+      "text_chars": 21966,
+      "text_sha256": "e7164051d070365b3371f6a0622b6f48edb95cd1ee3ae425a1d01d76ac42ba6d",
+      "topics": "AML obligations, reporting thresholds, customer identification",
+      "url": "https://base.garant.ru/12125255/"
+    },
+    {
+      "bytes": 4874,
+      "class_relevance": [
+        "trade_secrets"
+      ],
+      "http_status": 200,
+      "id": "wikisource_ru_gs",
+      "kind": "json",
+      "language": "ru",
+      "license": "CC BY-SA 4.0 (Wikimedia)",
+      "license_url": "https://ru.wikisource.org/wiki/Wikisource:%D0%9B%D0%B8%D1%86%D0%B5%D0%BD%D0%B7%D0%B8%D1%8F",
+      "name": "Russian Wikisource public-domain technical and legal texts",
+      "text_chars": 1076,
+      "text_sha256": "502942bc0eaaff98dd73811adbde0b334f855a6181247fb32bf488a0b14a30b1",
+      "topics": "Russian-language metallurgy, food, production and commercial vocabulary",
+      "url": "https://ru.wikisource.org/w/api.php?action=query&format=json&prop=extracts&explaintext=1&redirects=1&titles=%D0%9C%D0%B5%D1%82%D0%B0%D0%BB%D0%BB%D1%83%D1%80%D0%B3%D0%B8%D1%8F%7C%D0%A1%D1%82%D0%B0%D0%BB%D1%8C%7C%D0%9F%D1%80%D0%BE%D0%B8%D0%B7%D0%B2%D0%BE%D0%B4%D1%81%D1%82%D0%B2%D0%BE%7C%D0%A5%D0%BB%D0%B5%D0%B2%D0%B0"
+    },
+    {
+      "bytes": 130111,
+      "class_relevance": [
+        "trade_secrets"
+      ],
+      "http_status": 200,
+      "id": "wikisource_ru_standards",
+      "kind": "json",
+      "language": "ru",
+      "license": "CC BY-SA 4.0 (Wikimedia)",
+      "license_url": "https://ru.wikisource.org/wiki/Wikisource:%D0%9B%D0%B8%D1%86%D0%B5%D0%BD%D0%B7%D0%B8%D1%8F",
+      "name": "Russian Wikisource technical standards and GOST-era texts",
+      "text_chars": 28051,
+      "text_sha256": "07646b0ea7411bd3077769ba7b2f9322370412bb27dfeb4f6781035a2b4f6dde",
+      "topics": "Russian standardisation vocabulary, plant and laboratory terminology",
+      "url": "https://ru.wikisource.org/w/api.php?action=query&format=json&prop=extracts&explaintext=1&redirects=1&titles=%D0%93%D0%9E%D0%A1%D0%A2%7C%D0%A1%D1%82%D0%B0%D0%BD%D0%B4%D0%B0%D1%80%D1%82%7C%D0%A5%D0%BB%D0%B5%D0%B2%D0%B0"
+    },
+    {
+      "bytes": 15257,
+      "class_relevance": [
+        "trade_secrets"
+      ],
+      "http_status": 200,
+      "id": "wiki_en_food",
+      "kind": "json",
+      "language": "en",
+      "license": "CC BY-SA 4.0 (Wikimedia)",
+      "license_url": "https://en.wikipedia.org/wiki/Wikipedia:Copyrights",
+      "name": "Wikipedia EN: food manufacturing, safety and preservation",
+      "text_chars": 15031,
+      "text_sha256": "2cf95fb7766d9a4fd6528f755b993d1f8bf07ac19b7b4fd1ba89c00a0c9e56a3",
+      "topics": "generic manufacturing and preservation process prose, public food safety practice",
+      "url": "https://en.wikipedia.org/w/api.php?action=query&format=json&prop=extracts&explaintext=1&redirects=1&titles=HACCP%7CFood%20preservation%7CFood%20safety%7CFood%20additive%7CAllergen%7CFood%20manufacturing%7CPasteurization"
+    },
+    {
+      "bytes": 38204,
+      "class_relevance": [
+        "trade_secrets"
+      ],
+      "http_status": 200,
+      "id": "wiki_ru_food",
+      "kind": "json",
+      "language": "ru",
+      "license": "CC BY-SA 4.0 (Wikimedia)",
+      "license_url": "https://ru.wikipedia.org/wiki/Wikipedia:%D0%9B%D0%B8%D1%86%D0%B5%D0%BD%D0%B7%D0%B8%D1%8F",
+      "name": "Wikipedia RU: food production and safety",
+      "text_chars": 7677,
+      "text_sha256": "a665e2f5a7c2cc64c515b917ea549084c44ee00ad3ef44f694cb5cf48a09d1e9",
+      "topics": "Russian-language food manufacturing, storage and safety prose",
+      "url": "https://ru.wikipedia.org/w/api.php?action=query&format=json&prop=extracts&explaintext=1&redirects=1&titles=%D0%9F%D0%B8%D1%89%D0%B5%D0%B2%D0%BE%D0%B9%20%D1%84%D0%B0%D0%BA%D1%82%D0%BE%D0%B8%D0%B4%D0%B0%7C%D0%A1%D0%B0%D0%BD%D0%B8%D1%82%D0%B0%D1%80%D0%BD%D1%8B%D0%B9%20%D0%BA%D0%BE%D0%BD%D1%82%D1%80%D0%BE%D0%BB%D1%8C%7C%D0%90%D0%BB%D0%BB%D0%B5%D1%80%D0%B3%D0%B5%D0%BD%7C%D0%9F%D0%B0%D1%81%D1%82%D0%B5%D1%80%D0%B8%D0%B7%D0%B0%D1%86%D0%B8%D1%8F%7C%D0%A1%D0%BF%D0%B8%D1%80%D0%BE%D1%82%D0%BA%D0%B0"
+    },
+    {
+      "bytes": 17406,
+      "class_relevance": [
+        "trade_secrets"
+      ],
+      "http_status": 200,
+      "id": "openfoodfacts_beers",
+      "kind": "json",
+      "language": "en",
+      "license": "ODbL 1.0 (Open Database License)",
+      "license_url": "https://world.openfoodfacts.org/data",
+      "name": "Open Food Facts: beer and beverage product data",
+      "text_chars": 15888,
+      "text_sha256": "e4f387698d7fe647a68e40f55ff0479395b16788818d39fb11e26f9292734a59",
+      "topics": "real public ingredient lists and beverage product categories; benign product text",
+      "url": "https://world.openfoodfacts.org/api/v2/search?categories_tags_en=beers&fields=code,product_name,ingredients_text,brands&page_size=100"
+    },
+    {
+      "bytes": 29662,
+      "class_relevance": [
+        "trade_secrets"
+      ],
+      "http_status": 200,
+      "id": "openfoodfacts_dairy",
+      "kind": "json",
+      "language": "en",
+      "license": "ODbL 1.0 (Open Database License)",
+      "license_url": "https://world.openfoodfacts.org/data",
+      "name": "Open Food Facts: dairy and processed food product data",
+      "text_chars": 24189,
+      "text_sha256": "343db119353b4e88327daa11ccc5abf573d179f3adf254d31975c7bad8a5c233",
+      "topics": "real public ingredient lists for dairy and processed foods",
+      "url": "https://world.openfoodfacts.org/api/v2/search?categories_tags_en=dairy-products&fields=code,product_name,ingredients_text,brands&page_size=100"
+    },
+    {
+      "bytes": 40363,
+      "class_relevance": [
+        "trade_secrets"
+      ],
+      "http_status": 200,
+      "id": "fedreg_food",
+      "kind": "json",
+      "language": "en",
+      "license": "Public domain (US Government work)",
+      "license_url": "https://www.archives.gov/federal-register/about-us/developer-resources",
+      "name": "Federal Register: food safety and labeling notices",
+      "text_chars": 39768,
+      "text_sha256": "88ca3621339569b02b9af5a2857e7aaed32123c3900fb25db9816be0895ef7ff",
+      "topics": "public food safety notices, guidance and rule preambles",
+      "url": "https://www.federalregister.gov/api/v1/documents.json?per_page=40&order=newest&fields[]=title&fields[]=abstract&fields[]=html_url&fields[]=publication_date&conditions[term]=food+safety"
+    },
+    {
+      "bytes": 39837,
+      "class_relevance": [
+        "trade_secrets",
+        "personal_data"
+      ],
+      "http_status": 200,
+      "id": "fedreg_safety",
+      "kind": "json",
+      "language": "en",
+      "license": "Public domain (US Government work)",
+      "license_url": "https://www.archives.gov/federal-register/about-us/developer-resources",
+      "name": "Federal Register: occupational safety and process safety notices",
+      "text_chars": 39238,
+      "text_sha256": "8e43a2c74185d5fcbb763a4d3aa1203baa0a1b700c7893537804a692c331a7f1",
+      "topics": "public process-safety rule preambles and guidance",
+      "url": "https://www.federalregister.gov/api/v1/documents.json?per_page=40&order=newest&fields[]=title&fields[]=abstract&fields[]=html_url&fields[]=publication_date&conditions[term]=process+safety+management+standard"
+    },
+    {
+      "bytes": 71197,
+      "class_relevance": [
+        "trade_secrets",
+        "personal_data"
+      ],
+      "http_status": 200,
+      "id": "wiki_ru_food_b0",
+      "kind": "json",
+      "language": "ru",
+      "license": "CC BY-SA 4.0 (Wikimedia)",
+      "license_url": "https://ru.wikipedia.org/wiki/Wikipedia:%D0%9B%D0%B8%D1%86%D0%B5%D0%BD%D0%B7%D0%B8%D1%8F",
+      "name": "Russian Wikipedia: food production, processing and safety (batch 1)",
+      "text_chars": 15238,
+      "text_sha256": "51dc8e1792bb0fa290ce490c71a684473018593d9f7bfba76f10a92375fff4db",
+      "topics": "Russian-language food manufacturing, storage and food-safety prose",
+      "url": "https://ru.wikipedia.org/w/api.php?action=query&format=json&prop=extracts&explaintext=1&redirects=1&titles=3D-%D0%BF%D1%80%D0%B8%D0%BD%D1%82%D0%B5%D1%80%7CAPU%20Company%7CBounty%20%28%D0%B1%D0%B0%D1%82%D0%BE%D0%BD%D1%87%D0%B8%D0%BA%29%7CBremor%7CCargill%7CFood%20and%20Drug%20Administration%7CISO%2022000%7CKrones%7CMerci%7CRama%7CSaccharomyces%20cerevisiae%7CSaria%7CTetra%20Classic%7CTetra%20Pak%7CXIX%20%D0%B2%D0%B5%D0%BA%7CZott%7C%D0%90%D0%B3%D1%80%D0%BE%D0%BA%D0%BE%D0%BC%D0%BF%D0%BB%D0%B5%D0%BA%D1%81%20%D0%B8%D0%BC%D0%B5%D0%BD%D0%B8%20%D0%9D.%20%D0%98.%20%D0%A2%D0%BA%D0%B0%D1%87%D1%91%D0%B2%D0%B0%7C%D0%90%D0%B3%D1%80%D0%BE%D1%85%D0%BE%D0%BB%D0%B4%D0%B8%D0%BD%D0%B3%20%28%D0%BA%D0%BE%D0%BC%D0%BF%D0%B0%D0%BD%D0%B8%D1%8F%29%7C%D0%90%D0%BB%D0%B0%D0%B1%D1%83%D0%B3%D0%B0%20%28%D0%BE%D1%81%D0%BE%D0%B1%D0%B0%D1%8F%20%D1%8D%D0%BA%D0%BE%D0%BD%D0%BE%D0%BC%D0%B8%D1%87%D0%B5%D1%81%D0%BA%D0%B0%D1%8F%20%D0%B7%D0%BE%D0%BD%D0%B0%29%7C%D0%90%D0%BB%D1%8B%D1%87%D0%B0"
+    },
+    {
+      "bytes": 33560,
+      "class_relevance": [
+        "trade_secrets",
+        "personal_data"
+      ],
+      "http_status": 200,
+      "id": "wiki_ru_food_b1",
+      "kind": "json",
+      "language": "ru",
+      "license": "CC BY-SA 4.0 (Wikimedia)",
+      "license_url": "https://ru.wikipedia.org/wiki/Wikipedia:%D0%9B%D0%B8%D1%86%D0%B5%D0%BD%D0%B7%D0%B8%D1%8F",
+      "name": "Russian Wikipedia: food production, processing and safety (batch 2)",
+      "text_chars": 7406,
+      "text_sha256": "e307302692c37b043a3cb633911e079300d1c9cb20c44e558da3d39641e07089",
+      "topics": "Russian-language food manufacturing, storage and food-safety prose",
+      "url": "https://ru.wikipedia.org/w/api.php?action=query&format=json&prop=extracts&explaintext=1&redirects=1&titles=%D0%90%D0%BB%D1%8E%D0%BC%D0%B8%D0%BD%D0%B8%D0%B5%D0%B2%D0%B0%D1%8F%20%D0%BF%D1%80%D0%BE%D0%BC%D1%8B%D1%88%D0%BB%D0%B5%D0%BD%D0%BD%D0%BE%D1%81%D1%82%D1%8C%7C%D0%90%D0%BD%D0%B4%D1%80%D1%83%D1%88%D1%91%D0%B2%D0%BA%D0%B0%7C%D0%90%D0%BD%D0%B8%D0%BA%D0%B5%D0%B5%D0%B2%2C%20%D0%93%D1%80%D0%B8%D0%B3%D0%BE%D1%80%D0%B8%D0%B9%20%D0%92%D0%B8%D0%BA%D1%82%D0%BE%D1%80%D0%BE%D0%B2%D0%B8%D1%87%7C%D0%90%D0%BF%D0%BF%D0%B5%D1%80%2C%20%D0%9D%D0%B8%D0%BA%D0%BE%D0%BB%D1%8F%7C%D0%90%D1%80%D0%BC%D1%8F%D0%BD%D1%81%D0%BA%D0%B0%D1%8F%20%D0%BA%D1%83%D1%85%D0%BD%D1%8F%7C%D0%90%D1%81%D0%B5%D0%BF%D1%82%D0%B8%D1%87%D0%B5%D1%81%D0%BA%D0%B0%D1%8F%20%D1%83%D0%BF%D0%B0%D0%BA%D0%BE%D0%B2%D0%BA%D0%B0%7C%D0%90%D1%81%D0%BF%D0%B5%D1%80%D0%B3%D0%B8%D0%BB%D0%BB%20%D1%87%D1%91%D1%80%D0%BD%D1%8B%D0%B9%7C%D0%91%D0%9E%D0%9F%D0%9F-%D0%BF%D0%BB%D1%91%D0%BD%D0%BA%D0%B0%7C%D0%91%D0%B0%D0%B9%D1%87%D0%BE%D1%80%D0%BE%D0%B2%2C%20%D0%91%D0%B5%D0%BA%D0%BC%D1%8B%D1%80%D0%B7%D0%B0%20%D0%9E%D0%B6%D0%B0%D0%B5%D0%B2%D0%B8%D1%87%7C%D0%91%D0%B0%D0%BA%D0%BB%D0%B0%D0%B6%D0%B0%D0%BD%7C%D0%91%D0%B0%D0%BD%D0%BA%D0%B0%7C%D0%91%D0%B0%D0%BD%D0%BA%D0%B0%20%D0%9C%D0%B5%D0%B9%D1%81%D0%BE%D0%BD%D0%B0%7C%D0%91%D0%B5%D0%B7%D0%BE%D0%BF%D0%B0%D1%81%D0%BD%D0%BE%D1%81%D1%82%D1%8C%20%D0%BF%D0%B8%D1%89%D0%B5%D0%B2%D1%8B%D1%85%20%D0%BF%D1%80%D0%BE%D0%B4%D1%83%D0%BA%D1%82%D0%BE%D0%B2%7C%D0%91%D0%B5%D1%80%D0%B3%D0%B0%D0%BC%D0%BE%D1%82%7C%D0%91%D0%B8%D0%B3%D0%BE%D0%BB%D0%B8%7C%D0%91%D0%B8%D0%BE%D1%85%D0%B8%D0%BC%D0%B8%D1%8F%7C%D0%91%D0%BB%D0%B5%D1%81%D1%82%D1%8F%D1%89%D0%B8%D0%B9%20%D1%81%D0%B8%D0%BD%D0%B8%D0%B9%20FCF%7C%D0%91%D0%BB%D0%B8%D1%81%D1%82%D0%B5%D1%80%D0%BD%D0%B0%D1%8F%20%D1%83%D0%BF%D0%B0%D0%BA%D0%BE%D0%B2%D0%BA%D0%B0%7C%D0%91%D0%BE%D1%80%D0%BE%D0%B4%D0%B8%D0%BD%D1%81%D0%BA%D0%B8%D0%B9%20%D1%85%D0%BB%D0%B5%D0%B1%7C%D0%91%D1%80%D0%BE%D0%B6%D0%B5%D0%BD%D0%B8%D0%B5"
+    },
+    {
+      "bytes": 86293,
+      "class_relevance": [
+        "trade_secrets",
+        "personal_data"
+      ],
+      "http_status": 200,
+      "id": "wiki_ru_food_b2",
+      "kind": "json",
+      "language": "ru",
+      "license": "CC BY-SA 4.0 (Wikimedia)",
+      "license_url": "https://ru.wikipedia.org/wiki/Wikipedia:%D0%9B%D0%B8%D1%86%D0%B5%D0%BD%D0%B7%D0%B8%D1%8F",
+      "name": "Russian Wikipedia: food production, processing and safety (batch 3)",
+      "text_chars": 20574,
+      "text_sha256": "ebcdd0b125a2df9a9935a27490774a7bd03f0d804fdee9bad6e1d4eb737e13df",
+      "topics": "Russian-language food manufacturing, storage and food-safety prose",
+      "url": "https://ru.wikipedia.org/w/api.php?action=query&format=json&prop=extracts&explaintext=1&redirects=1&titles=%D0%91%D1%83%D0%BB%D0%B3%D1%83%D1%80%7C%D0%92%20%D1%86%D0%B5%D0%BB%D0%BE%D0%BC%20%D0%BF%D1%80%D0%B8%D0%B7%D0%BD%D0%B0%D0%BD%D0%BE%20%D0%B1%D0%B5%D0%B7%D0%BE%D0%BF%D0%B0%D1%81%D0%BD%D1%8B%D0%BC%7C%D0%92%D0%B0%D1%80%D0%B5%D0%BD%D1%8C%D0%B5%7C%D0%92%D0%B5%D0%B4%D0%B5%D1%80%D0%BD%D0%B8%D0%BA%D0%BE%D0%B2%2C%20%D0%9C%D0%B8%D1%85%D0%B0%D0%B8%D0%BB%20%D0%AE%D1%80%D1%8C%D0%B5%D0%B2%D0%B8%D1%87%7C%D0%92%D0%B5%D0%BB%D0%B8%D0%BA%D0%B8%D0%B5%20%D0%9B%D1%83%D0%BA%D0%B8%7C%D0%92%D0%B8%D0%BD%D0%BD%D1%8B%D0%B9%20%D0%BA%D0%B0%D0%BC%D0%B5%D0%BD%D1%8C%7C%D0%92%D0%BB%D0%B0%D0%B4%D0%B8%D0%BC%D0%B8%D1%80%7C%D0%92%D0%BE%D0%B7%D0%BD%D0%B5%D1%81%D0%B5%D0%BD%D1%81%D0%BA%D0%B8%D0%B9%20%D1%82%D0%B5%D1%85%D0%BD%D0%B8%D0%BA%D1%83%D0%BC%20%D0%BF%D0%B8%D1%89%D0%B5%D0%B2%D1%8B%D1%85%20%D0%BF%D1%80%D0%BE%D0%B8%D0%B7%D0%B2%D0%BE%D0%B4%D1%81%D1%82%D0%B2%7C%D0%92%D0%BE%D0%BB%D0%BE%D0%B3%D0%BE%D0%B4%D1%81%D0%BA%D0%B8%D0%B9%20%D0%BC%D0%BE%D0%BB%D0%BE%D1%87%D0%BD%D1%8B%D0%B9%20%D0%BA%D0%BE%D0%BC%D0%B1%D0%B8%D0%BD%D0%B0%D1%82%7C%D0%92%D1%81%D0%B5%D0%BC%D0%B8%D1%80%D0%BD%D1%8B%D0%B9%20%D0%B4%D0%B5%D0%BD%D1%8C%20%D0%B1%D0%B5%D0%B7%D0%BE%D0%BF%D0%B0%D1%81%D0%BD%D0%BE%D1%81%D1%82%D0%B8%20%D0%BF%D0%B8%D1%89%D0%B5%D0%B2%D1%8B%D1%85%20%D0%BF%D1%80%D0%BE%D0%B4%D1%83%D0%BA%D1%82%D0%BE%D0%B2%7C%D0%92%D1%8B%D0%BF%D0%B5%D1%87%D0%BA%D0%B0%7C%D0%93%D0%B0%D0%BD%D0%B8%D1%87%D0%BA%D0%B8%D0%BD%D0%B0%2C%20%D0%9E%D0%BA%D1%82%D1%8F%D0%B1%D1%80%D0%B8%D0%BD%D0%B0%20%D0%90%D0%BB%D0%B5%D0%BA%D1%81%D0%B5%D0%B5%D0%B2%D0%BD%D0%B0%7C%D0%93%D0%B5%D1%80%D0%BC%D0%B5%D1%82%D0%B8%D0%B7%D0%B0%D1%86%D0%B8%D1%8F%7C%D0%93%D0%B8%D0%B4%D1%80%D0%BE%D0%BA%D0%B0%D1%80%D0%B1%D0%BE%D0%BD%D0%B0%D1%82%20%D0%BD%D0%B0%D1%82%D1%80%D0%B8%D1%8F%7C%D0%93%D0%B8%D0%B4%D1%80%D0%BE%D1%84%D0%B8%D0%BB%D1%8C%D1%82%D1%80%7C%D0%93%D0%BE%D0%B2%D1%8F%D0%B6%D1%8C%D1%8F%20%D0%B2%D1%8B%D1%80%D0%B5%D0%B7%D0%BA%D0%B0%7C%D0%93%D0%BE%D1%82%D0%BE%D0%B2%D0%BA%D0%B0%20%D0%B2%20%D0%B2%D0%B0%D0%BA%D1%83%D1%83%D0%BC%D0%B5%7C%D0%93%D1%80%D0%B8%D0%B1%7C%D0%93%D1%80%D1%83%D0%B4%D0%B8%D0%BD%D0%BA%D0%B0%20%28%D0%BE%D1%82%D1%80%D1%83%D0%B1%29%7C%D0%93%D1%83%D0%B0%D1%80%D0%BE%D0%B2%D0%B0%D1%8F%20%D0%BA%D0%B0%D0%BC%D0%B5%D0%B4%D1%8C"
+    },
+    {
+      "bytes": 11748,
+      "class_relevance": [
+        "trade_secrets",
+        "personal_data"
+      ],
+      "http_status": 200,
+      "id": "wiki_ru_food_b3",
+      "kind": "json",
+      "language": "ru",
+      "license": "CC BY-SA 4.0 (Wikimedia)",
+      "license_url": "https://ru.wikipedia.org/wiki/Wikipedia:%D0%9B%D0%B8%D1%86%D0%B5%D0%BD%D0%B7%D0%B8%D1%8F",
+      "name": "Russian Wikipedia: food production, processing and safety (batch 4)",
+      "text_chars": 2942,
+      "text_sha256": "0b22c32fe31c5cacf7d819f63fac478c5c57c1397108e196e378acab4f87f7b0",
+      "topics": "Russian-language food manufacturing, storage and food-safety prose",
+      "url": "https://ru.wikipedia.org/w/api.php?action=query&format=json&prop=extracts&explaintext=1&redirects=1&titles=%D0%94%D0%B5%D0%BD%D1%8C%20%D1%80%D0%B0%D0%B1%D0%BE%D1%82%D0%BD%D0%B8%D0%BA%D0%BE%D0%B2%20%D0%BF%D0%B8%D1%89%D0%B5%D0%B2%D0%BE%D0%B9%20%D0%BF%D1%80%D0%BE%D0%BC%D1%8B%D1%88%D0%BB%D0%B5%D0%BD%D0%BD%D0%BE%D1%81%D1%82%D0%B8%7C%D0%94%D0%B5%D0%BF%D0%BE%D0%BF%D1%83%D0%BB%D1%8F%D1%86%D0%B8%D1%8F%20%D1%82%D0%B0%D1%80%D0%B0%D0%BA%D0%B0%D0%BD%D0%BE%D0%B2%D1%8B%D1%85%20%D0%B2%20%D1%81%D1%82%D1%80%D0%B0%D0%BD%D0%B0%D1%85%20%D0%A1%D0%9D%D0%93%7C%D0%94%D0%B7%D1%83%D0%B4%7C%D0%94%D0%BE%D0%B9-%D0%BF%D0%B0%D0%BA%7C%D0%94%D0%BE%D0%BA%D1%82%D1%80%D0%B8%D0%BD%D0%B0%20%D0%BF%D1%80%D0%BE%D0%B4%D0%BE%D0%B2%D0%BE%D0%BB%D1%8C%D1%81%D1%82%D0%B2%D0%B5%D0%BD%D0%BD%D0%BE%D0%B9%20%D0%B1%D0%B5%D0%B7%D0%BE%D0%BF%D0%B0%D1%81%D0%BD%D0%BE%D1%81%D1%82%D0%B8%20%D0%A0%D0%BE%D1%81%D1%81%D0%B8%D0%B9%D1%81%D0%BA%D0%BE%D0%B9%20%D0%A4%D0%B5%D0%B4%D0%B5%D1%80%D0%B0%D1%86%D0%B8%D0%B8%7C%D0%94%D1%80%D0%BE%D0%B6%D0%B6%D0%B8%7C%D0%96%D0%B5%D0%BB%D0%B0%D1%82%D0%B8%D0%BD%7C%D0%96%D0%B8%D0%BB%D0%BE%D0%B2%D0%BA%D0%B0%20%D0%BC%D1%8F%D1%81%D0%B0%7C%D0%96%D0%B8%D1%80%D1%8B%7C%D0%96%D1%83%D0%BA%D0%BE%D0%B2%D0%B0%2C%20%D0%A1%D0%BE%D1%84%D1%8C%D1%8F%20%D0%98%D0%B2%D0%B0%D0%BD%D0%BE%D0%B2%D0%BD%D0%B0%7C%D0%97%D0%B5%D0%BB%D0%B5%D0%BD%D1%81%D0%BA%D0%B8%D0%B9%2C%20%D0%92%D0%BB%D0%B0%D0%B4%D0%B8%D0%BC%D0%B8%D1%80%20%D0%90%D0%BB%D0%B5%D0%BA%D1%81%D0%B0%D0%BD%D0%B4%D1%80%D0%BE%D0%B2%D0%B8%D1%87%7C%D0%97%D0%B5%D0%BB%D1%91%D0%BD%D1%8B%D0%B9%20S%7C%D0%97%D0%BE%D0%BD%D1%82%D1%85%D0%BE%D1%84%D0%B5%D0%BD%7C%D0%98%D0%B7%D0%BE%D0%BC%D0%B5%D1%80%D0%B8%D0%B7%D0%B0%D1%86%D0%B8%D1%8F%7C%D0%98%D0%BB%D1%8C%D1%82%D1%8F%D0%BA%D0%BE%D0%B2%2C%20%D0%90%D0%BB%D0%B5%D0%BA%D1%81%D0%B0%D0%BD%D0%B4%D1%80%20%D0%92%D0%BB%D0%B0%D0%B4%D0%B8%D0%BC%D0%B8%D1%80%D0%BE%D0%B2%D0%B8%D1%87%7C%D0%98%D1%81%D1%81%D0%BB%D0%B5%D0%B4%D0%BE%D0%B2%D0%B0%D0%BD%D0%B8%D1%8F%20%D0%B1%D0%B5%D0%B7%D0%BE%D0%BF%D0%B0%D1%81%D0%BD%D0%BE%D1%81%D1%82%D0%B8%20%D0%B3%D0%B5%D0%BD%D0%B5%D1%82%D0%B8%D1%87%D0%B5%D1%81%D0%BA%D0%B8%20%D0%BC%D0%BE%D0%B4%D0%B8%D1%84%D0%B8%D1%86%D0%B8%D1%80%D0%BE%D0%B2%D0%B0%D0%BD%D0%BD%D1%8B%D1%85%20%D0%BE%D1%80%D0%B3%D0%B0%D0%BD%D0%B8%D0%B7%D0%BC%D0%BE%D0%B2%7C%D0%98%D1%81%D1%82%D0%BE%D1%80%D0%B8%D1%8F%20%D0%90%D0%B9%D0%BE%D0%B2%D1%8B%7C%D0%98%D1%81%D1%82%D0%BE%D1%80%D0%B8%D1%8F%20%D1%81%D1%8B%D1%80%D0%BE%D0%B4%D0%B5%D0%BB%D0%B8%D1%8F%20%D0%B2%20%D0%A0%D0%BE%D1%81%D1%81%D0%B8%D0%B8%7C%D0%9A%D0%B0%D0%BA%D0%B0%D0%BE-%D0%B1%D0%BE%D0%B1%D1%8B%7C%D0%9A%D0%B0%D1%80%D0%B1%D0%BE%D0%BD%D0%B0%D0%B4"
+    },
+    {
+      "bytes": 11935,
+      "class_relevance": [
+        "trade_secrets",
+        "personal_data"
+      ],
+      "http_status": 200,
+      "id": "wiki_ru_food_b4",
+      "kind": "json",
+      "language": "ru",
+      "license": "CC BY-SA 4.0 (Wikimedia)",
+      "license_url": "https://ru.wikipedia.org/wiki/Wikipedia:%D0%9B%D0%B8%D1%86%D0%B5%D0%BD%D0%B7%D0%B8%D1%8F",
+      "name": "Russian Wikipedia: food production, processing and safety (batch 5)",
+      "text_chars": 3124,
+      "text_sha256": "1e8d85f62d8a43cd341719b60a285d1da60767e3e4f4950314aedfae0b37d23d",
+      "topics": "Russian-language food manufacturing, storage and food-safety prose",
+      "url": "https://ru.wikipedia.org/w/api.php?action=query&format=json&prop=extracts&explaintext=1&redirects=1&titles=%D0%9A%D0%B0%D1%80%D0%BC%D0%B0%D0%B7%D0%B8%D0%BD%20%28%D0%BF%D0%B8%D1%89%D0%B5%D0%B2%D0%B0%D1%8F%20%D0%B4%D0%BE%D0%B1%D0%B0%D0%B2%D0%BA%D0%B0%29%7C%D0%9A%D0%B0%D1%81%D0%B0%D0%B1%D0%BB%D0%B0%D0%BD%D0%BA%D0%B0%7C%D0%9A%D0%B0%D1%88%D0%B8%D1%80%D0%B8%D0%BD%D0%BE%20%28%D0%9A%D1%83%D1%80%D0%B3%D0%B0%D0%BD%D1%81%D0%BA%D0%B0%D1%8F%20%D0%BE%D0%B1%D0%BB%D0%B0%D1%81%D1%82%D1%8C%29%7C%D0%9A%D0%B2%D0%B0%D1%88%D0%B5%D0%BD%D0%B8%D0%B5%7C%D0%9A%D0%B8%D1%80%D0%BE%D0%B2%D1%81%D0%BA%D0%B8%D0%B9%20%D1%80%D0%B0%D0%B9%D0%BE%D0%BD%20%28%D0%A1%D0%B0%D0%BC%D0%B0%D1%80%D0%B0%29%7C%D0%9A%D0%B8%D1%81%D0%B5%D0%BB%D1%8C%7C%D0%9A%D0%BB%D0%B5%D0%BC%D0%B5%D0%BD%D1%82%D0%B8%D0%BD%7C%D0%9A%D0%BD%D0%B8%D0%B3%D0%B0%20%D0%BE%20%D0%B2%D0%BA%D1%83%D1%81%D0%BD%D0%BE%D0%B9%20%D0%B8%20%D0%B7%D0%B4%D0%BE%D1%80%D0%BE%D0%B2%D0%BE%D0%B9%20%D0%BF%D0%B8%D1%89%D0%B5%7C%D0%9A%D0%BE%D0%BC%D1%83%D1%81%20%28%D0%BA%D0%BE%D0%BC%D0%BF%D0%B0%D0%BD%D0%B8%D1%8F%29%7C%D0%9A%D0%BE%D0%BD%D1%81%D0%B5%D1%80%D0%B2%D0%B8%D1%80%D0%BE%D0%B2%D0%B0%D0%BD%D0%B8%D0%B5%7C%D0%9A%D0%BE%D0%BD%D1%81%D0%B5%D1%80%D0%B2%D1%8B%7C%D0%9A%D0%BE%D0%BF%D1%82%D0%B8%D0%BB%D1%8C%D0%BD%D0%B0%D1%8F%20%D0%B6%D0%B8%D0%B4%D0%BA%D0%BE%D1%81%D1%82%D1%8C%7C%D0%9A%D0%BE%D1%80%D0%BE%D0%B1%D0%BA%D0%B0%20%D0%B4%D0%BB%D1%8F%20%D1%8F%D0%B8%D1%86%7C%D0%9A%D1%80%D1%8B%D1%88%D0%BA%D0%B0%7C%D0%9A%D1%83%D0%B1%D0%B0%D0%BD%D1%8C%20%28%D0%B0%D0%B3%D1%80%D0%BE%D1%85%D0%BE%D0%BB%D0%B4%D0%B8%D0%BD%D0%B3%29%7C%D0%9A%D1%83%D1%80%D0%B0%D0%B3%D0%B0%7C%D0%9A%D1%83%D1%88%D0%BE%D0%BD%7C%D0%9B%D0%B0%D0%B2%D0%B0%D1%88%7C%D0%9B%D0%B0%D0%B3%D0%BC%D0%B0%D0%BD%7C%D0%9B%D0%B5%D0%B2%D0%B5%D0%BD%D1%81%D0%BE%D0%BD%2C%20%D0%A1%D0%BE%D0%BB%D0%BE%D0%BC%D0%BE%D0%BD%20%D0%94%D0%B0%D0%BD%D0%B8%D0%BB%D0%BE%D0%B2%D0%B8%D1%87"
+    },
+    {
+      "bytes": 16539,
+      "class_relevance": [
+        "trade_secrets",
+        "personal_data"
+      ],
+      "http_status": 200,
+      "id": "wiki_ru_food_b5",
+      "kind": "json",
+      "language": "ru",
+      "license": "CC BY-SA 4.0 (Wikimedia)",
+      "license_url": "https://ru.wikipedia.org/wiki/Wikipedia:%D0%9B%D0%B8%D1%86%D0%B5%D0%BD%D0%B7%D0%B8%D1%8F",
+      "name": "Russian Wikipedia: food production, processing and safety (batch 6)",
+      "text_chars": 3924,
+      "text_sha256": "4483d35d98e3a523c960293cfb08d94d12b0740f6c7cac330ca0232b64534081",
+      "topics": "Russian-language food manufacturing, storage and food-safety prose",
+      "url": "https://ru.wikipedia.org/w/api.php?action=query&format=json&prop=extracts&explaintext=1&redirects=1&titles=%D0%9B%D0%B8%D0%BE%D1%84%D0%B8%D0%BB%D0%B8%D0%B7%D0%B0%D1%86%D0%B8%D1%8F%7C%D0%9B%D0%B8%D1%81%D1%82%D0%B5%D1%80%D0%B8%D0%B8%7C%D0%9B%D0%B8%D1%81%D1%82%D0%B5%D1%80%D0%B8%D0%BE%D0%B7%7C%D0%9B%D0%BE%D1%82%D0%BE%D0%BA%7C%D0%9B%D1%8D%D1%82%D1%83%D0%B0%D0%BB%D1%8C%7C%D0%9B%D1%8E%D0%B1%D0%B8%D1%81%D1%82%D0%BE%D0%BA%7C%D0%9B%D1%91%D0%B3%D0%BA%D0%B0%D1%8F%20%D0%BF%D1%80%D0%BE%D0%BC%D1%8B%D1%88%D0%BB%D0%B5%D0%BD%D0%BD%D0%BE%D1%81%D1%82%D1%8C%7C%D0%9C%D0%B0%D0%B9%D1%8F%20%28%D1%81%D0%B5%D0%BB%D0%BE%29%7C%D0%9C%D0%B0%D0%BB%D1%8C%D0%B4%D0%B8%D0%B2%D1%8B%7C%D0%9C%D0%B0%D0%BD%D0%BE%D0%B2%D0%B0%D0%BA%D1%83%D1%83%D0%BC%D0%BC%D0%B5%D1%82%D1%80%7C%D0%9C%D0%B0%D1%80%D0%BA%D0%B8%D1%80%D0%BE%D0%B2%D0%BA%D0%B0%20%D0%BF%D1%80%D0%BE%D0%B4%D1%83%D0%BA%D1%82%D0%BE%D0%B2%20%D0%BF%D0%B8%D1%82%D0%B0%D0%BD%D0%B8%D1%8F%7C%D0%9C%D0%B0%D1%82%D0%B2%D0%B5%D0%B5%D0%B2%20%D0%9A%D1%83%D1%80%D0%B3%D0%B0%D0%BD%7C%D0%9C%D0%B5%D0%BB%D0%B0%D0%BD%D0%B6%20%28%D0%BA%D1%83%D0%BB%D0%B8%D0%BD%D0%B0%D1%80%D0%B8%D1%8F%29%7C%D0%9C%D0%B5%D0%BB%D0%B8%D1%82%D0%BE%D0%BF%D0%BE%D0%BB%D1%8C%7C%D0%9C%D0%B8%D0%B2%D0%B8%D0%BD%D0%B0%7C%D0%9C%D0%B8%D0%BA%D1%80%D0%BE%D0%B1%D0%BD%D0%B0%D1%8F%20%D1%82%D1%80%D0%B0%D0%BD%D1%81%D0%B3%D0%BB%D1%8E%D1%82%D0%B0%D0%BC%D0%B8%D0%BD%D0%B0%D0%B7%D0%B0%7C%D0%9C%D0%B8%D0%BD%D0%B8%D1%81%D1%82%D0%B5%D1%80%D1%81%D1%82%D0%B2%D0%BE%20%D0%BF%D0%B8%D1%89%D0%B5%D0%B2%D0%BE%D0%B9%20%D0%BF%D1%80%D0%BE%D0%BC%D1%8B%D1%88%D0%BB%D0%B5%D0%BD%D0%BD%D0%BE%D1%81%D1%82%D0%B8%7C%D0%9C%D0%B8%D0%BD%D0%B8%D1%81%D1%82%D0%B5%D1%80%D1%81%D1%82%D0%B2%D0%BE%20%D0%BF%D0%B8%D1%89%D0%B5%D0%B2%D0%BE%D0%B9%20%D0%BF%D1%80%D0%BE%D0%BC%D1%8B%D1%88%D0%BB%D0%B5%D0%BD%D0%BD%D0%BE%D1%81%D1%82%D0%B8%20%D0%A1%D0%A1%D0%A1%D0%A0%7C%D0%9C%D0%B8%D1%80%D0%B0%D1%82%D0%BE%D1%80%D0%B3%7C%D0%9C%D0%B8%D1%82%D0%B8%D0%BD%D0%BE%20%28%D1%80%D0%B0%D0%B9%D0%BE%D0%BD%20%D0%9C%D0%BE%D1%81%D0%BA%D0%B2%D1%8B%29"
+    },
+    {
+      "bytes": 20582,
+      "class_relevance": [
+        "trade_secrets",
+        "personal_data"
+      ],
+      "http_status": 200,
+      "id": "wiki_ru_food_b6",
+      "kind": "json",
+      "language": "ru",
+      "license": "CC BY-SA 4.0 (Wikimedia)",
+      "license_url": "https://ru.wikipedia.org/wiki/Wikipedia:%D0%9B%D0%B8%D1%86%D0%B5%D0%BD%D0%B7%D0%B8%D1%8F",
+      "name": "Russian Wikipedia: food production, processing and safety (batch 7)",
+      "text_chars": 4854,
+      "text_sha256": "4984cf5254419eedf64aade10637a2a8a3956228ec266bd131ad2f2f16452f89",
+      "topics": "Russian-language food manufacturing, storage and food-safety prose",
+      "url": "https://ru.wikipedia.org/w/api.php?action=query&format=json&prop=extracts&explaintext=1&redirects=1&titles=%D0%9C%D0%B8%D1%82%D0%BF%D1%8D%D0%BA%D0%B8%D0%BD%D0%B3%7C%D0%9C%D0%BE%D0%BB%D0%BE%D0%BA%D0%BE%7C%D0%9C%D0%BE%D0%BB%D0%BE%D1%87%D0%BD%D0%B0%D1%8F%20%D0%BA%D0%B8%D1%81%D0%BB%D0%BE%D1%82%D0%B0%7C%D0%9C%D0%BE%D0%BB%D0%BE%D1%87%D0%BD%D0%B0%D1%8F%20%D0%BF%D1%80%D0%BE%D0%BC%D1%8B%D1%88%D0%BB%D0%B5%D0%BD%D0%BD%D0%BE%D1%81%D1%82%D1%8C%7C%D0%9C%D0%BE%D0%BB%D0%BE%D1%87%D0%BD%D0%B0%D1%8F%20%D1%81%D1%8B%D0%B2%D0%BE%D1%80%D0%BE%D1%82%D0%BA%D0%B0%7C%D0%9C%D0%BE%D0%BB%D0%BE%D1%87%D0%BD%D0%BE%D0%B5%20%D1%81%D1%82%D0%B5%D0%BA%D0%BB%D0%BE%7C%D0%9C%D0%BE%D0%BB%D0%BE%D1%87%D0%BD%D0%BE%D0%B5%20%D1%85%D0%BE%D0%B7%D1%8F%D0%B9%D1%81%D1%82%D0%B2%D0%BE%7C%D0%9C%D0%BE%D1%80%D0%BE%D0%B6%D0%B5%D0%BD%D0%BE%D0%B5%7C%D0%9C%D0%BE%D1%80%D1%81%D0%BA%D0%B0%D1%8F%20%D1%81%D0%BE%D0%BB%D1%8C%7C%D0%9D%D0%B0%D1%80%D0%BE%D0%B4%D0%BD%D1%8B%D0%B9%20%D0%BA%D0%BE%D0%BC%D0%B8%D1%81%D1%81%D0%B0%D1%80%D0%B8%D0%B0%D1%82%20%D0%BF%D0%B8%D1%89%D0%B5%D0%B2%D0%BE%D0%B9%20%D0%BF%D1%80%D0%BE%D0%BC%D1%8B%D1%88%D0%BB%D0%B5%D0%BD%D0%BD%D0%BE%D1%81%D1%82%D0%B8%20%D0%A1%D0%A1%D0%A1%D0%A0%7C%D0%9D%D0%B0%D1%83%D1%87%D0%BD%D0%BE-%D0%B8%D1%81%D1%81%D0%BB%D0%B5%D0%B4%D0%BE%D0%B2%D0%B0%D1%82%D0%B5%D0%BB%D1%8C%D1%81%D0%BA%D0%B8%D0%B9%20%D0%B8%D0%BD%D1%81%D1%82%D0%B8%D1%82%D1%83%D1%82%20%D1%85%D0%BB%D0%B5%D0%B1%D0%BE%D0%BF%D0%B5%D0%BA%D0%B0%D1%80%D0%BD%D0%BE%D0%B9%20%D0%BF%D1%80%D0%BE%D0%BC%D1%8B%D1%88%D0%BB%D0%B5%D0%BD%D0%BD%D0%BE%D1%81%D1%82%D0%B8%7C%D0%9D%D0%B0%D1%83%D1%87%D0%BD%D0%BE-%D0%BF%D1%80%D0%BE%D0%B8%D0%B7%D0%B2%D0%BE%D0%B4%D1%81%D1%82%D0%B2%D0%B5%D0%BD%D0%BD%D1%8B%D0%B9%20%D1%86%D0%B5%D0%BD%D1%82%D1%80%20%D0%BF%D0%B5%D1%80%D0%B5%D1%80%D0%B0%D0%B1%D0%B0%D1%82%D1%8B%D0%B2%D0%B0%D1%8E%D1%89%D0%B5%D0%B9%20%D0%BF%D1%80%D0%BE%D0%BC%D1%8B%D1%88%D0%BB%D0%B5%D0%BD%D0%BD%D0%BE%D1%81%D1%82%D0%B8%20%28%D0%9A%D0%B0%D0%B7%D0%B0%D1%85%D1%81%D1%82%D0%B0%D0%BD%29%7C%D0%9D%D0%B5%D0%BC%D0%B5%D1%86%D0%BA%D0%B0%D1%8F%20%D0%BA%D1%83%D1%85%D0%BD%D1%8F%7C%D0%9D%D0%B8%D1%82%D1%80%D0%B8%D1%82%D0%BD%D0%BE-%D0%BF%D0%BE%D1%81%D0%BE%D0%BB%D0%BE%D1%87%D0%BD%D0%B0%D1%8F%20%D1%81%D0%BC%D0%B5%D1%81%D1%8C%7C%D0%9D%D0%BE%D0%B2%D0%B8%D0%BA%D0%BE%D0%B2%2C%20%D0%90%D1%80%D0%BA%D0%B0%D0%B4%D0%B8%D0%B9%20%D0%90%D0%BD%D0%B0%D1%82%D0%BE%D0%BB%D1%8C%D0%B5%D0%B2%D0%B8%D1%87%7C%D0%9E%D0%B1%D0%B2%D0%B0%D0%BB%D0%BA%D0%B0%20%D0%BC%D1%8F%D1%81%D0%B0%7C%D0%9E%D0%B1%D0%B5%D0%B7%D0%B6%D0%B8%D1%80%D0%B5%D0%BD%D0%BD%D0%BE%D0%B5%20%D0%BC%D0%BE%D0%BB%D0%BE%D0%BA%D0%BE%7C%D0%9E%D0%BB%D0%B5%D0%BA%D1%81%D0%B8%D0%BD%2C%20%D0%90%D0%BB%D0%B5%D0%BA%D1%81%D0%B5%D0%B9%20%D0%98%D0%B2%D0%B0%D0%BD%D0%BE%D0%B2%D0%B8%D1%87%7C%D0%9E%D0%BB%D1%91%D0%BA%D0%BC%D0%B8%D0%BD%D1%81%D0%BA%D0%B8%D0%B9%20%D1%80%D0%B0%D0%B9%D0%BE%D0%BD%7C%D0%9E%D1%80%D0%BE%D0%BD%D0%B3%D0%BE%D0%B9%20%28%D0%BF%D0%BE%D1%81%D1%91%D0%BB%D0%BE%D0%BA%29"
+    },
+    {
+      "bytes": 69953,
+      "class_relevance": [
+        "trade_secrets",
+        "personal_data"
+      ],
+      "http_status": 200,
+      "id": "wiki_ru_food_b7",
+      "kind": "json",
+      "language": "ru",
+      "license": "CC BY-SA 4.0 (Wikimedia)",
+      "license_url": "https://ru.wikipedia.org/wiki/Wikipedia:%D0%9B%D0%B8%D1%86%D0%B5%D0%BD%D0%B7%D0%B8%D1%8F",
+      "name": "Russian Wikipedia: food production, processing and safety (batch 8)",
+      "text_chars": 14736,
+      "text_sha256": "cbc2e6ac1bf319ecc2c7b219cb6e44d3c844df970b6dff556a3645ff2871026a",
+      "topics": "Russian-language food manufacturing, storage and food-safety prose",
+      "url": "https://ru.wikipedia.org/w/api.php?action=query&format=json&prop=extracts&explaintext=1&redirects=1&titles=%D0%9E%D1%81%D1%82%D0%B0%D0%BD%D0%BA%D0%B8%D0%BD%D1%81%D0%BA%D0%B8%D0%B9%20%D0%BC%D0%BE%D0%BB%D0%BE%D1%87%D0%BD%D1%8B%D0%B9%20%D0%BA%D0%BE%D0%BC%D0%B1%D0%B8%D0%BD%D0%B0%D1%82%7C%D0%9F%D0%B0%D1%81%D1%82%D0%B5%D1%80%D0%B8%D0%B7%D0%B0%D1%86%D0%B8%D1%8F%7C%D0%9F%D0%B0%D1%82%D0%B8%D1%81%D1%81%D0%BE%D0%BD%7C%D0%9F%D0%B0%D1%82%D0%BE%D0%BA%D0%B0%7C%D0%9F%D0%B0%D1%85%D1%82%D0%B0%7C%D0%9F%D0%B8%D1%80%D1%80%D0%BE%D0%BB%D0%B8%D0%B7%D0%B8%D0%B4%D0%B8%D0%BD%D0%BE%D0%B2%D1%8B%D0%B5%20%D0%B0%D0%BB%D0%BA%D0%B0%D0%BB%D0%BE%D0%B8%D0%B4%D1%8B%7C%D0%9F%D0%B8%D1%89%D0%B0%7C%D0%9F%D0%B8%D1%89%D0%B5%D0%B2%D0%B0%D1%8F%20%D0%BF%D1%80%D0%BE%D0%BC%D1%8B%D1%88%D0%BB%D0%B5%D0%BD%D0%BD%D0%BE%D1%81%D1%82%D1%8C%7C%D0%9F%D0%B8%D1%89%D0%B5%D0%B2%D0%B0%D1%8F%20%D0%BF%D1%80%D0%BE%D0%BC%D1%8B%D1%88%D0%BB%D0%B5%D0%BD%D0%BD%D0%BE%D1%81%D1%82%D1%8C%20%D0%90%D0%B7%D0%B5%D1%80%D0%B1%D0%B0%D0%B9%D0%B4%D0%B6%D0%B0%D0%BD%D0%B0%7C%D0%9F%D0%B8%D1%89%D0%B5%D0%B2%D0%B0%D1%8F%20%D0%BF%D1%80%D0%BE%D0%BC%D1%8B%D1%88%D0%BB%D0%B5%D0%BD%D0%BD%D0%BE%D1%81%D1%82%D1%8C%20%D0%91%D0%B5%D0%BB%D0%B0%D1%80%D1%83%D1%81%D0%B8%7C%D0%9F%D0%B8%D1%89%D0%B5%D0%B2%D0%B0%D1%8F%20%D0%BF%D1%80%D0%BE%D0%BC%D1%8B%D1%88%D0%BB%D0%B5%D0%BD%D0%BD%D0%BE%D1%81%D1%82%D1%8C%20%D0%A0%D0%BE%D1%81%D1%81%D0%B8%D0%B8%7C%D0%9F%D0%B8%D1%89%D0%B5%D0%B2%D0%B0%D1%8F%20%D1%85%D0%B8%D0%BC%D0%B8%D1%8F%7C%D0%9F%D0%B8%D1%89%D0%B5%D0%B2%D0%BE%D0%B5%20%D0%B7%D0%BE%D0%BB%D0%BE%D1%82%D0%BE%7C%D0%9F%D0%B8%D1%89%D0%B5%D0%B2%D0%BE%D0%B5%20%D0%BC%D0%B0%D1%81%D0%BB%D0%BE%7C%D0%9F%D0%B8%D1%89%D0%B5%D0%B2%D0%BE%D0%B9%20%D0%BB%D1%91%D0%B4%7C%D0%9F%D0%B8%D1%89%D0%B5%D0%B2%D1%8B%D0%B5%20%D0%B4%D0%BE%D0%B1%D0%B0%D0%B2%D0%BA%D0%B8%7C%D0%9F%D0%BB%D0%BE%D0%BC%D0%B1%D0%B8%D1%80%7C%D0%9F%D1%80%D0%B8%D0%BF%D1%91%D0%BA%7C%D0%9F%D1%80%D0%BE%D0%B4%D0%BE%D0%B2%D0%BE%D0%BB%D1%8C%D1%81%D1%82%D0%B2%D0%B5%D0%BD%D0%BD%D0%B0%D1%8F%20%D0%B1%D0%B5%D0%B7%D0%BE%D0%BF%D0%B0%D1%81%D0%BD%D0%BE%D1%81%D1%82%D1%8C%7C%D0%9F%D1%80%D0%BE%D0%B4%D0%BE%D0%B2%D0%BE%D0%BB%D1%8C%D1%81%D1%82%D0%B2%D0%B5%D0%BD%D0%BD%D1%8B%D0%B9%20%D0%BF%D0%B0%D1%91%D0%BA"
+    },
+    {
+      "bytes": 106059,
+      "class_relevance": [
+        "trade_secrets",
+        "personal_data"
+      ],
+      "http_status": 200,
+      "id": "wiki_ru_food_b8",
+      "kind": "json",
+      "language": "ru",
+      "license": "CC BY-SA 4.0 (Wikimedia)",
+      "license_url": "https://ru.wikipedia.org/wiki/Wikipedia:%D0%9B%D0%B8%D1%86%D0%B5%D0%BD%D0%B7%D0%B8%D1%8F",
+      "name": "Russian Wikipedia: food production, processing and safety (batch 9)",
+      "text_chars": 20850,
+      "text_sha256": "6aa1cda990b68adaeadb77b562bb50c81f0399078602c7a77f1b56df8989c43f",
+      "topics": "Russian-language food manufacturing, storage and food-safety prose",
+      "url": "https://ru.wikipedia.org/w/api.php?action=query&format=json&prop=extracts&explaintext=1&redirects=1&titles=%D0%9F%D1%80%D0%BE%D0%BC%D1%8B%D1%88%D0%BB%D0%B5%D0%BD%D0%BD%D0%BE%D1%81%D1%82%D1%8C%7C%D0%9F%D1%80%D0%BE%D0%BC%D1%8B%D1%88%D0%BB%D0%B5%D0%BD%D0%BD%D0%BE%D1%81%D1%82%D1%8C%20%D0%91%D0%BE%D0%BB%D0%B3%D0%B0%D1%80%D0%B8%D0%B8%7C%D0%9F%D1%80%D0%BE%D0%BC%D1%8B%D1%88%D0%BB%D0%B5%D0%BD%D0%BD%D0%BE%D1%81%D1%82%D1%8C%20%D0%94%D0%BE%D0%BD%D0%B5%D1%86%D0%BA%D0%B0%7C%D0%9F%D1%80%D0%BE%D0%BC%D1%8B%D1%88%D0%BB%D0%B5%D0%BD%D0%BD%D0%BE%D1%81%D1%82%D1%8C%20%D0%98%D0%BD%D0%B4%D0%B8%D0%B8%7C%D0%9F%D1%80%D0%BE%D0%BC%D1%8B%D1%88%D0%BB%D0%B5%D0%BD%D0%BD%D0%BE%D1%81%D1%82%D1%8C%20%D0%A1%D0%A1%D0%A1%D0%A0%7C%D0%9F%D1%80%D0%BE%D0%BC%D1%8B%D1%88%D0%BB%D0%B5%D0%BD%D0%BD%D0%BE%D1%81%D1%82%D1%8C%20%D0%A1%D0%A8%D0%90%7C%D0%9F%D1%80%D0%BE%D0%BC%D1%8B%D1%88%D0%BB%D0%B5%D0%BD%D0%BD%D0%BE%D1%81%D1%82%D1%8C%20%D0%A1%D0%B0%D0%BD%D0%BA%D1%82-%D0%9F%D0%B5%D1%82%D0%B5%D1%80%D0%B1%D1%83%D1%80%D0%B3%D0%B0%7C%D0%9F%D1%80%D1%8F%D0%BD%D0%BE%D1%81%D1%82%D0%B8%7C%D0%9F%D1%82%D0%B8%D1%87%D1%8C%D0%B5%20%D0%BC%D0%BE%D0%BB%D0%BE%D0%BA%D0%BE%20%28%D0%BA%D1%83%D0%BB%D0%B8%D0%BD%D0%B0%D1%80%D0%B8%D1%8F%29%7C%D0%9F%D1%88%D0%B5%D0%BD%D0%BE%7C%D0%A0%D0%B0%D0%B7%D0%B4%D0%B5%D0%BB%D0%BA%D0%B0%20%D0%B3%D0%BE%D0%B2%D1%8F%D0%B6%D1%8C%D0%B5%D0%B9%20%D1%82%D1%83%D1%88%D0%B8%7C%D0%A0%D0%B0%D0%B7%D1%80%D1%8B%D1%85%D0%BB%D0%B8%D1%82%D0%B5%D0%BB%D1%8C%20%D1%82%D0%B5%D1%81%D1%82%D0%B0%7C%D0%A0%D0%B0%D0%BF%D1%81%D0%BE%D0%B2%D0%BE%D0%B5%20%D0%BC%D0%B0%D1%81%D0%BB%D0%BE%7C%D0%A0%D0%B5%D0%B6%D0%B0%D0%BD%20%28%D0%BC%D0%BE%D0%BB%D0%BE%D1%87%D0%BD%D1%8B%D0%B9%20%D0%BF%D1%80%D0%BE%D0%B4%D1%83%D0%BA%D1%82%29%7C%D0%A0%D0%B5%D1%82%D0%BE%D1%80%D1%82-%D0%BF%D0%B0%D0%BA%D0%B5%D1%82%7C%D0%A0%D0%BE%D1%81%D0%BF%D0%BE%D1%82%D1%80%D0%B5%D0%B1%D0%BD%D0%B0%D0%B4%D0%B7%D0%BE%D1%80%7C%D0%A0%D0%BE%D1%81%D1%81%D0%B8%D0%B9%D1%81%D0%BA%D0%B8%D0%B9%20%D0%B1%D0%B8%D0%BE%D1%82%D0%B5%D1%85%D0%BD%D0%BE%D0%BB%D0%BE%D0%B3%D0%B8%D1%87%D0%B5%D1%81%D0%BA%D0%B8%D0%B9%20%D1%83%D0%BD%D0%B8%D0%B2%D0%B5%D1%80%D1%81%D0%B8%D1%82%D0%B5%D1%82%7C%D0%A0%D0%BE%D1%81%D1%82%D0%9F%D0%BE%D0%B7%D0%B8%D1%82%D0%B8%D0%B2%D0%98%D0%BC%D0%BF%D1%83%D0%BB%D1%8C%D1%81%7C%D0%A0%D0%BE%D1%88%D0%B5%D0%BD%7C%D0%A1%D0%B0%D0%BB%D1%8C%D1%82%D0%BE%20%28%D0%B4%D0%B5%D0%BF%D0%B0%D1%80%D1%82%D0%B0%D0%BC%D0%B5%D0%BD%D1%82%29"
+    },
+    {
+      "bytes": 10670,
+      "class_relevance": [
+        "trade_secrets",
+        "personal_data"
+      ],
+      "http_status": 200,
+      "id": "wiki_ru_food_b9",
+      "kind": "json",
+      "language": "ru",
+      "license": "CC BY-SA 4.0 (Wikimedia)",
+      "license_url": "https://ru.wikipedia.org/wiki/Wikipedia:%D0%9B%D0%B8%D1%86%D0%B5%D0%BD%D0%B7%D0%B8%D1%8F",
+      "name": "Russian Wikipedia: food production, processing and safety (batch 10)",
+      "text_chars": 2787,
+      "text_sha256": "dfe3eff1ee8145e1e6d1f5710453cd2783c7faee9a4e1ae4b2b15ba6ef646a80",
+      "topics": "Russian-language food manufacturing, storage and food-safety prose",
+      "url": "https://ru.wikipedia.org/w/api.php?action=query&format=json&prop=extracts&explaintext=1&redirects=1&titles=%D0%A1%D0%B0%D1%85%D0%B0%D1%80%D0%BD%D1%8B%D0%B9%20%D1%81%D0%B8%D1%80%D0%BE%D0%BF%7C%D0%A1%D0%B3%D1%83%D1%89%D1%91%D0%BD%D0%BD%D0%BE%D0%B5%20%D0%BC%D0%BE%D0%BB%D0%BE%D0%BA%D0%BE%7C%D0%A1%D0%B5%D1%80%D0%BD%D0%B8%D1%81%D1%82%D0%B0%D1%8F%20%D0%BA%D0%B8%D1%81%D0%BB%D0%BE%D1%82%D0%B0%7C%D0%A1%D0%B8%D0%B1%D0%B0%D0%B3%D1%80%D0%BE%7C%D0%A1%D0%B8%D0%BB%D0%BE%D1%81%7C%D0%A1%D0%B8%D0%BD%D0%B3%D1%85%2C%20%D0%9B%D0%B0%D0%BB%D0%B0%D0%BD%7C%D0%A1%D0%BC%D0%B5%D1%82%D0%B0%D0%BD%D0%BD%D1%8B%D0%B9%20%D0%BF%D1%80%D0%BE%D0%B4%D1%83%D0%BA%D1%82%7C%D0%A1%D0%BE%D0%BB%D0%B8%D0%B3%D0%B0%D0%BB%D0%B8%D1%87%D1%81%D0%BA%D0%B8%D0%B9%20%D1%80%D0%B0%D0%B9%D0%BE%D0%BD%7C%D0%A1%D0%BE%D0%BB%D1%91%D0%BD%D1%8B%D0%B5%20%D0%BE%D0%B3%D1%83%D1%80%D1%86%D1%8B%7C%D0%A1%D1%83%D0%B7%D1%8C%D0%BC%D0%B0%7C%D0%A1%D1%83%D0%B8%D0%BD%D0%B8%20%D0%A2%D0%BE%D0%B4%D0%B4%7C%D0%A1%D1%83%D0%BA%D1%80%D0%B0%D0%BB%D0%BE%D0%B7%D0%B0%7C%D0%A1%D1%83%D1%85%D0%BE%D0%B9%20%D0%BF%D0%B0%D1%91%D0%BA%7C%D0%A1%D1%83%D1%88%D1%91%D0%BD%D1%8B%D0%B9%20%D0%BA%D0%B0%D0%BB%D1%8C%D0%BC%D0%B0%D1%80%7C%D0%A1%D1%8E%D1%80%D1%81%D1%82%D1%80%D1%91%D0%BC%D0%BC%D0%B8%D0%BD%D0%B3%7C%D0%A2%D0%B0%D1%80%D1%82%D1%80%D0%B0%D1%82%D1%8B%7C%D0%A2%D0%BC%D0%B8%D0%BD%20%D0%BE%D0%B1%D1%8B%D0%BA%D0%BD%D0%BE%D0%B2%D0%B5%D0%BD%D0%BD%D1%8B%D0%B9%7C%D0%A2%D0%BE%D1%80%D0%B3%D0%BE%D0%B2%D1%8B%D0%B9%20%D0%B4%D0%BE%D0%BC%20%D0%91%D0%BB%D0%B0%D0%BD%D0%B4%D0%BE%D0%B2%D1%8B%D1%85%7C%D0%A2%D1%83%D0%B1%D0%B0%20%28%D1%83%D0%BF%D0%B0%D0%BA%D0%BE%D0%B2%D0%BA%D0%B0%29%7C%D0%A3%D0%BF%D0%B0%D0%BA%D0%BE%D0%B2%D0%BA%D0%B0"
+    },
+    {
+      "bytes": 161622,
+      "class_relevance": [
+        "trade_secrets",
+        "personal_data"
+      ],
+      "http_status": 200,
+      "id": "wiki_ru_food_b10",
+      "kind": "json",
+      "language": "ru",
+      "license": "CC BY-SA 4.0 (Wikimedia)",
+      "license_url": "https://ru.wikipedia.org/wiki/Wikipedia:%D0%9B%D0%B8%D1%86%D0%B5%D0%BD%D0%B7%D0%B8%D1%8F",
+      "name": "Russian Wikipedia: food production, processing and safety (batch 11)",
+      "text_chars": 33641,
+      "text_sha256": "2fe64ea170321aa092462d99619f57240c720c4de90c00667b699f43cf936058",
+      "topics": "Russian-language food manufacturing, storage and food-safety prose",
+      "url": "https://ru.wikipedia.org/w/api.php?action=query&format=json&prop=extracts&explaintext=1&redirects=1&titles=%D0%A3%D1%80%D1%83%D0%B3%D0%B2%D0%B0%D0%B9%7C%D0%A4%D0%B0%D0%BD%D1%82%D0%B8%D0%BA%7C%D0%A4%D0%BE%D1%80%D0%BC%D0%BE%D0%B2%D0%BA%D0%B0%7C%D0%A5%D0%90%D0%A1%D0%A1%D0%9F%7C%D0%A5%D0%B0%D0%BB%D0%B2%D0%B0%7C%D0%A5%D0%B0%D1%88%7C%D0%A5%D0%BB%D0%B5%D0%B1%7C%D0%A5%D0%BB%D0%B5%D0%B1%D0%BE%D0%B1%D1%83%D0%BB%D0%BE%D1%87%D0%BD%D0%BE%D0%B5%20%D0%B8%D0%B7%D0%B4%D0%B5%D0%BB%D0%B8%D0%B5%7C%D0%A5%D0%BB%D0%B5%D0%B1%D0%BE%D0%B7%D0%B0%D0%B2%D0%BE%D0%B4%7C%D0%A5%D0%BB%D0%B5%D0%B1%D0%BE%D0%BF%D0%B5%D0%BA%D0%B0%D1%80%D0%BD%D0%BE%D0%B5%20%D0%BF%D1%80%D0%BE%D0%B8%D0%B7%D0%B2%D0%BE%D0%B4%D1%81%D1%82%D0%B2%D0%BE%7C%D0%A5%D0%BB%D0%B5%D0%B1%D0%BE%D0%BF%D0%B5%D0%BA%D0%B0%D1%80%D0%BD%D1%8B%D0%B5%20%D0%B4%D1%80%D0%BE%D0%B6%D0%B6%D0%B8%7C%D0%A5%D0%BB%D0%B5%D0%B1%D0%BE%D0%BF%D0%B5%D1%87%D0%B5%D0%BD%D0%B8%D0%B5%20%D0%B2%20%D0%94%D1%80%D0%B5%D0%B2%D0%BD%D0%B5%D0%BC%20%D0%A0%D0%B8%D0%BC%D0%B5%7C%D0%A5%D0%BB%D0%BE%D1%80%D0%BE%D1%84%D0%B8%D0%BB%D0%BB%7C%D0%A7%D0%B0%D0%B9%D0%BD%D0%B8%D1%86%D0%B0%7C%D0%A7%D0%B5%D1%80%D0%BA%D0%B5%D1%81%D1%81%D0%BA%7C%D0%A7%D0%B5%D1%80%D0%BA%D0%B8%D0%B7%D0%BE%D0%B2%D0%BE%20%28%D0%BA%D0%BE%D0%BC%D0%BF%D0%B0%D0%BD%D0%B8%D1%8F%29%7C%D0%A7%D0%B5%D1%80%D0%BD%D1%83%D1%88%D0%BA%D0%B0%20%D0%BF%D0%BE%D1%81%D0%B5%D0%B2%D0%BD%D0%B0%D1%8F%7C%D0%A7%D0%B5%D1%87%D0%B5%D0%B2%D0%B8%D1%86%D0%B0%20%D0%BF%D0%B8%D1%89%D0%B5%D0%B2%D0%B0%D1%8F%7C%D0%A7%D0%B5%D1%87%D0%B8%D0%BB%7C%D0%A7%D0%B8%D0%BA%D0%B5%D0%BD%20%D0%9C%D0%B0%D0%BA%D0%BD%D0%B0%D0%B3%D0%B3%D0%B5%D1%82%D1%81"
+    },
+    {
+      "bytes": 8360,
+      "class_relevance": [
+        "trade_secrets",
+        "personal_data"
+      ],
+      "http_status": 200,
+      "id": "wiki_ru_food_b11",
+      "kind": "json",
+      "language": "ru",
+      "license": "CC BY-SA 4.0 (Wikimedia)",
+      "license_url": "https://ru.wikipedia.org/wiki/Wikipedia:%D0%9B%D0%B8%D1%86%D0%B5%D0%BD%D0%B7%D0%B8%D1%8F",
+      "name": "Russian Wikipedia: food production, processing and safety (batch 12)",
+      "text_chars": 2177,
+      "text_sha256": "a22b116d3c27ae3206c665fde24fdd14bf386cd0e2aeaaaa8eac34486f64ed88",
+      "topics": "Russian-language food manufacturing, storage and food-safety prose",
+      "url": "https://ru.wikipedia.org/w/api.php?action=query&format=json&prop=extracts&explaintext=1&redirects=1&titles=%D0%A7%D1%83%D0%B1%D0%B5%D0%BD%D0%BA%D0%BE%2C%20%D0%9D%D0%B8%D0%BA%D0%BE%D0%BB%D0%B0%D0%B9%20%D0%A2%D0%B5%D1%80%D0%B5%D0%BD%D1%82%D1%8C%D0%B5%D0%B2%D0%B8%D1%87%7C%D0%A8%D0%B2%D0%B5%D1%86%D0%B8%D1%8F%7C%D0%AD%D0%BA%D0%BE%D0%BD%D0%B8%D0%B2%D0%B0%7C%D0%AD%D0%BA%D0%BE%D0%BD%D0%BE%D0%BC%D0%B8%D0%BA%D0%B0%20%D0%93%D1%80%D1%83%D0%B7%D0%B8%D0%B8%7C%D0%AD%D0%BB%D0%B5%D0%BA%D1%82%D1%80%D0%BE%D0%BF%D1%80%D0%B8%D0%B1%D0%BE%D1%80%20%28%D0%B7%D0%B0%D0%B2%D0%BE%D0%B4%2C%20%D0%A7%D0%B5%D0%B1%D0%BE%D0%BA%D1%81%D0%B0%D1%80%D1%8B%29%7C%D0%AD%D1%81%D1%82%D0%BE%D0%BD%D0%B8%D1%8F%7C%D0%AD%D1%81%D1%82%D1%80%D0%B0%D0%B3%D0%BE%D0%BD%7C%D0%AE%D0%B6%D0%BC%D0%BE%D1%80%D1%80%D1%8B%D0%B1%D1%84%D0%BB%D0%BE%D1%82%7C%D0%AF%D0%B9%D1%86%D0%BE%20%28%D0%BF%D0%B8%D1%89%D0%B5%D0%B2%D0%BE%D0%B9%20%D0%BF%D1%80%D0%BE%D0%B4%D1%83%D0%BA%D1%82%29"
+    }
+  ],
+  "split_ratio": {
+    "train": 0.8,
+    "validation": 0.2
+  },
+  "synthetic_review": {
+    "count": 3064,
+    "policy": "synthetic examples are flagged needs_review=true for human sign-off"
+  },
+  "version": "1.0",
+  "vertical": "food"
+}

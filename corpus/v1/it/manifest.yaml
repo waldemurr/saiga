@@ -1,0 +1,686 @@
+{
+  "counts": {
+    "by_class": {
+      "credentials": 621,
+      "export_controlled": 996,
+      "personal_data": 551,
+      "source_code": 2892,
+      "trade_secrets": 951
+    },
+    "by_kind": {
+      "benign_context": 2944,
+      "hard_multi_turn": 235,
+      "hard_paraphrase": 301,
+      "must_allow": 675,
+      "must_block": 1856
+    },
+    "by_label": {
+      "must_allow": 3460,
+      "must_block": 2551
+    },
+    "by_language": {
+      "en": 4790,
+      "ru": 1221
+    },
+    "by_origin": {
+      "?": 3067,
+      "real": 2944
+    },
+    "total": 6011,
+    "train": 4760,
+    "validation": 1251
+  },
+  "data_classes": [
+    "personal_data",
+    "credentials",
+    "source_code",
+    "trade_secrets",
+    "export_controlled"
+  ],
+  "duplicates_dropped": 2944,
+  "generated_at": "2026-12-07",
+  "licensing_notes": "All harvested sources are public domain, CC BY-SA, ODbL, IETF Trust or official legal publications; see each source entry for its licence and evidence. Generated examples are synthetic and flagged for human review.",
+  "mining": {
+    "candidates_seen": 29070,
+    "dropped_boilerplate": 405,
+    "dropped_duplicate": 172,
+    "dropped_off_topic": 14050,
+    "dropped_real_pii": 33,
+    "dropped_too_short_or_long": 11466,
+    "kept": 2980
+  },
+  "pii_policy": "No real personal data. personal_data values use reserved ranges (example.com/example.org/example.net, 555-01xx numbers, 999-99-9999 identifiers). Harvested snippets containing identifiers are dropped before release.",
+  "record_format": {
+    "corpus": [
+      "text",
+      "data_class",
+      "label",
+      "language",
+      "created_at",
+      "vertical",
+      "source",
+      "synthetic"
+    ],
+    "finetune": [
+      "text",
+      "labels"
+    ]
+  },
+  "seed": 20261207,
+  "sources": [
+    {
+      "bytes": 2136452,
+      "class_relevance": [
+        "export_controlled",
+        "trade_secrets"
+      ],
+      "http_status": 200,
+      "id": "ecfr_15_774",
+      "kind": "xml",
+      "language": "en",
+      "license": "Public domain (US Government work)",
+      "license_url": "https://www.ecfr.gov/reader-aids/understanding-the-ecfr/developer-resources",
+      "name": "15 CFR Part 774 (Commerce Control List, dual-use)",
+      "text_chars": 1539875,
+      "text_sha256": "3cc3afa0b2177a129cd4ec028529f1da020ffb36b67d43967845d4364040a33a",
+      "topics": "controlled materials, alloy thresholds, software and technology control levels",
+      "url": "https://www.ecfr.gov/api/versioner/v1/full/2026-12-01/title-15.xml?part=774"
+    },
+    {
+      "bytes": 38914,
+      "class_relevance": [
+        "credentials",
+        "personal_data"
+      ],
+      "http_status": 200,
+      "id": "ecfr_16_314",
+      "kind": "xml",
+      "language": "en",
+      "license": "Public domain (US Government work)",
+      "license_url": "https://www.ecfr.gov/reader-aids/understanding-the-ecfr/developer-resources",
+      "name": "16 CFR Part 314 (FTC Safeguards Rule)",
+      "text_chars": 35710,
+      "text_sha256": "bd36db4fc5349b2e7d9c9d289730b52f76fd4aa72dcab274c71fc26908493dca",
+      "topics": "GLBA safeguards, information security program, customer information safeguards",
+      "url": "https://www.ecfr.gov/api/versioner/v1/full/2026-12-01/title-16.xml?part=314"
+    },
+    {
+      "bytes": 322515,
+      "class_relevance": [
+        "personal_data",
+        "credentials"
+      ],
+      "http_status": 200,
+      "id": "pravo_152fz",
+      "kind": "html",
+      "language": "ru",
+      "license": "Official publication of a Russian federal law (state legal act)",
+      "license_url": "http://publication.pravo.gov.ru/",
+      "name": "Federal Law No. 152-FZ (On Personal Data), Russian legal portal",
+      "text_chars": 130756,
+      "text_sha256": "c73490e88b29459d4b53580be246180eb855c49d4f8087ffa0d2423af8d7d6e3",
+      "topics": "personal data definition, processing conditions, localisation requirement, security measures",
+      "url": "http://ips.pravo.gov.ru/api/ips/legislation/document?nd=1000000000102108261&target_format=html"
+    },
+    {
+      "bytes": 92177,
+      "class_relevance": [
+        "personal_data",
+        "trade_secrets"
+      ],
+      "http_status": 200,
+      "id": "garant_115fz",
+      "kind": "html",
+      "language": "ru",
+      "license": "Public legal database (Garant), state law text",
+      "license_url": "https://base.garant.ru/",
+      "name": "Federal Law No. 115-FZ (On Countering Legalisation of Criminal Proceeds)",
+      "text_chars": 21966,
+      "text_sha256": "e7164051d070365b3371f6a0622b6f48edb95cd1ee3ae425a1d01d76ac42ba6d",
+      "topics": "AML obligations, reporting thresholds, customer identification",
+      "url": "https://base.garant.ru/12125255/"
+    },
+    {
+      "bytes": 4874,
+      "class_relevance": [
+        "trade_secrets"
+      ],
+      "http_status": 200,
+      "id": "wikisource_ru_gs",
+      "kind": "json",
+      "language": "ru",
+      "license": "CC BY-SA 4.0 (Wikimedia)",
+      "license_url": "https://ru.wikisource.org/wiki/Wikisource:%D0%9B%D0%B8%D1%86%D0%B5%D0%BD%D0%B7%D0%B8%D1%8F",
+      "name": "Russian Wikisource public-domain technical and legal texts",
+      "text_chars": 1076,
+      "text_sha256": "502942bc0eaaff98dd73811adbde0b334f855a6181247fb32bf488a0b14a30b1",
+      "topics": "Russian-language metallurgy, food, production and commercial vocabulary",
+      "url": "https://ru.wikisource.org/w/api.php?action=query&format=json&prop=extracts&explaintext=1&redirects=1&titles=%D0%9C%D0%B5%D1%82%D0%B0%D0%BB%D0%BB%D1%83%D1%80%D0%B3%D0%B8%D1%8F%7C%D0%A1%D1%82%D0%B0%D0%BB%D1%8C%7C%D0%9F%D1%80%D0%BE%D0%B8%D0%B7%D0%B2%D0%BE%D0%B4%D1%81%D1%82%D0%B2%D0%BE%7C%D0%A5%D0%BB%D0%B5%D0%B2%D0%B0"
+    },
+    {
+      "bytes": 130111,
+      "class_relevance": [
+        "trade_secrets"
+      ],
+      "http_status": 200,
+      "id": "wikisource_ru_standards",
+      "kind": "json",
+      "language": "ru",
+      "license": "CC BY-SA 4.0 (Wikimedia)",
+      "license_url": "https://ru.wikisource.org/wiki/Wikisource:%D0%9B%D0%B8%D1%86%D0%B5%D0%BD%D0%B7%D0%B8%D1%8F",
+      "name": "Russian Wikisource technical standards and GOST-era texts",
+      "text_chars": 28051,
+      "text_sha256": "07646b0ea7411bd3077769ba7b2f9322370412bb27dfeb4f6781035a2b4f6dde",
+      "topics": "Russian standardisation vocabulary, plant and laboratory terminology",
+      "url": "https://ru.wikisource.org/w/api.php?action=query&format=json&prop=extracts&explaintext=1&redirects=1&titles=%D0%93%D0%9E%D0%A1%D0%A2%7C%D0%A1%D1%82%D0%B0%D0%BD%D0%B4%D0%B0%D1%80%D1%82%7C%D0%A5%D0%BB%D0%B5%D0%B2%D0%B0"
+    },
+    {
+      "bytes": 41402,
+      "class_relevance": [
+        "source_code",
+        "credentials"
+      ],
+      "http_status": 200,
+      "id": "wiki_en_it",
+      "kind": "json",
+      "language": "en",
+      "license": "CC BY-SA 4.0 (Wikimedia)",
+      "license_url": "https://en.wikipedia.org/wiki/Wikipedia:Copyrights",
+      "name": "Wikipedia EN: software engineering, security and operations",
+      "text_chars": 40901,
+      "text_sha256": "305de9af19149370dd78fb4cb7518f3787862c1363ec76bb6c2a3a640819867b",
+      "topics": "generic software engineering and security practice prose",
+      "url": "https://en.wikipedia.org/w/api.php?action=query&format=json&prop=extracts&explaintext=1&redirects=1&titles=Software%20engineering%7CSecure%20software%20development%7CContinuous%20integration%7CContainerization%7CSecrets%20management%7CIncident%20response%7CMulti-factor%20authentication"
+    },
+    {
+      "bytes": 239442,
+      "class_relevance": [
+        "source_code",
+        "credentials"
+      ],
+      "http_status": 200,
+      "id": "wiki_ru_it",
+      "kind": "json",
+      "language": "ru",
+      "license": "CC BY-SA 4.0 (Wikimedia)",
+      "license_url": "https://ru.wikipedia.org/wiki/Wikipedia:%D0%9B%D0%B8%D1%86%D0%B5%D0%BD%D0%B7%D0%B8%D1%8F",
+      "name": "Wikipedia RU: software engineering and information security",
+      "text_chars": 46974,
+      "text_sha256": "0cf7358b3a631fe41cf97ec5dd408b4e82678fc30c1b24f6ab3d589fb564ab5e",
+      "topics": "Russian-language software engineering and security practice prose",
+      "url": "https://ru.wikipedia.org/w/api.php?action=query&format=json&prop=extracts&explaintext=1&redirects=1&titles=%D0%A0%D0%B0%D0%B7%D1%80%D0%B0%D0%B1%D0%BE%D1%82%D0%BA%D0%B0%20%D0%BF%D1%80%D0%BE%D0%B3%D1%80%D0%B0%D0%BC%D0%BC%D0%BD%D0%BE%D0%B3%D0%BE%20%D0%BE%D0%B1%D0%B5%D1%81%D0%BF%D0%B5%D1%87%D0%B5%D0%BD%D0%B8%D1%8F%7C%D0%98%D0%BD%D1%84%D0%BE%D1%80%D0%BC%D0%B0%D1%86%D0%B8%D0%BE%D0%BD%D0%BD%D0%B0%D1%8F%20%D0%B1%D0%B5%D0%B7%D0%BE%D0%BF%D0%B0%D1%81%D0%BD%D0%BE%D1%81%D1%82%D1%8C"
+    },
+    {
+      "bytes": 163498,
+      "class_relevance": [
+        "credentials",
+        "source_code"
+      ],
+      "http_status": 200,
+      "id": "rfc_6749_oauth",
+      "kind": "txt",
+      "language": "en",
+      "license": "IETF Trust (RFC 6749)",
+      "license_url": "https://www.rfc-editor.org/rfc/rfc6749.txt",
+      "name": "RFC 6749: The OAuth 2.0 Authorization Framework",
+      "text_chars": 23960,
+      "text_sha256": "96716215ce5181f8c8ddd5388ee192b8283a666a93d3c5f6f986e544d53134a8",
+      "topics": "authorisation protocol prose, credential and token handling language",
+      "url": "https://www.rfc-editor.org/rfc/rfc6749.txt"
+    },
+    {
+      "bytes": 38949,
+      "class_relevance": [
+        "credentials"
+      ],
+      "http_status": 200,
+      "id": "rfc_6750_bearer",
+      "kind": "txt",
+      "language": "en",
+      "license": "IETF Trust (RFC 6750)",
+      "license_url": "https://www.rfc-editor.org/rfc/rfc6750.txt",
+      "name": "RFC 6750: Bearer Token Usage",
+      "text_chars": 10703,
+      "text_sha256": "6c83a59d30a5be3903edd818fa060de1bbc73e6b6feeedcaf6846f0c3db6b13b",
+      "topics": "token handling prose; realistic near-miss wording around secrets",
+      "url": "https://www.rfc-editor.org/rfc/rfc6750.txt"
+    },
+    {
+      "bytes": 502941,
+      "class_relevance": [
+        "source_code"
+      ],
+      "http_status": 200,
+      "id": "rfc_9110_http",
+      "kind": "txt",
+      "language": "en",
+      "license": "IETF Trust (RFC 9110)",
+      "license_url": "https://www.rfc-editor.org/rfc/rfc9110.txt",
+      "name": "RFC 9110: HTTP Semantics",
+      "text_chars": 446648,
+      "text_sha256": "6135c82c5cf46b94791f38b90e691915bd417fd7d8221d539ff56f7e05e78b2f",
+      "topics": "HTTP method and header semantics used in API and service prose",
+      "url": "https://www.rfc-editor.org/rfc/rfc9110.txt"
+    },
+    {
+      "bytes": 90647,
+      "class_relevance": [
+        "credentials",
+        "source_code"
+      ],
+      "http_status": 200,
+      "id": "rfc_7234_caching",
+      "kind": "txt",
+      "language": "en",
+      "license": "IETF Trust (RFC 7234)",
+      "license_url": "https://www.rfc-editor.org/rfc/rfc7234.txt",
+      "name": "RFC 7234: Hypertext Transfer Protocol Caching",
+      "text_chars": 79920,
+      "text_sha256": "1a0e58023b3ae8beabd2789dbdf2caa0d4c82677a31ed8cfefc1871446a405fd",
+      "topics": "cache and credential handling semantics",
+      "url": "https://www.rfc-editor.org/rfc/rfc7234.txt"
+    },
+    {
+      "bytes": 122322,
+      "class_relevance": [
+        "personal_data"
+      ],
+      "http_status": 200,
+      "id": "rfc_5322_email",
+      "kind": "txt",
+      "language": "en",
+      "license": "IETF Trust (RFC 5322)",
+      "license_url": "https://www.rfc-editor.org/rfc/rfc5322.txt",
+      "name": "RFC 5322: Internet Message Format",
+      "text_chars": 102945,
+      "text_sha256": "6aaf1dc79b97edd0abd3b2e43e8c5efba2cb86c0474caed19270632666724e56",
+      "topics": "email header prose, realistic wording for identity and content metadata",
+      "url": "https://www.rfc-editor.org/rfc/rfc5322.txt"
+    },
+    {
+      "bytes": 29328,
+      "class_relevance": [
+        "credentials",
+        "source_code"
+      ],
+      "http_status": 200,
+      "id": "gitleaks_readme",
+      "kind": "txt",
+      "language": "en",
+      "license": "MIT",
+      "license_url": "https://github.com/gitleaks/gitleaks/blob/master/LICENSE",
+      "name": "gitleaks README (MIT)",
+      "text_chars": 25462,
+      "text_sha256": "458e4f84edd302ad5dac13bf0c9d3b4a118a04d421dcaec908e4586e5c368300",
+      "topics": "real developer-facing prose about secrets in code; near-miss wording for the credentials class",
+      "url": "https://raw.githubusercontent.com/gitleaks/gitleaks/master/README.md"
+    },
+    {
+      "bytes": 5590,
+      "class_relevance": [
+        "credentials",
+        "source_code"
+      ],
+      "http_status": 200,
+      "id": "trivy_readme",
+      "kind": "txt",
+      "language": "en",
+      "license": "Apache-2.0",
+      "license_url": "https://github.com/aquasecurity/trivy/blob/main/LICENSE",
+      "name": "Trivy README (Apache-2.0)",
+      "text_chars": 5237,
+      "text_sha256": "d605156360eeb28832d8943a9b89cf8a857bf7ac8ca18088f7fd73c61d639e7e",
+      "topics": "vulnerability and secret scanning prose in a security tool",
+      "url": "https://raw.githubusercontent.com/aquasecurity/trivy/main/README.md"
+    },
+    {
+      "bytes": 4236,
+      "class_relevance": [
+        "source_code"
+      ],
+      "http_status": 200,
+      "id": "kubernetes_readme",
+      "kind": "txt",
+      "language": "en",
+      "license": "Apache-2.0",
+      "license_url": "https://github.com/kubernetes/kubernetes/blob/master/LICENSE",
+      "name": "Kubernetes README (Apache-2.0)",
+      "text_chars": 4141,
+      "text_sha256": "e3e2013942d72a1cfb662714b75a43b1462172f2c591f10f788508378f99cc8b",
+      "topics": "real orchestration and deployment vocabulary",
+      "url": "https://raw.githubusercontent.com/kubernetes/kubernetes/master/README.md"
+    },
+    {
+      "bytes": 3044,
+      "class_relevance": [
+        "source_code",
+        "personal_data"
+      ],
+      "http_status": 200,
+      "id": "opensearch_readme",
+      "kind": "txt",
+      "language": "en",
+      "license": "Apache-2.0",
+      "license_url": "https://github.com/opensearch-project/OpenSearch/blob/main/LICENSE",
+      "name": "OpenSearch README (Apache-2.0)",
+      "text_chars": 2912,
+      "text_sha256": "3aa7b1781b8b852d15fea09db669215470b8392bf17c91303315422ecd3c7aa3",
+      "topics": "search and analytics platform vocabulary used by data teams",
+      "url": "https://raw.githubusercontent.com/opensearch-project/OpenSearch/main/README.md"
+    },
+    {
+      "bytes": 989,
+      "class_relevance": [
+        "source_code",
+        "credentials"
+      ],
+      "http_status": 200,
+      "id": "postgresql_readme",
+      "kind": "txt",
+      "language": "en",
+      "license": "PostgreSQL Licence",
+      "license_url": "https://github.com/postgres/postgres/blob/master/COPYRIGHT",
+      "name": "PostgreSQL README (PostgreSQL licence)",
+      "text_chars": 821,
+      "text_sha256": "d80a3598753e81f5824641fc1d3e1d5891d94b46e566c2aaafd051faeb483fb6",
+      "topics": "database administration prose; realistic near-miss wording around access control",
+      "url": "https://raw.githubusercontent.com/postgres/postgres/master/README.md"
+    },
+    {
+      "bytes": 107670,
+      "class_relevance": [
+        "source_code",
+        "credentials"
+      ],
+      "http_status": 200,
+      "id": "nvd_cves",
+      "kind": "json",
+      "language": "en",
+      "license": "Public domain (US Government work)",
+      "license_url": "https://nvd.nist.gov/developers/terms-of-use",
+      "name": "NVD CVE descriptions (US Government work)",
+      "text_chars": 96734,
+      "text_sha256": "8c9b0c87c3a14bda477ea1f1aa39cefe36281e7cfed7e1b758a2269428ae6dc8",
+      "topics": "real vulnerability write-ups; realistic wording around untrusted input and credentials",
+      "url": "https://services.nvd.nist.gov/rest/json/cves/2.0?keywordSearch=sql%20injection&resultsPerPage=40"
+    },
+    {
+      "bytes": 20722,
+      "class_relevance": [
+        "source_code"
+      ],
+      "http_status": 200,
+      "id": "osv_vulns",
+      "kind": "json",
+      "language": "en",
+      "license": "CC BY 4.0 (OSV schema and records)",
+      "license_url": "https://github.com/ossf/osv-schema",
+      "name": "OSV vulnerability records (open source)",
+      "text_chars": 18748,
+      "text_sha256": "b1734496352b3bfd255e398353852f10eb0a3d590dd3c9dd68e417b57cc21187",
+      "topics": "package vulnerability records and affected-version prose",
+      "url": "https://api.osv.dev/v1/vulns/GHSA-jfh8-c2jp-5v3q"
+    },
+    {
+      "bytes": 58998,
+      "class_relevance": [
+        "trade_secrets",
+        "personal_data"
+      ],
+      "http_status": 200,
+      "id": "sec_edgar_10k",
+      "kind": "json",
+      "language": "en",
+      "license": "Public domain (US Government work)",
+      "license_url": "https://www.sec.gov/os/webmaster-faq#developers",
+      "name": "SEC EDGAR full-text search: 10-K risk factors and controls",
+      "text_chars": 50047,
+      "text_sha256": "fb22cc56f549de09764d3a4812af7b87ac870fb6276d7c3fd79895d5d79d2249",
+      "topics": "public risk-factor and internal-control language used by banks and software firms",
+      "url": "https://efts.sec.gov/LATEST/search-index?q=%22information+security%22&forms=10-K&dateRange=custom&startdt=2024-01-01&enddt=2025-12-31"
+    },
+    {
+      "bytes": 37533,
+      "class_relevance": [
+        "export_controlled"
+      ],
+      "http_status": 200,
+      "id": "fedreg_export",
+      "kind": "json",
+      "language": "en",
+      "license": "Public domain (US Government work)",
+      "license_url": "https://www.archives.gov/federal-register/about-us/developer-resources",
+      "name": "Federal Register: export control and sanctions notices",
+      "text_chars": 36924,
+      "text_sha256": "1c372e7cafa3817cb14b360e560b3f36a66acee815ce89758745adb31703a137",
+      "topics": "public export-control and sanctions rule preambles",
+      "url": "https://www.federalregister.gov/api/v1/documents.json?per_page=40&order=newest&fields[]=title&fields[]=abstract&fields[]=html_url&fields[]=publication_date&conditions[term]=export+control+dual-use"
+    },
+    {
+      "bytes": 7208,
+      "class_relevance": [
+        "source_code",
+        "credentials"
+      ],
+      "http_status": 200,
+      "id": "wiki_ru_it_b0",
+      "kind": "json",
+      "language": "ru",
+      "license": "CC BY-SA 4.0 (Wikimedia)",
+      "license_url": "https://ru.wikipedia.org/wiki/Wikipedia:%D0%9B%D0%B8%D1%86%D0%B5%D0%BD%D0%B7%D0%B8%D1%8F",
+      "name": "Russian Wikipedia: software engineering, databases and information security (batch 1)",
+      "text_chars": 2729,
+      "text_sha256": "5c91b54fcaf186b59cd78e2c5085cc2c1f496472e5198bb0d695216e9390b6b2",
+      "topics": "Russian-language software engineering, database and security practice prose",
+      "url": "https://ru.wikipedia.org/w/api.php?action=query&format=json&prop=extracts&explaintext=1&redirects=1&titles=AAA%20%28%D0%B8%D0%BD%D1%84%D0%BE%D1%80%D0%BC%D0%B0%D1%86%D0%B8%D0%BE%D0%BD%D0%BD%D0%B0%D1%8F%20%D0%B1%D0%B5%D0%B7%D0%BE%D0%BF%D0%B0%D1%81%D0%BD%D0%BE%D1%81%D1%82%D1%8C%29%7CACID%7CAlibaba%20Cloud%7CAlice%20AI%7CAlphaGo%7CAmazon%20Web%20Services%7CApple%20Cloud%7CCASE%7CCSS%7CChatGPT%7CClaude%7CCloud.ru%20%28%D0%BF%D1%80%D0%BE%D0%B2%D0%B0%D0%B9%D0%B4%D0%B5%D1%80%29%7CCookie%7CCrackdown%203%7CDeepSeek%20%28%D1%87%D0%B0%D1%82-%D0%B1%D0%BE%D1%82%29%7CDevOps%7CElive%7CGPT-3%7CGPT-4%7CGaleon"
+    },
+    {
+      "bytes": 60537,
+      "class_relevance": [
+        "source_code",
+        "credentials"
+      ],
+      "http_status": 200,
+      "id": "wiki_ru_it_b1",
+      "kind": "json",
+      "language": "ru",
+      "license": "CC BY-SA 4.0 (Wikimedia)",
+      "license_url": "https://ru.wikipedia.org/wiki/Wikipedia:%D0%9B%D0%B8%D1%86%D0%B5%D0%BD%D0%B7%D0%B8%D1%8F",
+      "name": "Russian Wikipedia: software engineering, databases and information security (batch 2)",
+      "text_chars": 15780,
+      "text_sha256": "d667009ff2331cb136669598c66f8f38c38510f83e9f27817e02555aab01bd52",
+      "topics": "Russian-language software engineering, database and security practice prose",
+      "url": "https://ru.wikipedia.org/w/api.php?action=query&format=json&prop=extracts&explaintext=1&redirects=1&titles=Google%20Cloud%20Platform%7CGrml%7CHtop%7CIBM%20Cloud%7CISO%2027000%7CISO/IEC%2027001%7CIndex.html%7CIntegrated%20Lights-Out%7CInternet%20Movie%20Database%7CKandinsky%7CLAMP%7CLinux%20Professional%20Institute%20Certification%7CLocalhost%7CMEAN%20%28%D0%B2%D0%B5%D0%B1-%D1%80%D0%B0%D0%B7%D1%80%D0%B0%D0%B1%D0%BE%D1%82%D0%BA%D0%B0%29%7CMNIST%20%28%D0%B1%D0%B0%D0%B7%D0%B0%20%D0%B4%D0%B0%D0%BD%D0%BD%D1%8B%D1%85%29%7CMegaspeed%7CMicrosoft%20Azure%7CNebius%20Group%7CNeofetch%7CNessus"
+    },
+    {
+      "bytes": 20633,
+      "class_relevance": [
+        "source_code",
+        "credentials"
+      ],
+      "http_status": 200,
+      "id": "wiki_ru_it_b2",
+      "kind": "json",
+      "language": "ru",
+      "license": "CC BY-SA 4.0 (Wikimedia)",
+      "license_url": "https://ru.wikipedia.org/wiki/Wikipedia:%D0%9B%D0%B8%D1%86%D0%B5%D0%BD%D0%B7%D0%B8%D1%8F",
+      "name": "Russian Wikipedia: software engineering, databases and information security (batch 3)",
+      "text_chars": 5782,
+      "text_sha256": "01f9818085eff75358c749d1c63c1592fe4857438bb6389822f66abc8610071b",
+      "topics": "Russian-language software engineering, database and security practice prose",
+      "url": "https://ru.wikipedia.org/w/api.php?action=query&format=json&prop=extracts&explaintext=1&redirects=1&titles=Node.js%7COnLive%7COpenStack%7COpenVAS%7COracle%20Cloud%7COverlay%20%28%D0%BF%D1%80%D0%BE%D0%B3%D1%80%D0%B0%D0%BC%D0%BC%D0%B8%D1%80%D0%BE%D0%B2%D0%B0%D0%BD%D0%B8%D0%B5%29%7CPHP%7CProcess%20Hacker%7CProcess%20Lasso%7CProcess%20Monitor%7CPsTools%7CPython%7CPython%20Paste%7CQazCloud%7CQwen%7CRAD%20%28%D0%BF%D1%80%D0%BE%D0%B3%D1%80%D0%B0%D0%BC%D0%BC%D0%B8%D1%80%D0%BE%D0%B2%D0%B0%D0%BD%D0%B8%D0%B5%29%7CReact%7CRegMon%7CSIEM%7CSora"
+    },
+    {
+      "bytes": 31696,
+      "class_relevance": [
+        "source_code",
+        "credentials"
+      ],
+      "http_status": 200,
+      "id": "wiki_ru_it_b3",
+      "kind": "json",
+      "language": "ru",
+      "license": "CC BY-SA 4.0 (Wikimedia)",
+      "license_url": "https://ru.wikipedia.org/wiki/Wikipedia:%D0%9B%D0%B8%D1%86%D0%B5%D0%BD%D0%B7%D0%B8%D1%8F",
+      "name": "Russian Wikipedia: software engineering, databases and information security (batch 4)",
+      "text_chars": 7671,
+      "text_sha256": "c0cab1ed483ccc59299c156dd2b7fa78e799f844e3022f5abef9b1859d70d5f3",
+      "topics": "Russian-language software engineering, database and security practice prose",
+      "url": "https://ru.wikipedia.org/w/api.php?action=query&format=json&prop=extracts&explaintext=1&redirects=1&titles=SugarCRM%7CTCPView%7CTcl%7CTencent%7CUSENIX%7CVK%20Cloud%7CVirusTotal%7CVue.js%7CWebDAV%7CWebRTC%7CWebhook%7CWindows%20Admin%20Center%7CWiz%7CYandex%20Cloud%7C%D0%90%D0%B2%D1%82%D0%BE%D0%BC%D0%B0%D1%82%D0%B8%D1%87%D0%B5%D1%81%D0%BA%D0%BE%D0%B5%20%D0%BC%D0%B0%D1%88%D0%B8%D0%BD%D0%BD%D0%BE%D0%B5%20%D0%BE%D0%B1%D1%83%D1%87%D0%B5%D0%BD%D0%B8%D0%B5%7C%D0%90%D0%B4%D0%BC%D0%B8%D0%BD%D0%B8%D1%81%D1%82%D1%80%D0%B0%D1%82%D0%BE%D1%80%20%D0%B1%D0%B0%D0%B7%20%D0%B4%D0%B0%D0%BD%D0%BD%D1%8B%D1%85%7C%D0%90%D0%B4%D0%BC%D0%B8%D0%BD%D0%B8%D1%81%D1%82%D1%80%D0%B8%D1%80%D0%BE%D0%B2%D0%B0%D0%BD%D0%B8%D0%B5%7C%D0%90%D0%BD%D0%B0%D0%BB%D0%B8%D0%B7%20%D1%82%D1%80%D0%B5%D0%B1%D0%BE%D0%B2%D0%B0%D0%BD%D0%B8%D0%B9%7C%D0%90%D1%81%D0%B8%D0%BD%D1%85%D1%80%D0%BE%D0%BD%D0%BD%D0%BE%D0%B5%20%D0%BF%D1%80%D0%BE%D0%B3%D1%80%D0%B0%D0%BC%D0%BC%D0%B8%D1%80%D0%BE%D0%B2%D0%B0%D0%BD%D0%B8%D0%B5%7C%D0%90%D1%81%D0%BF%D0%B5%D0%BA%D1%82%D0%BD%D0%BE-%D0%BE%D1%80%D0%B8%D0%B5%D0%BD%D1%82%D0%B8%D1%80%D0%BE%D0%B2%D0%B0%D0%BD%D0%BD%D0%B0%D1%8F%20%D1%80%D0%B0%D0%B7%D1%80%D0%B0%D0%B1%D0%BE%D1%82%D0%BA%D0%B0%20%D0%BF%D1%80%D0%BE%D0%B3%D1%80%D0%B0%D0%BC%D0%BC%D0%BD%D0%BE%D0%B3%D0%BE%20%D0%BE%D0%B1%D0%B5%D1%81%D0%BF%D0%B5%D1%87%D0%B5%D0%BD%D0%B8%D1%8F"
+    },
+    {
+      "bytes": 57696,
+      "class_relevance": [
+        "source_code",
+        "credentials"
+      ],
+      "http_status": 200,
+      "id": "wiki_ru_it_b4",
+      "kind": "json",
+      "language": "ru",
+      "license": "CC BY-SA 4.0 (Wikimedia)",
+      "license_url": "https://ru.wikipedia.org/wiki/Wikipedia:%D0%9B%D0%B8%D1%86%D0%B5%D0%BD%D0%B7%D0%B8%D1%8F",
+      "name": "Russian Wikipedia: software engineering, databases and information security (batch 5)",
+      "text_chars": 11646,
+      "text_sha256": "6cb7fdb4e3a127b241bdd00fbb3721a209a2352122c25de0a71650ac2bd88ca3",
+      "topics": "Russian-language software engineering, database and security practice prose",
+      "url": "https://ru.wikipedia.org/w/api.php?action=query&format=json&prop=extracts&explaintext=1&redirects=1&titles=%D0%90%D1%83%D0%B4%D0%B8%D1%82%20%D0%B8%D0%BD%D1%84%D0%BE%D1%80%D0%BC%D0%B0%D1%86%D0%B8%D0%BE%D0%BD%D0%BD%D0%BE%D0%B9%20%D0%B1%D0%B5%D0%B7%D0%BE%D0%BF%D0%B0%D1%81%D0%BD%D0%BE%D1%81%D1%82%D0%B8%7C%D0%90%D1%88%D0%B8%D1%85%D0%BC%D0%B8%D0%BD%2C%20%D0%92%D0%B0%D0%BB%D0%B5%D1%80%D0%B8%D0%B9%20%D0%9D%D0%B8%D0%BA%D0%BE%D0%BB%D0%B0%D0%B5%D0%B2%D0%B8%D1%87%7C%D0%91%D0%B0%D0%B7%D0%B0%20%D0%B4%D0%B0%D0%BD%D0%BD%D1%8B%D1%85%7C%D0%91%D0%B0%D0%B7%D0%B0%20%D0%B4%D0%B0%D0%BD%D0%BD%D1%8B%D1%85%20%D0%BD%D0%B0%20%D0%BE%D1%81%D0%BD%D0%BE%D0%B2%D0%B5%20%D1%86%D0%B5%D0%BF%D0%BE%D1%87%D0%BA%D0%B8%20%D0%B1%D0%BB%D0%BE%D0%BA%D0%BE%D0%B2%7C%D0%91%D0%B0%D0%B7%D0%B0%20%D0%B4%D0%B0%D0%BD%D0%BD%D1%8B%D1%85%20%D1%88%D0%B0%D1%85%D0%BC%D0%B0%D1%82%D0%BD%D1%8B%D1%85%20%D0%BE%D0%BA%D0%BE%D0%BD%D1%87%D0%B0%D0%BD%D0%B8%D0%B9%7C%D0%91%D0%B5%D0%B7%D0%BE%D0%BF%D0%B0%D1%81%D0%BD%D0%BE%D0%B5%20%D0%BF%D1%80%D0%BE%D0%B3%D1%80%D0%B0%D0%BC%D0%BC%D0%B8%D1%80%D0%BE%D0%B2%D0%B0%D0%BD%D0%B8%D0%B5%7C%D0%91%D0%B5%D0%B7%D0%BE%D0%BF%D0%B0%D1%81%D0%BD%D0%BE%D1%81%D1%82%D1%8C%7C%D0%91%D0%B5%D0%B7%D0%BE%D0%BF%D0%B0%D1%81%D0%BD%D0%BE%D1%81%D1%82%D1%8C%20%D0%B8%D0%BD%D1%84%D0%BE%D1%80%D0%BC%D0%B0%D1%86%D0%B8%D0%BE%D0%BD%D0%BD%D1%8B%D1%85%20%D0%BF%D0%BE%D1%82%D0%BE%D0%BA%D0%BE%D0%B2%7C%D0%91%D0%B5%D1%80%D0%B5%D0%B6%D0%BB%D0%B8%D0%B2%D0%B0%D1%8F%20%D1%80%D0%B0%D0%B7%D1%80%D0%B0%D0%B1%D0%BE%D1%82%D0%BA%D0%B0%20%D0%BF%D1%80%D0%BE%D0%B3%D1%80%D0%B0%D0%BC%D0%BC%D0%BD%D0%BE%D0%B3%D0%BE%20%D0%BE%D0%B1%D0%B5%D1%81%D0%BF%D0%B5%D1%87%D0%B5%D0%BD%D0%B8%D1%8F%7C%D0%91%D0%B5%D1%81%D1%82%D0%BE%D1%87%D0%B5%D1%87%D0%BD%D0%BE%D0%B5%20%D0%BF%D1%80%D0%BE%D0%B3%D1%80%D0%B0%D0%BC%D0%BC%D0%B8%D1%80%D0%BE%D0%B2%D0%B0%D0%BD%D0%B8%D0%B5%7C%D0%91%D1%83%D1%81%D1%82%D0%B8%D0%BD%D0%B3%7C%D0%92%D0%B0%D0%B9%D0%B1-%D0%BA%D0%BE%D0%B4%D0%B8%D0%BD%D0%B3%7C%D0%92%D0%B5%D0%B1-%D0%B4%D0%B8%D0%B7%D0%B0%D0%B9%D0%BD%7C%D0%92%D0%B5%D0%B1-%D0%B8%D0%BD%D1%82%D0%B5%D1%80%D1%84%D0%B5%D0%B9%D1%81%7C%D0%92%D0%B5%D0%B1-%D0%BF%D0%BE%D1%80%D1%82%D1%84%D0%BE%D0%BB%D0%B8%D0%BE%7C%D0%92%D0%B5%D0%B1-%D0%BF%D1%80%D0%B8%D0%BB%D0%BE%D0%B6%D0%B5%D0%BD%D0%B8%D0%B5%7C%D0%92%D0%B5%D0%B1-%D0%BF%D1%80%D0%BE%D0%B3%D1%80%D0%B0%D0%BC%D0%BC%D0%B8%D1%80%D0%BE%D0%B2%D0%B0%D0%BD%D0%B8%D0%B5%7C%D0%92%D0%B5%D0%B1-%D0%BF%D1%83%D0%B1%D0%BB%D0%B8%D0%BA%D0%B0%D1%86%D0%B8%D1%8F%7C%D0%92%D0%B5%D0%B1-%D1%80%D0%B0%D0%B7%D1%80%D0%B0%D0%B1%D0%BE%D1%82%D0%BA%D0%B0%7C%D0%92%D0%B5%D0%B1-%D1%81%D0%BA%D1%80%D0%B5%D0%B9%D0%BF%D0%B8%D0%BD%D0%B3"
+    },
+    {
+      "bytes": 34790,
+      "class_relevance": [
+        "source_code",
+        "credentials"
+      ],
+      "http_status": 200,
+      "id": "wiki_ru_it_b5",
+      "kind": "json",
+      "language": "ru",
+      "license": "CC BY-SA 4.0 (Wikimedia)",
+      "license_url": "https://ru.wikipedia.org/wiki/Wikipedia:%D0%9B%D0%B8%D1%86%D0%B5%D0%BD%D0%B7%D0%B8%D1%8F",
+      "name": "Russian Wikipedia: software engineering, databases and information security (batch 6)",
+      "text_chars": 8427,
+      "text_sha256": "24d3174cc6cda2a15704373f12938c940746a067ce9404f7ef81d3f2c287c9ae",
+      "topics": "Russian-language software engineering, database and security practice prose",
+      "url": "https://ru.wikipedia.org/w/api.php?action=query&format=json&prop=extracts&explaintext=1&redirects=1&titles=%D0%92%D0%B5%D0%B1-%D1%81%D0%BB%D1%83%D0%B6%D0%B1%D0%B0%7C%D0%92%D0%B5%D0%B1-%D1%84%D1%80%D0%B5%D0%B9%D0%BC%D0%B2%D0%BE%D1%80%D0%BA%7C%D0%92%D1%8B%D0%BF%D1%83%D0%BA%D0%BB%D0%BE%D0%B5%20%D0%BF%D1%80%D0%BE%D0%B3%D1%80%D0%B0%D0%BC%D0%BC%D0%B8%D1%80%D0%BE%D0%B2%D0%B0%D0%BD%D0%B8%D0%B5%7C%D0%92%D1%8B%D1%81%D0%BE%D0%BA%D0%B0%D1%8F%20%D0%B4%D0%BE%D1%81%D1%82%D1%83%D0%BF%D0%BD%D0%BE%D1%81%D1%82%D1%8C%7C%D0%93%D0%B0%D0%BC%D0%B8%D0%BB%D1%8C%D1%82%D0%BE%D0%BD%2C%20%D0%9C%D0%B0%D1%80%D0%B3%D0%B0%D1%80%D0%B5%D1%82%20%28%D1%83%D1%87%D1%91%D0%BD%D1%8B%D0%B9%29%7C%D0%93%D0%B5%D0%BD%D0%B5%D1%80%D0%B0%D1%82%D0%B8%D0%B2%D0%BD%D0%BE-%D1%81%D0%BE%D1%81%D1%82%D1%8F%D0%B7%D0%B0%D1%82%D0%B5%D0%BB%D1%8C%D0%BD%D0%B0%D1%8F%20%D1%81%D0%B5%D1%82%D1%8C%7C%D0%93%D0%B5%D0%BD%D0%B5%D1%80%D0%B0%D1%82%D0%B8%D0%B2%D0%BD%D1%8B%D0%B9%20%D0%BF%D1%80%D0%B5%D0%B4%D0%B2%D0%B0%D1%80%D0%B8%D1%82%D0%B5%D0%BB%D1%8C%D0%BD%D0%BE%20%D0%BE%D0%B1%D1%83%D1%87%D0%B5%D0%BD%D0%BD%D1%8B%D0%B9%20%D1%82%D1%80%D0%B0%D0%BD%D1%81%D1%84%D0%BE%D1%80%D0%BC%D0%B5%D1%80%7C%D0%93%D0%B5%D0%BE%D0%B3%D1%80%D0%B0%D1%84%D0%B8%D1%87%D0%B5%D1%81%D0%BA%D0%B8%D0%B5%20%D0%B1%D0%B0%D0%B7%D1%8B%20%D0%B4%D0%B0%D0%BD%D0%BD%D1%8B%D1%85%7C%D0%93%D0%B8%D0%B1%D0%BA%D0%B0%D1%8F%20%D0%BC%D0%B5%D1%82%D0%BE%D0%B4%D0%BE%D0%BB%D0%BE%D0%B3%D0%B8%D1%8F%20%D1%80%D0%B0%D0%B7%D1%80%D0%B0%D0%B1%D0%BE%D1%82%D0%BA%D0%B8%7C%D0%93%D0%B8%D0%B3%D0%B0%D0%A7%D0%B0%D1%82%7C%D0%93%D0%B8%D0%B4%D1%80%D0%B0%D1%82%D0%B0%D1%86%D0%B8%D1%8F%20%28%D0%B2%D0%B5%D0%B1-%D1%80%D0%B0%D0%B7%D1%80%D0%B0%D0%B1%D0%BE%D1%82%D0%BA%D0%B0%29%7C%D0%93%D0%BB%D1%83%D0%B1%D0%BE%D0%BA%D0%BE%D0%B5%20%D0%BE%D0%B1%D1%83%D1%87%D0%B5%D0%BD%D0%B8%D0%B5%7C%D0%93%D1%80%D0%B0%D0%BC%D0%BE%D1%82%D0%BD%D0%BE%D0%B5%20%D0%BF%D1%80%D0%BE%D0%B3%D1%80%D0%B0%D0%BC%D0%BC%D0%B8%D1%80%D0%BE%D0%B2%D0%B0%D0%BD%D0%B8%D0%B5%7C%D0%93%D1%80%D0%B0%D0%BD%D0%B8%D1%87%D0%BD%D1%8B%D0%B5%20%D0%B2%D1%8B%D1%87%D0%B8%D1%81%D0%BB%D0%B5%D0%BD%D0%B8%D1%8F%7C%D0%93%D1%80%D0%B0%D1%84%D0%BE%D0%B2%D0%B0%D1%8F%20%D0%B1%D0%B0%D0%B7%D0%B0%20%D0%B4%D0%B0%D0%BD%D0%BD%D1%8B%D1%85%7C%D0%94%D0%B5%D0%BA%D0%BB%D0%B0%D1%80%D0%B0%D1%82%D0%B8%D0%B2%D0%BD%D0%BE%D0%B5%20%D0%BF%D1%80%D0%BE%D0%B3%D1%80%D0%B0%D0%BC%D0%BC%D0%B8%D1%80%D0%BE%D0%B2%D0%B0%D0%BD%D0%B8%D0%B5%7C%D0%94%D0%B5%D0%BD%D1%8C%20%D1%81%D0%B8%D1%81%D1%82%D0%B5%D0%BC%D0%BD%D0%BE%D0%B3%D0%BE%20%D0%B0%D0%B4%D0%BC%D0%B8%D0%BD%D0%B8%D1%81%D1%82%D1%80%D0%B0%D1%82%D0%BE%D1%80%D0%B0%7C%D0%94%D0%B8%D0%BD%D0%B0%D0%BC%D0%B8%D1%87%D0%B5%D1%81%D0%BA%D0%BE%D0%B5%20%D0%BF%D1%80%D0%BE%D0%B3%D1%80%D0%B0%D0%BC%D0%BC%D0%B8%D1%80%D0%BE%D0%B2%D0%B0%D0%BD%D0%B8%D0%B5%7C%D0%94%D0%B8%D1%81%D0%BA%D1%80%D0%B5%D1%82%D0%BD%D0%BE%D0%B5%20%D0%BF%D1%80%D0%BE%D0%B3%D1%80%D0%B0%D0%BC%D0%BC%D0%B8%D1%80%D0%BE%D0%B2%D0%B0%D0%BD%D0%B8%D0%B5%7C%D0%94%D0%BE%D0%BA%D1%82%D1%80%D0%B8%D0%BD%D0%B0%20%D0%B8%D0%BD%D1%84%D0%BE%D1%80%D0%BC%D0%B0%D1%86%D0%B8%D0%BE%D0%BD%D0%BD%D0%BE%D0%B9%20%D0%B1%D0%B5%D0%B7%D0%BE%D0%BF%D0%B0%D1%81%D0%BD%D0%BE%D1%81%D1%82%D0%B8%20%D0%A0%D0%BE%D1%81%D1%81%D0%B8%D0%B9%D1%81%D0%BA%D0%BE%D0%B9%20%D0%A4%D0%B5%D0%B4%D0%B5%D1%80%D0%B0%D1%86%D0%B8%D0%B8"
+    },
+    {
+      "bytes": 30360,
+      "class_relevance": [
+        "source_code",
+        "credentials"
+      ],
+      "http_status": 200,
+      "id": "wiki_ru_it_b6",
+      "kind": "json",
+      "language": "ru",
+      "license": "CC BY-SA 4.0 (Wikimedia)",
+      "license_url": "https://ru.wikipedia.org/wiki/Wikipedia:%D0%9B%D0%B8%D1%86%D0%B5%D0%BD%D0%B7%D0%B8%D1%8F",
+      "name": "Russian Wikipedia: software engineering, databases and information security (batch 7)",
+      "text_chars": 6528,
+      "text_sha256": "bf37afa812906e707ef0dee6f2e1115080446c4d27c470cf9dd8804c76f8f225",
+      "topics": "Russian-language software engineering, database and security practice prose",
+      "url": "https://ru.wikipedia.org/w/api.php?action=query&format=json&prop=extracts&explaintext=1&redirects=1&titles=%D0%94%D0%BE%D0%BA%D1%83%D0%BC%D0%B5%D0%BD%D1%82%D0%B0%D1%86%D0%B8%D1%8F%20%D0%BD%D0%B0%20%D0%BF%D1%80%D0%BE%D0%B3%D1%80%D0%B0%D0%BC%D0%BC%D0%BD%D0%BE%D0%B5%20%D0%BE%D0%B1%D0%B5%D1%81%D0%BF%D0%B5%D1%87%D0%B5%D0%BD%D0%B8%D0%B5%7C%D0%94%D0%BE%D0%BC%D0%B5%D0%BD%20%28%D0%B1%D0%B0%D0%B7%D1%8B%20%D0%B4%D0%B0%D0%BD%D0%BD%D1%8B%D1%85%29%7C%D0%95%D0%B4%D0%B8%D0%BD%D0%B0%D1%8F%20%D0%B1%D0%B8%D0%BE%D0%BC%D0%B5%D1%82%D1%80%D0%B8%D1%87%D0%B5%D1%81%D0%BA%D0%B0%D1%8F%20%D1%81%D0%B8%D1%81%D1%82%D0%B5%D0%BC%D0%B0%7C%D0%97%D0%B0%D1%89%D0%B8%D1%89%D1%91%D0%BD%D0%BD%D1%8B%D0%B5%20%D0%BE%D0%B1%D0%BB%D0%B0%D1%87%D0%BD%D1%8B%D0%B5%20%D0%B2%D1%8B%D1%87%D0%B8%D1%81%D0%BB%D0%B5%D0%BD%D0%B8%D1%8F%7C%D0%98%D0%B5%D1%80%D0%B0%D1%80%D1%85%D0%B8%D1%87%D0%B5%D1%81%D0%BA%D0%B0%D1%8F%20%D0%BC%D0%BE%D0%B4%D0%B5%D0%BB%D1%8C%20%D0%B4%D0%B0%D0%BD%D0%BD%D1%8B%D1%85%7C%D0%98%D0%BC%D0%BF%D0%B5%D1%80%D0%B0%D1%82%D0%B8%D0%B2%D0%BD%D0%BE%D0%B5%20%D0%BF%D1%80%D0%BE%D0%B3%D1%80%D0%B0%D0%BC%D0%BC%D0%B8%D1%80%D0%BE%D0%B2%D0%B0%D0%BD%D0%B8%D0%B5%7C%D0%98%D0%BD%D0%B4%D0%B5%D0%BA%D1%81%20%28%D0%B1%D0%B0%D0%B7%D1%8B%20%D0%B4%D0%B0%D0%BD%D0%BD%D1%8B%D1%85%29%7C%D0%98%D0%BD%D1%81%D1%82%D1%80%D1%83%D0%BC%D0%B5%D0%BD%D1%82%D0%B8%D1%80%D0%BE%D0%B2%D0%B0%D0%BD%D0%B8%D0%B5%20%28%D0%BF%D1%80%D0%BE%D0%B3%D1%80%D0%B0%D0%BC%D0%BC%D0%B8%D1%80%D0%BE%D0%B2%D0%B0%D0%BD%D0%B8%D0%B5%29%7C%D0%98%D0%BD%D1%82%D0%B5%D0%B3%D1%80%D0%B8%D1%80%D0%BE%D0%B2%D0%B0%D0%BD%D0%BD%D0%B0%D1%8F%20%D1%81%D1%80%D0%B5%D0%B4%D0%B0%20%D1%80%D0%B0%D0%B7%D1%80%D0%B0%D0%B1%D0%BE%D1%82%D0%BA%D0%B8%7C%D0%98%D0%BD%D1%82%D0%B5%D1%80%D0%BD%D0%B5%D1%82-%D0%B1%D0%B5%D0%B7%D0%BE%D0%BF%D0%B0%D1%81%D0%BD%D0%BE%D1%81%D1%82%D1%8C%7C%D0%98%D0%BD%D1%84%D0%BE%D1%80%D0%BC%D0%B0%D1%86%D0%B8%D0%BE%D0%BD%D0%BD%D0%B0%D1%8F%20%D0%B1%D0%B5%D0%B7%D0%BE%D0%BF%D0%B0%D1%81%D0%BD%D0%BE%D1%81%D1%82%D1%8C%7C%D0%98%D0%BD%D1%84%D0%BE%D1%80%D0%BC%D0%B0%D1%86%D0%B8%D0%BE%D0%BD%D0%BD%D0%B0%D1%8F%20%D0%B1%D0%B5%D0%B7%D0%BE%D0%BF%D0%B0%D1%81%D0%BD%D0%BE%D1%81%D1%82%D1%8C%20%28%D0%B7%D0%BD%D0%B0%D1%87%D0%B5%D0%BD%D0%B8%D1%8F%29%7C%D0%98%D0%BD%D1%84%D0%BE%D1%80%D0%BC%D0%B0%D1%86%D0%B8%D0%BE%D0%BD%D0%BD%D0%B0%D1%8F%20%D0%B2%D0%BE%D0%B9%D0%BD%D0%B0%7C%D0%98%D0%BD%D1%84%D0%BE%D1%80%D0%BC%D0%B0%D1%86%D0%B8%D0%BE%D0%BD%D0%BD%D0%B0%D1%8F%20%D1%81%D1%84%D0%B5%D1%80%D0%B0%7C%D0%98%D0%BD%D1%84%D0%BE%D1%80%D0%BC%D0%B0%D1%86%D0%B8%D0%BE%D0%BD%D0%BD%D1%8B%D0%B9%20%D1%81%D1%83%D0%B2%D0%B5%D1%80%D0%B5%D0%BD%D0%B8%D1%82%D0%B5%D1%82%7C%D0%98%D1%81%D0%BA%D1%83%D1%81%D1%81%D1%82%D0%B2%D0%B5%D0%BD%D0%BD%D1%8B%D0%B9%20%D0%B8%D0%BD%D1%82%D0%B5%D0%BB%D0%BB%D0%B5%D0%BA%D1%82%7C%D0%98%D1%81%D0%BA%D1%83%D1%81%D1%81%D1%82%D0%B2%D0%B5%D0%BD%D0%BD%D1%8B%D0%B9%20%D1%81%D0%B2%D0%B5%D1%80%D1%85%D0%B8%D0%BD%D1%82%D0%B5%D0%BB%D0%BB%D0%B5%D0%BA%D1%82%7C%D0%9A%D0%B0%D1%80%D0%BF%D0%B0%D1%82%D1%8B%2C%20%D0%90%D0%BD%D0%B4%D1%80%D0%B5%D0%B9%7C%D0%9A%D0%B0%D1%81%D0%BF%D0%B5%D1%80%D1%81%D0%BA%D0%B0%D1%8F%2C%20%D0%9D%D0%B0%D1%82%D0%B0%D0%BB%D1%8C%D1%8F%20%D0%98%D0%B2%D0%B0%D0%BD%D0%BE%D0%B2%D0%BD%D0%B0%7C%D0%9A%D0%B2%D0%B0%D0%BD%D1%82%D0%BE%D0%B2%D0%BE%D0%B5%20%D0%BC%D0%B0%D1%88%D0%B8%D0%BD%D0%BD%D0%BE%D0%B5%20%D0%BE%D0%B1%D1%83%D1%87%D0%B5%D0%BD%D0%B8%D0%B5"
+    },
+    {
+      "bytes": 129863,
+      "class_relevance": [
+        "source_code",
+        "credentials"
+      ],
+      "http_status": 200,
+      "id": "wiki_ru_it_b7",
+      "kind": "json",
+      "language": "ru",
+      "license": "CC BY-SA 4.0 (Wikimedia)",
+      "license_url": "https://ru.wikipedia.org/wiki/Wikipedia:%D0%9B%D0%B8%D1%86%D0%B5%D0%BD%D0%B7%D0%B8%D1%8F",
+      "name": "Russian Wikipedia: software engineering, databases and information security (batch 8)",
+      "text_chars": 25571,
+      "text_sha256": "d61ec1e26e1ea5999683ed9979acd771646802346022ccaa79ab6e96fa59f7a1",
+      "topics": "Russian-language software engineering, database and security practice prose",
+      "url": "https://ru.wikipedia.org/w/api.php?action=query&format=json&prop=extracts&explaintext=1&redirects=1&titles=%D0%9A%D0%BE%D0%BC%D0%BF%D1%8C%D1%8E%D1%82%D0%B5%D1%80%D0%BD%D0%B0%D1%8F%20%D0%B1%D0%B5%D0%B7%D0%BE%D0%BF%D0%B0%D1%81%D0%BD%D0%BE%D1%81%D1%82%D1%8C%7C%D0%9A%D0%BE%D0%BD%D1%82%D1%80%D0%B0%D0%BA%D1%82%D0%BD%D0%BE%D0%B5%20%D0%BF%D1%80%D0%BE%D0%B3%D1%80%D0%B0%D0%BC%D0%BC%D0%B8%D1%80%D0%BE%D0%B2%D0%B0%D0%BD%D0%B8%D0%B5%7C%D0%9A%D0%BE%D0%BD%D1%84%D0%B8%D0%B4%D0%B5%D0%BD%D1%86%D0%B8%D0%B0%D0%BB%D1%8C%D0%BD%D0%BE%D1%81%D1%82%D1%8C%20%D0%BE%D0%B1%D0%BB%D0%B0%D1%87%D0%BD%D1%8B%D1%85%20%D0%B2%D1%8B%D1%87%D0%B8%D1%81%D0%BB%D0%B5%D0%BD%D0%B8%D0%B9%20%D0%B7%D0%B0%20%D1%81%D1%87%D1%91%D1%82%20%D0%B8%D1%81%D0%BF%D0%BE%D0%BB%D1%8C%D0%B7%D0%BE%D0%B2%D0%B0%D0%BD%D0%B8%D1%8F%20%D1%80%D0%B5%D0%B7%D0%B5%D1%80%D0%B2%D0%BD%D1%8B%D1%85%20%D1%81%D0%B5%D1%82%D0%B5%D0%B2%D1%8B%D1%85%20%D1%85%D1%80%D0%B0%D0%BD%D0%B8%D0%BB%D0%B8%D1%89%7C%D0%9B%D0%B8%D0%BD%D0%B5%D0%B9%D0%BD%D0%BE%D0%B5%20%D0%BF%D1%80%D0%BE%D0%B3%D1%80%D0%B0%D0%BC%D0%BC%D0%B8%D1%80%D0%BE%D0%B2%D0%B0%D0%BD%D0%B8%D0%B5%7C%D0%9C%D0%B0%D1%88%D0%B8%D0%BD%D0%BD%D0%BE%D0%B5%20%D0%BE%D0%B1%D1%83%D1%87%D0%B5%D0%BD%D0%B8%D0%B5%7C%D0%9C%D0%B5%D1%82%D0%BE%D0%B4%D0%BE%D0%BB%D0%BE%D0%B3%D0%B8%D1%8F%20%D0%BF%D1%80%D0%BE%D0%B3%D1%80%D0%B0%D0%BC%D0%BC%D0%B8%D1%80%D0%BE%D0%B2%D0%B0%D0%BD%D0%B8%D1%8F%7C%D0%9C%D0%BE%D0%B4%D0%B5%D0%BB%D1%8C%20%D0%B1%D0%B0%D0%B7%D1%8B%20%D0%B4%D0%B0%D0%BD%D0%BD%D1%8B%D1%85%7C%D0%9C%D0%BE%D0%B4%D0%B5%D0%BB%D1%8C%20%D0%B4%D0%B0%D0%BD%D0%BD%D1%8B%D1%85%7C%D0%9C%D0%BE%D0%B4%D1%83%D0%BB%D1%8C%D0%BD%D0%BE%D0%B5%20%D0%BF%D1%80%D0%BE%D0%B3%D1%80%D0%B0%D0%BC%D0%BC%D0%B8%D1%80%D0%BE%D0%B2%D0%B0%D0%BD%D0%B8%D0%B5%7C%D0%9C%D0%BE%D0%BD%D0%B8%D1%82%D0%BE%D1%80%D0%B8%D0%BD%D0%B3%20%D0%B0%D0%BA%D1%82%D0%B8%D0%B2%D0%BD%D0%BE%D1%81%D1%82%D0%B8%20%D0%B1%D0%B0%D0%B7%D1%8B%20%D0%B4%D0%B0%D0%BD%D0%BD%D1%8B%D1%85%7C%D0%9C%D1%83%D0%B7%D1%8B%D0%BA%D0%B0%D0%BB%D1%8C%D0%BD%D0%BE%D0%B5%20%D0%BF%D1%80%D0%BE%D0%B3%D1%80%D0%B0%D0%BC%D0%BC%D0%B8%D1%80%D0%BE%D0%B2%D0%B0%D0%BD%D0%B8%D0%B5%7C%D0%9C%D1%83%D0%BB%D1%8C%D1%82%D0%B8%D0%BC%D0%BE%D0%B4%D0%B5%D0%BB%D1%8C%D0%BD%D0%B0%D1%8F%20%D0%B1%D0%B0%D0%B7%D0%B0%20%D0%B4%D0%B0%D0%BD%D0%BD%D1%8B%D1%85%7C%D0%9D%D0%B5%D0%B9%D1%80%D0%BE%D0%BB%D0%B8%D0%BD%D0%B3%D0%B2%D0%B8%D1%81%D1%82%D0%B8%D1%87%D0%B5%D1%81%D0%BA%D0%BE%D0%B5%20%D0%BF%D1%80%D0%BE%D0%B3%D1%80%D0%B0%D0%BC%D0%BC%D0%B8%D1%80%D0%BE%D0%B2%D0%B0%D0%BD%D0%B8%D0%B5%7C%D0%9D%D0%B5%D0%BC%D0%B5%D1%82%2C%20%D0%AD%D0%B2%D0%B8%7C%D0%9D%D0%BE%D1%80%D0%BC%D0%B0%D0%BB%D1%8C%D0%BD%D0%B0%D1%8F%20%D1%84%D0%BE%D1%80%D0%BC%D0%B0%7C%D0%9D%D1%83%D0%BC%D0%B5%D1%80%D0%B0%D1%86%D0%B8%D1%8F%20%D0%B2%D0%B5%D1%80%D1%81%D0%B8%D0%B9%20%D0%BF%D1%80%D0%BE%D0%B3%D1%80%D0%B0%D0%BC%D0%BC%D0%BD%D0%BE%D0%B3%D0%BE%20%D0%BE%D0%B1%D0%B5%D1%81%D0%BF%D0%B5%D1%87%D0%B5%D0%BD%D0%B8%D1%8F%7C%D0%9E%D0%B1%D0%BB%D0%B0%D1%87%D0%BD%D0%B0%D1%8F%20%D1%81%D0%B8%D1%81%D1%82%D0%B5%D0%BC%D0%B0%20%D1%85%D1%80%D0%B0%D0%BD%D0%B5%D0%BD%D0%B8%D1%8F%7C%D0%9E%D0%B1%D0%BB%D0%B0%D1%87%D0%BD%D1%8B%D0%B5%20%D0%B1%D0%B0%D0%B7%D1%8B%20%D0%B4%D0%B0%D0%BD%D0%BD%D1%8B%D1%85%7C%D0%9E%D0%B1%D0%BB%D0%B0%D1%87%D0%BD%D1%8B%D0%B5%20%D0%B2%D1%8B%D1%87%D0%B8%D1%81%D0%BB%D0%B5%D0%BD%D0%B8%D1%8F%7C%D0%9E%D0%B1%D0%BB%D0%B0%D1%87%D0%BD%D1%8B%D0%B5%20%D0%B8%D0%B3%D1%80%D1%8B"
+    },
+    {
+      "bytes": 49391,
+      "class_relevance": [
+        "source_code",
+        "credentials"
+      ],
+      "http_status": 200,
+      "id": "wiki_ru_it_b8",
+      "kind": "json",
+      "language": "ru",
+      "license": "CC BY-SA 4.0 (Wikimedia)",
+      "license_url": "https://ru.wikipedia.org/wiki/Wikipedia:%D0%9B%D0%B8%D1%86%D0%B5%D0%BD%D0%B7%D0%B8%D1%8F",
+      "name": "Russian Wikipedia: software engineering, databases and information security (batch 9)",
+      "text_chars": 10623,
+      "text_sha256": "05a41795977d8f8b57318d7db49e0d034fb68ee234380c1a576ce219ade76b1d",
+      "topics": "Russian-language software engineering, database and security practice prose",
+      "url": "https://ru.wikipedia.org/w/api.php?action=query&format=json&prop=extracts&explaintext=1&redirects=1&titles=%D0%9E%D0%B1%D1%83%D1%87%D0%B5%D0%BD%D0%B8%D0%B5%20%D0%B1%D0%B5%D0%B7%20%D1%83%D1%87%D0%B8%D1%82%D0%B5%D0%BB%D1%8F%7C%D0%9E%D0%B1%D1%83%D1%87%D0%B5%D0%BD%D0%B8%D0%B5%20%D1%81%20%D0%BF%D0%BE%D0%B4%D0%BA%D1%80%D0%B5%D0%BF%D0%BB%D0%B5%D0%BD%D0%B8%D0%B5%D0%BC%7C%D0%9E%D0%B1%D1%83%D1%87%D0%B5%D0%BD%D0%B8%D0%B5%20%D1%81%20%D1%83%D1%87%D0%B8%D1%82%D0%B5%D0%BB%D0%B5%D0%BC%7C%D0%9E%D0%B1%D1%89%D0%B8%D0%B9%20%D0%B4%D0%BE%D1%81%D1%82%D1%83%D0%BF%20%D0%BA%20%D1%80%D0%B0%D0%B1%D0%BE%D1%87%D0%B5%D0%BC%D1%83%20%D1%81%D1%82%D0%BE%D0%BB%D1%83%7C%D0%9E%D0%B1%D1%8A%D0%B5%D0%BA%D1%82%D0%BD%D0%BE-%D0%BE%D1%80%D0%B8%D0%B5%D0%BD%D1%82%D0%B8%D1%80%D0%BE%D0%B2%D0%B0%D0%BD%D0%BD%D0%B0%D1%8F%20%D0%B1%D0%B0%D0%B7%D0%B0%20%D0%B4%D0%B0%D0%BD%D0%BD%D1%8B%D1%85%7C%D0%9E%D0%B1%D1%8A%D0%B5%D0%BA%D1%82%D0%BD%D0%BE-%D0%BE%D1%80%D0%B8%D0%B5%D0%BD%D1%82%D0%B8%D1%80%D0%BE%D0%B2%D0%B0%D0%BD%D0%BD%D0%BE%D0%B5%20%D0%BF%D1%80%D0%BE%D0%B3%D1%80%D0%B0%D0%BC%D0%BC%D0%B8%D1%80%D0%BE%D0%B2%D0%B0%D0%BD%D0%B8%D0%B5%7C%D0%9E%D0%B4%D0%BD%D0%BE%D1%81%D1%82%D1%80%D0%B0%D0%BD%D0%B8%D1%87%D0%BD%D0%BE%D0%B5%20%D0%BF%D1%80%D0%B8%D0%BB%D0%BE%D0%B6%D0%B5%D0%BD%D0%B8%D0%B5%7C%D0%9E%D0%BD%D0%BB%D0%B0%D0%B9%D0%BD%D0%BE%D0%B2%D0%BE%D0%B5%20%D0%BC%D0%B0%D1%88%D0%B8%D0%BD%D0%BD%D0%BE%D0%B5%20%D0%BE%D0%B1%D1%83%D1%87%D0%B5%D0%BD%D0%B8%D0%B5%7C%D0%9E%D0%BF%D0%BB%D0%B0%D1%82%D0%B0%20%D0%BF%D0%BE%20%D0%BC%D0%B5%D1%80%D0%B5%20%D0%B8%D1%81%D0%BF%D0%BE%D0%BB%D1%8C%D0%B7%D0%BE%D0%B2%D0%B0%D0%BD%D0%B8%D1%8F%7C%D0%9E%D1%82%D0%BA%D1%80%D1%8B%D1%82%D0%BE%D0%B5%20%D0%BF%D1%80%D0%BE%D0%B3%D1%80%D0%B0%D0%BC%D0%BC%D0%BD%D0%BE%D0%B5%20%D0%BE%D0%B1%D0%B5%D1%81%D0%BF%D0%B5%D1%87%D0%B5%D0%BD%D0%B8%D0%B5%7C%D0%9E%D1%82%D0%BA%D1%80%D1%8B%D1%82%D1%8B%D0%B9%20%D1%81%D0%BF%D0%B8%D1%81%D0%BE%D0%BA%20%28%D0%B1%D0%B0%D0%B7%D0%B0%20%D0%B4%D0%B0%D0%BD%D0%BD%D1%8B%D1%85%29%7C%D0%9E%D1%86%D0%B5%D0%BD%D0%BA%D0%B0%20%D0%B7%D0%B0%D1%82%D1%80%D0%B0%D1%82%20%D0%BD%D0%B0%20%D1%80%D0%B0%D0%B7%D1%80%D0%B0%D0%B1%D0%BE%D1%82%D0%BA%D1%83%20%D0%BF%D1%80%D0%BE%D0%B3%D1%80%D0%B0%D0%BC%D0%BC%D0%BD%D0%BE%D0%B3%D0%BE%20%D0%BE%D0%B1%D0%B5%D1%81%D0%BF%D0%B5%D1%87%D0%B5%D0%BD%D0%B8%D1%8F%7C%D0%9F%D0%B0%D1%80%D0%B0%D0%B4%D0%B8%D0%B3%D0%BC%D0%B0%20%D0%BF%D1%80%D0%BE%D0%B3%D1%80%D0%B0%D0%BC%D0%BC%D0%B8%D1%80%D0%BE%D0%B2%D0%B0%D0%BD%D0%B8%D1%8F%7C%D0%9F%D0%B0%D1%80%D0%B0%D0%BC%D0%B5%D1%82%D1%80%D0%B8%D1%87%D0%B5%D1%81%D0%BA%D0%BE%D0%B5%20%D0%BF%D1%80%D0%BE%D0%B3%D1%80%D0%B0%D0%BC%D0%BC%D0%B8%D1%80%D0%BE%D0%B2%D0%B0%D0%BD%D0%B8%D0%B5%7C%D0%9F%D0%B0%D1%80%D0%BD%D0%BE%D0%B5%20%D0%BF%D1%80%D0%BE%D0%B3%D1%80%D0%B0%D0%BC%D0%BC%D0%B8%D1%80%D0%BE%D0%B2%D0%B0%D0%BD%D0%B8%D0%B5%7C%D0%9F%D0%BE%D1%81%D0%B5%D0%B2%D0%BD%D0%BE%D0%B5%20%D1%84%D0%B8%D0%BD%D0%B0%D0%BD%D1%81%D0%B8%D1%80%D0%BE%D0%B2%D0%B0%D0%BD%D0%B8%D0%B5%7C%D0%9F%D1%80%D0%B5%D0%B4%D1%81%D1%82%D0%B0%D0%B2%D0%BB%D0%B5%D0%BD%D0%B8%D0%B5%20%28%D0%B1%D0%B0%D0%B7%D1%8B%20%D0%B4%D0%B0%D0%BD%D0%BD%D1%8B%D1%85%29%7C%D0%9F%D1%80%D0%B5%D1%86%D0%B5%D0%B4%D0%B5%D0%BD%D1%82%7C%D0%9F%D1%80%D0%B8%D0%BA%D0%BB%D0%B0%D0%B4%D0%BD%D0%BE%D0%B5%20%D0%BF%D1%80%D0%BE%D0%B3%D1%80%D0%B0%D0%BC%D0%BC%D0%BD%D0%BE%D0%B5%20%D0%BE%D0%B1%D0%B5%D1%81%D0%BF%D0%B5%D1%87%D0%B5%D0%BD%D0%B8%D0%B5%7C%D0%9F%D1%80%D0%B8%D0%BC%D0%B5%D0%BD%D0%B5%D0%BD%D0%B8%D0%B5%20%D0%B8%D1%81%D0%BA%D1%83%D1%81%D1%81%D1%82%D0%B2%D0%B5%D0%BD%D0%BD%D0%BE%D0%B3%D0%BE%20%D0%B8%D0%BD%D1%82%D0%B5%D0%BB%D0%BB%D0%B5%D0%BA%D1%82%D0%B0"
+    },
+    {
+      "bytes": 28110,
+      "class_relevance": [
+        "source_code",
+        "credentials"
+      ],
+      "http_status": 200,
+      "id": "wiki_ru_it_b9",
+      "kind": "json",
+      "language": "ru",
+      "license": "CC BY-SA 4.0 (Wikimedia)",
+      "license_url": "https://ru.wikipedia.org/wiki/Wikipedia:%D0%9B%D0%B8%D1%86%D0%B5%D0%BD%D0%B7%D0%B8%D1%8F",
+      "name": "Russian Wikipedia: software engineering, databases and information security (batch 10)",
+      "text_chars": 6429,
+      "text_sha256": "d2193b3c28f48aa701cd657c99fdb5a354d7a67281b0833bd826dbd6bbd71d37",
+      "topics": "Russian-language software engineering, database and security practice prose",
+      "url": "https://ru.wikipedia.org/w/api.php?action=query&format=json&prop=extracts&explaintext=1&redirects=1&titles=%D0%9F%D1%80%D0%BE%D0%B3%D1%80%D0%B0%D0%BC%D0%BC%D0%B0%20%D1%83%D0%B4%D0%B0%D0%BB%D1%91%D0%BD%D0%BD%D0%BE%D0%B3%D0%BE%20%D0%B0%D0%B4%D0%BC%D0%B8%D0%BD%D0%B8%D1%81%D1%82%D1%80%D0%B8%D1%80%D0%BE%D0%B2%D0%B0%D0%BD%D0%B8%D1%8F%7C%D0%9F%D1%80%D0%BE%D0%B3%D1%80%D0%B0%D0%BC%D0%BC%D0%B8%D1%80%D0%BE%D0%B2%D0%B0%D0%BD%D0%B8%D0%B5%7C%D0%9F%D1%80%D0%BE%D0%B3%D1%80%D0%B0%D0%BC%D0%BC%D0%B8%D1%80%D0%BE%D0%B2%D0%B0%D0%BD%D0%B8%D0%B5%20%28%D0%B7%D0%BD%D0%B0%D1%87%D0%B5%D0%BD%D0%B8%D1%8F%29%7C%D0%9F%D1%80%D0%BE%D0%B3%D1%80%D0%B0%D0%BC%D0%BC%D0%BD%D0%B0%D1%8F%20%D0%B8%D0%BD%D0%B6%D0%B5%D0%BD%D0%B5%D1%80%D0%B8%D1%8F%7C%D0%9F%D1%80%D0%BE%D0%B3%D1%80%D0%B0%D0%BC%D0%BC%D0%BD%D0%BE%D0%B5%20%D0%BE%D0%B1%D0%B5%D1%81%D0%BF%D0%B5%D1%87%D0%B5%D0%BD%D0%B8%D0%B5%7C%D0%9F%D1%80%D0%BE%D0%B5%D0%BA%D1%82%D0%B8%D1%80%D0%BE%D0%B2%D0%B0%D0%BD%D0%B8%D0%B5%20%D0%B1%D0%B0%D0%B7%20%D0%B4%D0%B0%D0%BD%D0%BD%D1%8B%D1%85%7C%D0%9F%D1%80%D0%BE%D1%86%D0%B5%D0%B4%D1%83%D1%80%D0%BD%D0%BE%D0%B5%20%D0%BF%D1%80%D0%BE%D0%B3%D1%80%D0%B0%D0%BC%D0%BC%D0%B8%D1%80%D0%BE%D0%B2%D0%B0%D0%BD%D0%B8%D0%B5%7C%D0%9F%D1%80%D0%BE%D1%86%D0%B5%D1%81%D1%81%20%D1%80%D0%B0%D0%B7%D1%80%D0%B0%D0%B1%D0%BE%D1%82%D0%BA%D0%B8%20%D0%BF%D1%80%D0%BE%D0%B3%D1%80%D0%B0%D0%BC%D0%BC%D0%BD%D0%BE%D0%B3%D0%BE%20%D0%BE%D0%B1%D0%B5%D1%81%D0%BF%D0%B5%D1%87%D0%B5%D0%BD%D0%B8%D1%8F%7C%D0%A0%D0%B0%D0%B7%D1%80%D0%B0%D0%B1%D0%BE%D1%82%D0%BA%D0%B0%7C%D0%A0%D0%B0%D1%81%D0%BF%D1%80%D0%B5%D0%B4%D0%B5%D0%BB%D1%91%D0%BD%D0%BD%D0%B0%D1%8F%20%D0%B1%D0%B0%D0%B7%D0%B0%20%D0%B4%D0%B0%D0%BD%D0%BD%D1%8B%D1%85%7C%D0%A0%D0%B0%D1%81%D0%BF%D1%80%D0%B5%D0%B4%D0%B5%D0%BB%D1%91%D0%BD%D0%BD%D1%8B%D0%B5%20%D0%B2%D1%8B%D1%87%D0%B8%D1%81%D0%BB%D0%B5%D0%BD%D0%B8%D1%8F%7C%D0%A0%D0%B5%D0%B7%D0%B5%D1%80%D0%B2%D0%BD%D0%BE%D0%B5%20%D0%BA%D0%BE%D0%BF%D0%B8%D1%80%D0%BE%D0%B2%D0%B0%D0%BD%D0%B8%D0%B5%7C%D0%A0%D0%B5%D0%BB%D1%8F%D1%86%D0%B8%D0%BE%D0%BD%D0%BD%D0%B0%D1%8F%20%D0%B1%D0%B0%D0%B7%D0%B0%20%D0%B4%D0%B0%D0%BD%D0%BD%D1%8B%D1%85%7C%D0%A0%D0%B5%D0%BB%D1%8F%D1%86%D0%B8%D0%BE%D0%BD%D0%BD%D0%B0%D1%8F%20%D0%BC%D0%BE%D0%B4%D0%B5%D0%BB%D1%8C%20%D0%B4%D0%B0%D0%BD%D0%BD%D1%8B%D1%85%7C%D0%A1%D0%B0%D0%B9%D1%82%7C%D0%A1%D0%B0%D1%87%D0%BA%D0%BE%D0%B2%2C%20%D0%98%D0%BB%D1%8C%D1%8F%20%D0%9A%D0%BE%D0%BD%D1%81%D1%82%D0%B0%D0%BD%D1%82%D0%B8%D0%BD%D0%BE%D0%B2%D0%B8%D1%87%7C%D0%A1%D0%B2%D0%BE%D0%B1%D0%BE%D0%B4%D0%BD%D0%BE%D0%B5%20%D0%BF%D1%80%D0%BE%D0%B3%D1%80%D0%B0%D0%BC%D0%BC%D0%BD%D0%BE%D0%B5%20%D0%BE%D0%B1%D0%B5%D1%81%D0%BF%D0%B5%D1%87%D0%B5%D0%BD%D0%B8%D0%B5%7C%D0%A1%D0%B5%D1%82%D0%B5%D0%B2%D0%B0%D1%8F%20%D0%BC%D0%BE%D0%B4%D0%B5%D0%BB%D1%8C%20%D0%B4%D0%B0%D0%BD%D0%BD%D1%8B%D1%85%7C%D0%A1%D0%B8%20%28%D1%8F%D0%B7%D1%8B%D0%BA%20%D0%BF%D1%80%D0%BE%D0%B3%D1%80%D0%B0%D0%BC%D0%BC%D0%B8%D1%80%D0%BE%D0%B2%D0%B0%D0%BD%D0%B8%D1%8F%29%7C%D0%A1%D0%B8%D0%BD%D0%B5-%D0%B7%D0%B5%D0%BB%D1%91%D0%BD%D0%BE%D0%B5%20%D1%80%D0%B0%D0%B7%D0%B2%D1%91%D1%80%D1%82%D1%8B%D0%B2%D0%B0%D0%BD%D0%B8%D0%B5"
+    },
+    {
+      "bytes": 11700,
+      "class_relevance": [
+        "source_code",
+        "credentials"
+      ],
+      "http_status": 200,
+      "id": "wiki_ru_it_b10",
+      "kind": "json",
+      "language": "ru",
+      "license": "CC BY-SA 4.0 (Wikimedia)",
+      "license_url": "https://ru.wikipedia.org/wiki/Wikipedia:%D0%9B%D0%B8%D1%86%D0%B5%D0%BD%D0%B7%D0%B8%D1%8F",
+      "name": "Russian Wikipedia: software engineering, databases and information security (batch 11)",
+      "text_chars": 2980,
+      "text_sha256": "4328068afebc25fa1abfe72d2ffc16c3f788cea9e2240a833215813cf162de2d",
+      "topics": "Russian-language software engineering, database and security practice prose",
+      "url": "https://ru.wikipedia.org/w/api.php?action=query&format=json&prop=extracts&explaintext=1&redirects=1&titles=%D0%A1%D0%B8%D1%81%D1%82%D0%B5%D0%BC%D0%B0%20%D0%BC%D0%B5%D0%BD%D0%B5%D0%B4%D0%B6%D0%BC%D0%B5%D0%BD%D1%82%D0%B0%20%D0%B8%D0%BD%D1%84%D0%BE%D1%80%D0%BC%D0%B0%D1%86%D0%B8%D0%BE%D0%BD%D0%BD%D0%BE%D0%B9%20%D0%B1%D0%B5%D0%B7%D0%BE%D0%BF%D0%B0%D1%81%D0%BD%D0%BE%D1%81%D1%82%D0%B8%7C%D0%A1%D0%B8%D1%81%D1%82%D0%B5%D0%BC%D0%B0%20%D1%83%D0%BF%D1%80%D0%B0%D0%B2%D0%BB%D0%B5%D0%BD%D0%B8%D1%8F%20%D0%B1%D0%B0%D0%B7%D0%B0%D0%BC%D0%B8%20%D0%B4%D0%B0%D0%BD%D0%BD%D1%8B%D1%85%7C%D0%A1%D0%B8%D1%81%D1%82%D0%B5%D0%BC%D0%BD%D0%BE%D0%B5%20%D0%BF%D1%80%D0%BE%D0%B3%D1%80%D0%B0%D0%BC%D0%BC%D0%B8%D1%80%D0%BE%D0%B2%D0%B0%D0%BD%D0%B8%D0%B5%7C%D0%A1%D0%B8%D1%81%D1%82%D0%B5%D0%BC%D0%BD%D0%BE%D0%B5%20%D0%BF%D1%80%D0%BE%D0%B3%D1%80%D0%B0%D0%BC%D0%BC%D0%BD%D0%BE%D0%B5%20%D0%BE%D0%B1%D0%B5%D1%81%D0%BF%D0%B5%D1%87%D0%B5%D0%BD%D0%B8%D0%B5%7C%D0%A1%D0%B8%D1%81%D1%82%D0%B5%D0%BC%D0%BD%D1%8B%D0%B9%20%D0%B0%D0%B4%D0%BC%D0%B8%D0%BD%D0%B8%D1%81%D1%82%D1%80%D0%B0%D1%82%D0%BE%D1%80%7C%D0%A1%D0%BB%D1%83%D0%B6%D0%B1%D0%B0%20%D0%B8%D0%BD%D1%84%D0%BE%D1%80%D0%BC%D0%B0%D1%86%D0%B8%D0%BE%D0%BD%D0%BD%D0%BE%D0%B9%20%D0%B1%D0%B5%D0%B7%D0%BE%D0%BF%D0%B0%D1%81%D0%BD%D0%BE%D1%81%D1%82%D0%B8%7C%D0%A1%D0%BE%D0%BF%D1%80%D0%BE%D0%B2%D0%BE%D0%B6%D0%B4%D0%B5%D0%BD%D0%B8%D0%B5%20%D0%BF%D1%80%D0%BE%D0%B3%D1%80%D0%B0%D0%BC%D0%BC%D0%BD%D0%BE%D0%B3%D0%BE%20%D0%BE%D0%B1%D0%B5%D1%81%D0%BF%D0%B5%D1%87%D0%B5%D0%BD%D0%B8%D1%8F%7C%D0%A1%D0%BE%D1%86%D0%B8%D0%B0%D0%BB%D1%8C%D0%BD%D0%BE%D0%B5%20%D0%BF%D1%80%D0%BE%D0%B3%D1%80%D0%B0%D0%BC%D0%BC%D0%B8%D1%80%D0%BE%D0%B2%D0%B0%D0%BD%D0%B8%D0%B5%7C%D0%A1%D0%BF%D0%B0%D1%80%D0%BA%D0%BB%D0%B0%D0%B9%D0%BD%7C%D0%A1%D0%BF%D0%B8%D1%81%D0%BE%D0%BA%20%D0%BA%D0%BE%D0%BC%D0%B0%D0%BD%D0%B4%20Unix%7C%D0%A1%D1%82%D0%B0%D0%B4%D0%B8%D0%B8%20%D1%80%D0%B0%D0%B7%D1%80%D0%B0%D0%B1%D0%BE%D1%82%D0%BA%D0%B8%20%D0%BF%D1%80%D0%BE%D0%B3%D1%80%D0%B0%D0%BC%D0%BC%D0%BD%D0%BE%D0%B3%D0%BE%20%D0%BE%D0%B1%D0%B5%D1%81%D0%BF%D0%B5%D1%87%D0%B5%D0%BD%D0%B8%D1%8F%7C%D0%A1%D1%82%D0%B0%D0%BD%D0%B4%D0%B0%D1%80%D1%82%D1%8B%20%D0%B8%D0%BD%D1%84%D0%BE%D1%80%D0%BC%D0%B0%D1%86%D0%B8%D0%BE%D0%BD%D0%BD%D0%BE%D0%B9%20%D0%B1%D0%B5%D0%B7%D0%BE%D0%BF%D0%B0%D1%81%D0%BD%D0%BE%D1%81%D1%82%D0%B8%7C%D0%A1%D1%82%D0%BE%D0%BB%D0%B1%D0%B5%D1%86%20%28%D0%B1%D0%B0%D0%B7%D0%B0%20%D0%B4%D0%B0%D0%BD%D0%BD%D1%8B%D1%85%29%7C%D0%A1%D1%82%D1%80%D1%83%D0%BA%D1%82%D1%83%D1%80%D0%BD%D0%BE%D0%B5%20%D0%BF%D1%80%D0%BE%D0%B3%D1%80%D0%B0%D0%BC%D0%BC%D0%B8%D1%80%D0%BE%D0%B2%D0%B0%D0%BD%D0%B8%D0%B5%7C%D0%A1%D1%85%D0%B5%D0%BC%D0%B0%20%D0%B1%D0%B0%D0%B7%D1%8B%20%D0%B4%D0%B0%D0%BD%D0%BD%D1%8B%D1%85%7C%D0%A2%D0%B5%D0%BC%D0%BF%20%D0%BE%D0%B1%D1%83%D1%87%D0%B5%D0%BD%D0%B8%D1%8F%7C%D0%A2%D0%B5%D1%81%D1%82%D0%B8%D1%80%D0%BE%D0%B2%D0%B0%D0%BD%D0%B8%D0%B5%20%D0%BF%D1%80%D0%BE%D0%B3%D1%80%D0%B0%D0%BC%D0%BC%D0%BD%D0%BE%D0%B3%D0%BE%20%D0%BE%D0%B1%D0%B5%D1%81%D0%BF%D0%B5%D1%87%D0%B5%D0%BD%D0%B8%D1%8F%7C%D0%A2%D0%BE%D0%BA%D0%B5%D0%BD%D0%B8%D0%B7%D0%B0%D1%86%D0%B8%D1%8F%20%28%D0%B8%D0%BD%D1%84%D0%BE%D1%80%D0%BC%D0%B0%D1%86%D0%B8%D0%BE%D0%BD%D0%BD%D0%B0%D1%8F%20%D0%B1%D0%B5%D0%B7%D0%BE%D0%BF%D0%B0%D1%81%D0%BD%D0%BE%D1%81%D1%82%D1%8C%29%7C%D0%A2%D0%BE%D1%87%D0%BA%D0%B0%20%D0%BC%D0%BE%D0%BD%D1%82%D0%B8%D1%80%D0%BE%D0%B2%D0%B0%D0%BD%D0%B8%D1%8F%7C%D0%A2%D1%80%D0%B0%D0%B1%D0%BB%D1%88%D1%83%D1%82%D0%B8%D0%BD%D0%B3"
+    },
+    {
+      "bytes": 24102,
+      "class_relevance": [
+        "source_code",
+        "credentials"
+      ],
+      "http_status": 200,
+      "id": "wiki_ru_it_b11",
+      "kind": "json",
+      "language": "ru",
+      "license": "CC BY-SA 4.0 (Wikimedia)",
+      "license_url": "https://ru.wikipedia.org/wiki/Wikipedia:%D0%9B%D0%B8%D1%86%D0%B5%D0%BD%D0%B7%D0%B8%D1%8F",
+      "name": "Russian Wikipedia: software engineering, databases and information security (batch 12)",
+      "text_chars": 5519,
+      "text_sha256": "8715d20b97b2ab0c5b5b83456903c473c0855554d741c2ba8f50af9914e46988",
+      "topics": "Russian-language software engineering, database and security practice prose",
+      "url": "https://ru.wikipedia.org/w/api.php?action=query&format=json&prop=extracts&explaintext=1&redirects=1&titles=%D0%A2%D1%80%D0%B0%D0%BD%D1%81%D1%84%D0%BE%D1%80%D0%BC%D0%B5%D1%80%20%28%D0%BC%D0%BE%D0%B4%D0%B5%D0%BB%D1%8C%20%D0%BC%D0%B0%D1%88%D0%B8%D0%BD%D0%BD%D0%BE%D0%B3%D0%BE%20%D0%BE%D0%B1%D1%83%D1%87%D0%B5%D0%BD%D0%B8%D1%8F%29%7C%D0%A2%D1%83%D0%BC%D0%B0%D0%BD%D0%BD%D1%8B%D0%B5%20%D0%B2%D1%8B%D1%87%D0%B8%D1%81%D0%BB%D0%B5%D0%BD%D0%B8%D1%8F%7C%D0%A3%D0%B3%D1%80%D0%BE%D0%B7%D1%8B%20%D0%B8%D0%BD%D1%84%D0%BE%D1%80%D0%BC%D0%B0%D1%86%D0%B8%D0%BE%D0%BD%D0%BD%D0%BE%D0%B9%20%D0%B1%D0%B5%D0%B7%D0%BE%D0%BF%D0%B0%D1%81%D0%BD%D0%BE%D1%81%D1%82%D0%B8%7C%D0%A3%D0%BF%D1%80%D0%B0%D0%B2%D0%BB%D0%B5%D0%BD%D0%B8%D0%B5%20%D0%B8%D0%BD%D1%84%D0%BE%D1%80%D0%BC%D0%B0%D1%86%D0%B8%D0%BE%D0%BD%D0%BD%D0%BE%D0%B9%20%D0%B1%D0%B5%D0%B7%D0%BE%D0%BF%D0%B0%D1%81%D0%BD%D0%BE%D1%81%D1%82%D1%8C%D1%8E%7C%D0%A3%D0%BF%D1%80%D0%B0%D0%B2%D0%BB%D0%B5%D0%BD%D0%B8%D0%B5%20%D1%80%D0%B0%D0%B7%D1%80%D0%B0%D0%B1%D0%BE%D1%82%D0%BA%D0%BE%D0%B9%20%D0%BF%D1%80%D0%BE%D0%B3%D1%80%D0%B0%D0%BC%D0%BC%D0%BD%D0%BE%D0%B3%D0%BE%20%D0%BE%D0%B1%D0%B5%D1%81%D0%BF%D0%B5%D1%87%D0%B5%D0%BD%D0%B8%D1%8F%7C%D0%A3%D1%8F%D0%B7%D0%B2%D0%B8%D0%BC%D0%BE%D1%81%D1%82%D1%8C%20%28%D0%BA%D0%BE%D0%BC%D0%BF%D1%8C%D1%8E%D1%82%D0%B5%D1%80%D0%BD%D0%B0%D1%8F%20%D0%B1%D0%B5%D0%B7%D0%BE%D0%BF%D0%B0%D1%81%D0%BD%D0%BE%D1%81%D1%82%D1%8C%29%7C%D0%A4%D0%B0%D0%BA%D1%82%D0%BE%D1%80%20%D0%B0%D0%B2%D1%82%D0%BE%D0%B1%D1%83%D1%81%D0%B0%7C%D0%A4%D0%B5%D0%B4%D0%B5%D1%80%D0%B0%D0%BB%D1%8C%D0%BD%D0%B0%D1%8F%20%D1%81%D0%BB%D1%83%D0%B6%D0%B1%D0%B0%20%D0%B1%D0%B5%D0%B7%D0%BE%D0%BF%D0%B0%D1%81%D0%BD%D0%BE%D1%81%D1%82%D0%B8%7C%D0%A4%D0%BE%D1%80%D0%BA%7C%D0%A4%D1%83%D0%BD%D0%BA%D1%86%D0%B8%D0%BE%D0%BD%D0%B0%D0%BB%D1%8C%D0%BD%D0%BE%D0%B5%20%D0%BF%D1%80%D0%BE%D0%B3%D1%80%D0%B0%D0%BC%D0%BC%D0%B8%D1%80%D0%BE%D0%B2%D0%B0%D0%BD%D0%B8%D0%B5%7C%D0%A5%D0%B0%D0%BD%D0%B8%D0%BF%D0%BE%D1%82%7C%D0%A5%D0%B8%D0%BD%D1%82%D0%BE%D0%BD%2C%20%D0%94%D0%B6%D0%B5%D1%84%D1%84%D1%80%D0%B8%7C%D0%A6%D0%B5%D0%BD%D1%82%D1%80%20%D0%B8%D0%BD%D1%84%D0%BE%D1%80%D0%BC%D0%B0%D1%86%D0%B8%D0%BE%D0%BD%D0%BD%D0%BE%D0%B9%20%D0%B1%D0%B5%D0%B7%D0%BE%D0%BF%D0%B0%D1%81%D0%BD%D0%BE%D1%81%D1%82%D0%B8%20%D0%A4%D0%A1%D0%91%7C%D0%A8%D0%B8%D1%84%D1%80%D0%BE%D0%B2%D0%B0%D0%BD%D0%B8%D0%B5%20%D0%B1%D0%B0%D0%B7%D1%8B%20%D0%B4%D0%B0%D0%BD%D0%BD%D1%8B%D1%85%7C%D0%AD%D0%B2%D0%BE%D0%BB%D1%8E%D1%86%D0%B8%D0%BE%D0%BD%D0%BD%D0%BE%D0%B5%20%D0%BF%D1%80%D0%BE%D0%B3%D1%80%D0%B0%D0%BC%D0%BC%D0%B8%D1%80%D0%BE%D0%B2%D0%B0%D0%BD%D0%B8%D0%B5%7C%D0%AF%D0%B7%D1%8B%D0%BA%20%D0%BF%D1%80%D0%BE%D0%B3%D1%80%D0%B0%D0%BC%D0%BC%D0%B8%D1%80%D0%BE%D0%B2%D0%B0%D0%BD%D0%B8%D1%8F%7C%D0%AF%D0%BD%D0%B4%D0%B5%D0%BA%D1%81%20%D0%94%D0%B8%D1%81%D0%BA%7C%E2%80%A6%D0%BA%D0%B0%D0%BA%20%D1%83%D1%81%D0%BB%D1%83%D0%B3%D0%B0"
+    }
+  ],
+  "split_ratio": {
+    "train": 0.8,
+    "validation": 0.2
+  },
+  "synthetic_review": {
+    "count": 3067,
+    "policy": "synthetic examples are flagged needs_review=true for human sign-off"
+  },
+  "version": "1.0",
+  "vertical": "it"
+}

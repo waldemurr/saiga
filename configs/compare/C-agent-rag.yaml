@@ -1,0 +1,32 @@
+# Comparison config: C-agent-rag
+# Every config in this directory shares dataset/seed/holdout/metrics; the
+# ONLY differing top-level field is layer3 (the swapped layer). compare.py
+# rejects any other difference, which keeps comparisons honest by construction.
+
+name: C-agent-rag
+
+dataset:
+  source: local                 # local frozen build; switch to hf for the published artifact
+  local_path: corpus/v1/all
+  repo: waldemurr/saiga-corpus
+  revision: 30cf4fe481de8540daacb706f12919ee329eb618   # pinned by scripts/publish_hf.py
+
+seed: 20261207                  # holdout carving + bootstrap
+
+holdout:
+  fraction: 0.3                 # share of the validation split; never used for tuning
+  stratify_by: vertical_label
+
+layer3:                         # <-- the swapped layer
+  approach: agent_rag
+  retrieval:
+    scope: vertical             # index only the query's vertical (fair per-domain comparison)
+    k: 8
+    ngram: [1, 2]
+  prompt_template: configs/compare/prompts/judge-with-retrieval.txt
+  llm:                          # opt-in: runs only when SAIGA_LLM_BASE_URL is set
+    model: Qwen4-35B-A3B
+    no_think: true
+    max_tokens: 300
+
+metrics: [accuracy, macro_f1, hit_rate, latency, token_cost]

@@ -39,6 +39,14 @@ ENV/
 Thumbs.db
 
 # Project-specific
+_cache/
+_cache/_harvest_report.json
+_pool/
+_pool_minimax/
+!_pool/mine_stats.json
+**/train.jsonl
+**/validation.jsonl
+**/*.finetune.jsonl
 docs/quality/staging/
 *.log
 *.tmp
@@ -71,3 +79,12 @@ yarn-error.log
 
 # Ledger staging files
 docs/quality/staging/
+
+# Corpus v1 publishing/validation artifacts (never in Git)
+reports/
+*.parquet
+corpus/v1/all/report.json
+
+# Corpus v1 pipeline code lives in a directory named lib/ -- re-include it
+# (the global `lib/` rule above targets vendored python libraries)
+!corpus/v1/lib/
