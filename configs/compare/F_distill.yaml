@@ -1,0 +1,54 @@
+# Layer-2 candidate F -- distilled TextCNN student (architecture ceiling
+# ~3.0M params at 30k vocab; the measured student is 1.57M because the
+# corpus vocabulary is smaller -- printed at fit time).
+# CPU-friendly deployable variant of C: the trained C_ner artifact is the
+# teacher; F distills its soft row probabilities. C and F are measured
+# together (Task 6 requirement) -- the harness fits C before F.
+name: F_distill
+kind: layer2
+
+# ---- fairness-common block (identical across all six configs) ---------------
+dataset:
+  repo: waldemurr/saiga-corpus
+  revision: v1.0.2
+  commit_sha: 48eee154641ca196c07190bd2aef9a95e2a2a720
+  snapshot: out/hf-v1.0.2
+  fit_split: train
+holdout: configs/compare/holdout.json
+seed: 20261209
+threads: 4
+metrics: [precision, recall, f1]
+fit:
+  max_train_rows: 15000
+  epochs: 3
+# -----------------------------------------------------------------------------
+
+layer2:
+  adapter: f_distill
+  teacher: C_ner
+  threshold: 0.5
+  batch_size: 128
+  fit_batch_size: 128
+  max_seq_len: 128
+  max_vocab: 30000
+  embed_dim: 96
+  channels: 128
+  kernels: [3, 4, 5]
+  soft_weight: 0.5
+  lr: 1.0e-3
+  notes: >-
+    loss = BCE(student, hard label) + 0.5 * MSE(student, teacher soft
+    probability). Student sees all 15k train rows (block+allow) with teacher
+    soft labels -- the calibration signal C never had.
+
+drift:
+  data_distribution: >-
+    Re-run distillation from the (re-trained) teacher; the student itself is
+    cheap to re-fit but inherits every teacher blind spot.
+  entity_type: >-
+    Inherits the teacher's taxonomy; new entity types arrive only after the
+    teacher is re-trained and the student re-distilled.
+  expression: >-
+    Medium-weak -- convolutions over surface tokens, but teacher soft labels
+    carry some of the teacher's contextual generalization.
+retrain_cost: "~0.7 h GPU+CPU (teacher inference 15k rows + 3 TextCNN epochs)"

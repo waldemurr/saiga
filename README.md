@@ -4,7 +4,22 @@ A self-hosted LLM gateway with a tiered detection engine for protecting against 
 
 ## Corpus
 
-The detection models are trained/evaluated on [SAIGA corpus v1](corpus/v1/README.md) — five industry verticals (beverage, food, metallurgy, bank, IT), EN/RU, ~36k messages labeled `must_block`/`must_allow`. Published at [waldemurr/saiga-corpus](https://huggingface.co/datasets/waldemurr/saiga-corpus) (public, CC-BY-4.0; revision pinned in `configs/dataset.yaml`). Validate with `make validate`, run fair layer-3 comparisons with `make compare A=... B=...`.
+The detection models are trained/evaluated on [SAIGA corpus v1](corpus/v1/README.md) — five industry verticals (beverage, food, metallurgy, bank, IT), EN/RU, ~36k messages labeled `must_block`/`must_allow`. Published at [waldemurr/saiga-corpus](https://huggingface.co/datasets/waldemurr/saiga-corpus) (public, CC-BY-4.0; revision pinned in `configs/dataset.yaml`). Validate with `make validate`, run the six-candidate layer-2 comparison with `make compare`, and fair layer-3 A/B duels with `make compare-l3 A=... B=...`.
+
+### Layer-2 comparison harness (Task 6 / ADR-009)
+
+Six detection-layer candidates (rules baseline, embeddings+head, NER fine-tune, zero-shot GLiNER, Presidio, distilled TextCNN) measured on ONE deterministic holdout (1,500 validation rows, seed 20261209, frozen in `configs/compare/holdout.json`) under a 4-vCPU budget:
+
+```bash
+make compare-env    # once: .venv-l2 (py3.11) with all candidate deps
+make compare-carve  # once: build/verify the holdout (deterministic)
+make compare        # fit + eval all six -> reports/compare-<ts>/
+```
+
+- **Add a candidate**: new `configs/compare/X_<name>.yaml` + one module in `adapters/` implementing `fit(train_rows) -> self`, `predict(texts) -> ["block"|"allow"]`, `metadata()`. Fairness (shared dataset/holdout/seed/threads/fit budget) is enforced automatically; text passes to adapters verbatim.
+- **Refresh the holdout**: `make compare-carve` regenerates `holdout.json` from the pinned snapshot. Never reuse a holdout for tuning — thresholds are pinned in the configs before scoring, and the carve is recomputed + verified on every run.
+- **Environment**: `adapters/requirements-l2.txt` freezes the eval venv (py3.11, torch cu128 for the fit stage; inference is CPU-only, pinned to 4 cores per candidate).
+- Methodology, metric definitions, and the deployability rule (p95 ≤ 1 s, peak RSS ≤ 4 GB): [ADR-009](docs/adr/ADR-009-layer-2-comparison-harness.md).
 
 ## Quick Start
 

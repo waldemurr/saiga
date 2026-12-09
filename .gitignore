@@ -26,6 +26,7 @@ venv/
 env/
 ENV/
 .venv
+.venv-l2/
 
 # IDE
 .vscode/
@@ -80,10 +81,16 @@ yarn-error.log
 # Ledger staging files
 docs/quality/staging/
 
-# Corpus v1 publishing/validation artifacts (never in Git)
-reports/
+# Corpus v1 publishing/validation artifacts (never in Git).
+# Exception: layer-2 comparison reports (reports/compare-*) are committed as
+# ledger evidence (Q-030/Q-031) - results.csv, table.md, raw/.
+reports/*
+!reports/compare-*/
 *.parquet
 corpus/v1/all/report.json
+
+# Trained layer-2 comparison artifacts (reproducible from configs + commands)
+corpus/models/
 
 # Corpus v1 pipeline code lives in a directory named lib/ -- re-include it
 # (the global `lib/` rule above targets vendored python libraries)

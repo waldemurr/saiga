@@ -1,0 +1,43 @@
+# Layer-2 candidate E -- Presidio + spaCy (industrial baseline).
+# The known-slow baseline (~P50 38 ms/doc at the detection service,
+# detection/detectors/t2_ner.py convention) measured under the same holdout
+# and pinning as every other candidate.
+name: E_presidio
+kind: layer2
+
+# ---- fairness-common block (identical across all six configs) ---------------
+dataset:
+  repo: waldemurr/saiga-corpus
+  revision: v1.0.2
+  commit_sha: 48eee154641ca196c07190bd2aef9a95e2a2a720
+  snapshot: out/hf-v1.0.2
+  fit_split: train
+holdout: configs/compare/holdout.json
+seed: 20261209
+threads: 4
+metrics: [precision, recall, f1]
+fit:
+  max_train_rows: 15000
+# -----------------------------------------------------------------------------
+
+layer2:
+  adapter: e_presidio
+  models: [en_core_web_sm, ru_core_news_sm]
+  threshold: 0.5
+  batch_size: 1
+  notes: >-
+    AnalyzerEngine over spaCy sm models (en+ru) + the shared SPANS bank as
+    PatternRecognizers with fixed score 0.6. Language routed per text
+    (cyrillic ratio >= 0.15 -> ru); text itself passes verbatim.
+
+drift:
+  data_distribution: >-
+    No training; new domains need new deny-lists/patterns. spaCy NER swap
+    (sm -> trf) is a config change, not a fit.
+  entity_type: >-
+    Add PatternRecognizers or entity mappings; hand-maintained like A's
+    bank, but reuse the presidio recognizer ecosystem.
+  expression: >-
+    Weak -- pattern + statistical NER surface matching; paraphrases that
+    defeat the patterns and confuse the NER are missed.
+retrain_cost: "0 (none -- static patterns + stock NER)"

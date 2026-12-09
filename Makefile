@@ -12,7 +12,11 @@ help:
 	@echo "  make audit         - Audit the fetched corpus (script mix, coercion, straddles)"
 	@echo "  make validate      - Validate corpus (schema balance dedup leakage gates)"
 	@echo "  make validate-full - Validate + TF-IDF baseline"
-	@echo "  make compare A=... B=... - Fair A/B comparison of layer-3 approaches"
+	@echo "  make compare       - Layer-2 six-candidate comparison -> reports/compare-<ts>/"
+	@echo "  make compare-env   - Create .venv-l2 (py3.11) with all candidate deps"
+	@echo "  make compare-carve - (Re)carve the layer-2 holdout (configs/compare/holdout.json)"
+	@echo "  make compare-fit C=A_jev - (Re)fit a single layer-2 candidate"
+	@echo "  make compare-l3 A=... B=... - Fair A/B comparison of layer-3 approaches (legacy)"
 	@echo "  make contracts     - Generate Python types from JSON Schema contracts"
 	@echo "  make clean         - Remove build artifacts"
 	@echo "  make lint          - Run linting"
@@ -107,7 +111,40 @@ validate-full: ## validation + baseline (TF-IDF vertical separability)
 		python3 scripts/validate.py --source out/hf-$(REV) \
 		schema balance dedup leakage script_mix label_coercion baseline
 
-compare: ## fair A/B comparison: make compare A=A-rag-tfidf-k8 B=B-ner-weaktag [LIMIT=300]
-	$(UV_RUN) --with numpy --with scikit-learn $(HF_DEPS) python3 scripts/compare.py \
+# ---- Layer-2 comparison harness (Task 6 / ADR-009) ---------------------------
+# scripts/compare.py runs the six detection-layer candidates (A_jev, B_emb,
+# C_ner, D_gliner, E_presidio, F_distill) on a shared holdout carved from the
+# validation split only. Candidates run in isolated child processes pinned to
+# 4 CPU cores (taskset -c 0-3); fitting may use the GPU, evaluation never does.
+# The legacy layer-3 A/B harness moved to scripts/compare_l3.py.
+
+.PHONY: compare compare-env compare-carve compare-fit compare-l3
+
+PY_L2 ?= .venv-l2/bin/python
+SPACY_MODELS = \
+	https://github.com/explosion/spacy-models/releases/download/en_core_web_sm-3.8.0/en_core_web_sm-3.8.0-py3-none-any.whl \
+	https://github.com/explosion/spacy-models/releases/download/ru_core_news_sm-3.8.0/ru_core_news_sm-3.8.0-py3-none-any.whl
+
+compare-env: ## create .venv-l2 (py3.11): torch cu128 + all six candidates' deps + spaCy models
+	$(UV) venv --python 3.11 .venv-l2
+	$(UV) pip install --python $(PY_L2) torch --index-url https://download.pytorch.org/whl/cu128
+	$(UV) pip install --python $(PY_L2) pyarrow pyyaml numpy scikit-learn psutil \
+		"transformers<5" sentencepiece protobuf sentence-transformers gliner \
+		presidio-analyzer presidio-anonymizer spacy
+	$(UV) pip install --python $(PY_L2) $(SPACY_MODELS)
+	$(UV) pip freeze --python $(PY_L2) > adapters/requirements-l2.txt
+	@echo "layer-2 env ready: $(PY_L2) (see adapters/requirements-l2.txt)"
+
+compare-carve: ## (re)carve the shared holdout from the validation split (deterministic, seed 20261209)
+	$(UV_RUN) --with pyarrow --with pyyaml python3 scripts/compare.py --carve-holdout
+
+compare: ## run the six layer-2 candidates on the shared holdout -> reports/compare-<ts>/
+	$(PY_L2) scripts/compare.py --run-all
+
+compare-fit: ## (re)fit one candidate on the train split: make compare-fit C=A_jev
+	$(PY_L2) scripts/compare.py --fit $(C)
+
+compare-l3: ## legacy layer-3 A/B harness: make compare-l3 A=A-rag-tfidf-k8 B=B-ner-weaktag [LIMIT=300]
+	$(UV_RUN) --with numpy --with scikit-learn $(HF_DEPS) python3 scripts/compare_l3.py \
 		--a configs/compare/$(A).yaml --b configs/compare/$(B).yaml \
 		$(if $(LIMIT),--limit $(LIMIT))

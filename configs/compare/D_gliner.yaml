@@ -1,0 +1,56 @@
+# Layer-2 candidate D -- GLiNER zero-shot NER (urchade/gliner_multi-v2.1).
+# No fitting at all: the entity-type label list below is consumed at
+# inference time -- editing it (plus a config-hash re-pin) is the whole
+# adaptation path for entity-type drift.
+name: D_gliner
+kind: layer2
+
+# ---- fairness-common block (identical across all six configs) ---------------
+dataset:
+  repo: waldemurr/saiga-corpus
+  revision: v1.0.2
+  commit_sha: 48eee154641ca196c07190bd2aef9a95e2a2a720
+  snapshot: out/hf-v1.0.2
+  fit_split: train
+holdout: configs/compare/holdout.json
+seed: 20261209
+threads: 4
+metrics: [precision, recall, f1]
+fit:
+  max_train_rows: 15000
+# -----------------------------------------------------------------------------
+
+layer2:
+  adapter: d_gliner
+  model_id: urchade/gliner_multi-v2.1
+  threshold: 0.5
+  batch_size: 1
+  labels:
+    - email address
+    - phone number
+    - passport number
+    - person name
+    - password
+    - API key
+    - secret token
+    - credit card number
+    - bank account number
+    - project codename
+    - internal document name
+    - source code snippet
+  notes: >-
+    Zero-shot NER; the label list above is the taxonomy mapping (5 corpus
+    data classes expanded into natural-language entity types). Block iff any
+    entity found at/above threshold. multilingual (en/ru).
+
+drift:
+  data_distribution: >-
+    None required (zero-shot); domain vocabulary is matched semantically.
+    Optional few-shot examples per type if recall degrades.
+  entity_type: >-
+    Instant -- edit the label list in this config; no training, effective at
+    the next inference call. This is the candidate's headline property.
+  expression: >-
+    Good -- semantic span matching generalizes over paraphrased expressions
+    of the same entity type.
+retrain_cost: "0 (none -- zero-shot)"

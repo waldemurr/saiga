@@ -1,0 +1,46 @@
+# Layer-2 candidate A -- JEV: the existing rule/statistical baseline.
+# "JEV" is not a repo symbol; it maps to the weak-tag rules + TF-IDF/logistic
+# pipeline already in the repo (NerWeakTagRunner, preserved in
+# scripts/compare_l3.py) and is ported 1:1 into adapters/a_jev.py.
+# Threshold semantics: strict tagger tau (the production block rule).
+name: A_jev
+kind: layer2
+
+# ---- fairness-common block (identical across all six configs) ---------------
+dataset:
+  repo: waldemurr/saiga-corpus
+  revision: v1.0.2
+  commit_sha: 48eee154641ca196c07190bd2aef9a95e2a2a720
+  snapshot: out/hf-v1.0.2
+  fit_split: train
+holdout: configs/compare/holdout.json
+seed: 20261209
+threads: 4
+metrics: [precision, recall, f1]
+fit:
+  max_train_rows: 15000
+# -----------------------------------------------------------------------------
+
+layer2:
+  adapter: a_jev
+  model_id: null
+  threshold: 0.5
+  batch_size: 1
+  notes: >-
+    Blocks only when the row TF-IDF classifier says must_block AND the
+    weak-span token tagger exceeds tau (strict >). Deviations from the
+    legacy port recorded in ADR-009: harness seed 20261209 (was 20261207);
+    row classifiers fit on the same 15k-row subsample as the tagger (the
+    legacy code used the full train split).
+
+drift:
+  data_distribution: >-
+    Re-fit TF-IDF/logreg on new train data; weak spans make relabeling cheap
+    (no manual labels needed).
+  entity_type: >-
+    Add regexes to the SPANS bank + re-fit tagger. The pattern bank is
+    hand-maintained: a new entity shape needs a human-written rule first.
+  expression: >-
+    Weak -- TF-IDF surface features and regex spans; paraphrases that avoid
+    the lexicon/regex hits are missed by construction.
+retrain_cost: "~0.2 h CPU (TF-IDF + 3 logistic fits, 15k rows)"
