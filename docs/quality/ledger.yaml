@@ -316,7 +316,7 @@ findings:
   status: verified
   verified_by: 'quality-agent 2026-12-09: make fetch (v1.0.2 @ 48eee15) + make validate all gates green; audit-final-v102 label_coercion=0; judge re-check of all 233 replacements: 0 secret_like'
   fix_commit: 2b96cb9
-  test: 'validate.py label_coercion flags 404 on v1.0.1 (reports/validation-20261209-152134.json); passes flagged=0 on the fetched v1.0.2 @ 48eee15 (reports/validation-20261209-154804.json; also validation-20261209-154603.json on the frozen build)'
+  test: validate.py label_coercion flags 404 on v1.0.1 (reports/validation-20261209-152134.json); passes flagged=0 on the fetched v1.0.2 @ 48eee15 (reports/validation-20261209-154804.json; also validation-20261209-154603.json on the frozen build)
   found_by: audit-agent
   found_at: 2026-12-09
 - id: Q-029
@@ -329,6 +329,52 @@ findings:
   decision: 'Owner decision (2026-12-09, v1.0.2 task brief): Option 1 — document as a known limitation in the dataset card and corpus README, open a ledger hypothesis, and change no data; no dedicated revision for this item. Revisit only if cross-vertical holdout design collides with the pairs.'
   found_by: audit-agent
   found_at: 2026-12-09
+- id: Q-030
+  module: scripts/compare.py
+  severity: low
+  kind: tooling
+  title: Layer-2 comparison harness contract + deterministic holdout (Task 6 / ADR-009)
+  evidence: "Contract fixed BEFORE any holdout scoring: holdout carved from the\nvalidation split only -- 1,500 rows (seed 20261209, stratified\nvertical x label, largest-remainder allocation, pool-proportional\nwithin strata, 8 needs_review rows excluded); ids frozen in\nconfigs/compare/holdout.json. Fairness enforced pre-run:\nconfigs may differ ONLY in the layer2 block (shared dataset/\nholdout/seed/threads/metrics/fit.max_train_rows) --\nscripts/compare.py::check_fairness aborts otherwise; text passes to\nadapters verbatim; one shared label mapping must_block->block /\nmust_allow->allow. Eval protocol per candidate: isolated child under\n`taskset -c 0-3`, cold start (spawn->loaded+warmed), latency p50/p95\nat 1 thread / batch 1, throughput with 4 worker threads, peak RSS =\nchild VmHWM; deployability rule fixed pre-run (p95 <= 1000 ms AND\npeak RSS <= 4096 MB), no post-hoc threshold tuning.\nRepro:\n  make compare-env && make compare-carve && make compare\nHoldout record: configs/compare/holdout.json (n=1500; 847 allow /\n653 block = 43.5% matching validation; hard pools 406\nsynth.hard_paraphrase / 232 synth.hard_multi_turn).\n"
+  status: verified
+  verified_by: 'compare-harness self-check (recompute-on-run)'
+  fix_commit: a8d4300
+  test: 'scripts/compare.py::verify_holdout recomputes the carve from the pinned snapshot and aborts on id mismatch; check_fairness rejects config sets differing outside the layer2 block (exercised on every make compare, incl. the 2026-12-09 run)'
+  found_by: quality-agent
+  found_at: '2026-12-09'
+- id: Q-031
+  module: reports/compare-20261209-183701
+  severity: low
+  kind: decision
+  title: Six layer-2 candidates measured on the shared holdout under 4 vCPU (Task 6)
+  evidence: 'Commands: `make compare-carve && make compare` (children verbatim in
+
+    reports/compare-20261209-183701/raw/commands.txt; env in raw/env.json).
+
+    Results: reports/compare-20261209-183701/results.csv (+ table.md, raw/).
+
+    Block-F1 on the 1,500-row holdout: F_distill 0.925 > B_emb 0.921 >
+
+    A_jev 0.694 > E_presidio 0.602 > D_gliner 0.490 > C_ner 0.463.
+
+    All six pass the pre-run deployability rule (p95 <= 1000 ms, peak RSS
+
+    <= 4096 MB). F_distill: p50 0.2 ms / 5090 rec/s / 846 MB / 6.6 MB
+
+    artifact; B_emb best hard_paraphrase F1 0.977; the F student beats its
+
+    C teacher (0.925 vs 0.463) because row-level supervision escapes the
+
+    weak-span gate that caps C''s recall at 0.303 -- the production T2
+
+    fine-tune should use row-level labels, not span-gating.
+
+    '
+  status: verified
+  verified_by: 'compare-harness run reports/compare-20261209-183701'
+  fix_commit: a8d4300
+  test: 'reports/compare-20261209-183701/{results.csv,table.md,raw/}: 6/6 candidates evaluated by pinned children (taskset -c 0-3, affinity + VmHWM recorded in raw/*.json); reproduce with make compare after make compare-carve'
+  found_by: quality-agent
+  found_at: '2026-12-09'
 hypotheses:
 - module: detection-engine
   question: Is TLS interception worth the maintenance burden compared to an explicit gateway for API traffic?
@@ -430,3 +476,9 @@ hypotheses:
   question: 'Cross-vertical near-duplicates are accepted as a known limitation (ADR-008): 7 pairs at J>=0.8 (5 it~metallurgy, 1 beverage~food, 1 beverage~metallurgy), all real.benign_context quoting shared public regulatory texts. Do consumers carving cross-vertical evaluation holdouts actually hit these pairs, and should a future revision extend the canonical-copy rule to near-dups if they do?'
   found_by: audit-agent
   found_at: 2026-12-09
+- module: detection-engine
+  question: Which layer-2 (detection layer) approach is best under a 4-vCPU CPU-only budget, and how do the six candidates (rules baseline, embeddings+head, NER fine-tune, zero-shot GLiNER, Presidio, distilled student) compare on drift adaptability (data distribution / entity type / expression)?
+  answer: 'F_distill (1.57M-param TextCNN distilled from the C_ner teacher) is the best under 4 vCPU: highest block-F1 (0.925), p95 0.3 ms, 5090 rec/s, 846 MB peak RSS, 6.6 MB artifact (reports/compare-20261209-183701/table.md). B_emb is the best expression-drift generalizer (hard_paraphrase F1 0.977) and the runner-up overall. All six are deployable under the pre-run rule; the quality order is F > B > A > E > D > C. Drift: D_gliner keeps the only zero-training entity-type path (label list at inference) but its declared expression-drift ''good'' was contradicted by measurement (0.555/0.522); F measured better than declared (0.951/0.908). Key side-finding: the F student beat its own C teacher by 2x F1 -- row-level supervision is the recipe for the production T2 fine-tune, not span-gating.'
+  answered_at: '2026-12-09'
+  found_by: quality-agent
+  found_at: '2026-12-09'

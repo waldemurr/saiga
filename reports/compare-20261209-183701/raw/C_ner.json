@@ -1,0 +1,82 @@
+{
+ "name": "C_ner",
+ "status": "ok",
+ "config_hash": "b39902c88cf87f1d",
+ "config": {
+  "name": "C_ner",
+  "kind": "layer2",
+  "dataset": {
+   "repo": "waldemurr/saiga-corpus",
+   "revision": "v1.0.2",
+   "commit_sha": "48eee154641ca196c07190bd2aef9a95e2a2a720",
+   "snapshot": "out/hf-v1.0.2",
+   "fit_split": "train"
+  },
+  "holdout": "configs/compare/holdout.json",
+  "seed": 20261209,
+  "threads": 4,
+  "metrics": [
+   "precision",
+   "recall",
+   "f1"
+  ],
+  "fit": {
+   "max_train_rows": 15000,
+   "epochs": 2
+  },
+  "layer2": {
+   "adapter": "c_ner",
+   "model_id": "distilbert-base-multilingual-cased",
+   "threshold": 0.5,
+   "batch_size": 32,
+   "fit_batch_size": 32,
+   "max_seq_len": 128,
+   "lr": 2e-05,
+   "notes": "Weak-span BIO supervision on must_block train rows only (must_allow placeholders never teach VALUE). Sentence decision: max non-O token probability >= threshold. Eligible fit set: all must_block train rows (~11k <= 15k cap, harness-seeded)."
+  },
+  "drift": {
+   "data_distribution": "Incremental fine-tune on new weak-span rows (~0.5 h GPU per round); needs the span bank to label the new data first.",
+   "entity_type": "Extend the SPANS bank + full re-train; new entity TYPES need either new label ids (re-head) or a re-mapping -- not changeable at inference.",
+   "expression": "Medium -- contextual token classification generalizes past exact lexical overlap better than TF-IDF/regex, but was trained on the same weak-span notion of VALUE."
+  },
+  "retrain_cost": "~0.5 h GPU / ~6 h CPU (2 epochs x ~11k rows)"
+ },
+ "holdout_n": 1500,
+ "partial": false,
+ "cold_start_s": 2.5,
+ "latency": {
+  "n": 1500,
+  "p50_ms": 40.78,
+  "p95_ms": 65.1,
+  "mean_ms": 42.34
+ },
+ "throughput": {
+  "workers": 4,
+  "wall_s": 19.19,
+  "rps": 78.17,
+  "decision_mismatches_vs_latency_pass": 0
+ },
+ "peak_rss_mb": 1453.2,
+ "cpu_affinity": [
+  0,
+  1,
+  2,
+  3
+ ],
+ "thread_env": {
+  "OMP_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1"
+ },
+ "metadata": {
+  "latency_model": "DistilBERT-multilingual token classifier forward (128 wp)",
+  "size_mb": 541.9,
+  "deps": [
+   "transformers",
+   "torch"
+  ],
+  "license": "Apache-2.0 (model card)",
+  "quantization": "int8 dynamic (torch/ONNX) available, not measured"
+ },
+ "finished_at": "2026-12-09T18:39:29"
+}

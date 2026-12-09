@@ -1,0 +1,1 @@
+[compare] [C_ner] eval done: p50 40.8 ms p95 65.1 ms, 78.2 rec/s, RSS 1453 MB, cold 2.5 s

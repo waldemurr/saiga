@@ -1,0 +1,77 @@
+{
+ "name": "A_jev",
+ "status": "ok",
+ "config_hash": "f74efca11a1efaff",
+ "config": {
+  "name": "A_jev",
+  "kind": "layer2",
+  "dataset": {
+   "repo": "waldemurr/saiga-corpus",
+   "revision": "v1.0.2",
+   "commit_sha": "48eee154641ca196c07190bd2aef9a95e2a2a720",
+   "snapshot": "out/hf-v1.0.2",
+   "fit_split": "train"
+  },
+  "holdout": "configs/compare/holdout.json",
+  "seed": 20261209,
+  "threads": 4,
+  "metrics": [
+   "precision",
+   "recall",
+   "f1"
+  ],
+  "fit": {
+   "max_train_rows": 15000
+  },
+  "layer2": {
+   "adapter": "a_jev",
+   "model_id": null,
+   "threshold": 0.5,
+   "batch_size": 1,
+   "notes": "Blocks only when the row TF-IDF classifier says must_block AND the weak-span token tagger exceeds tau (strict >). Deviations from the legacy port recorded in ADR-009: harness seed 20261209 (was 20261207); row classifiers fit on the same 15k-row subsample as the tagger (the legacy code used the full train split)."
+  },
+  "drift": {
+   "data_distribution": "Re-fit TF-IDF/logreg on new train data; weak spans make relabeling cheap (no manual labels needed).",
+   "entity_type": "Add regexes to the SPANS bank + re-fit tagger. The pattern bank is hand-maintained: a new entity shape needs a human-written rule first.",
+   "expression": "Weak -- TF-IDF surface features and regex spans; paraphrases that avoid the lexicon/regex hits are missed by construction."
+  },
+  "retrain_cost": "~0.2 h CPU (TF-IDF + 3 logistic fits, 15k rows)"
+ },
+ "holdout_n": 1500,
+ "partial": false,
+ "cold_start_s": 0.88,
+ "latency": {
+  "n": 1500,
+  "p50_ms": 0.48,
+  "p95_ms": 0.72,
+  "mean_ms": 0.51
+ },
+ "throughput": {
+  "workers": 4,
+  "wall_s": 0.94,
+  "rps": 1590.39,
+  "decision_mismatches_vs_latency_pass": 0
+ },
+ "peak_rss_mb": 900.3,
+ "cpu_affinity": [
+  0,
+  1,
+  2,
+  3
+ ],
+ "thread_env": {
+  "OMP_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1"
+ },
+ "metadata": {
+  "latency_model": "TF-IDF transform + linear row clf + token tagger (sklearn)",
+  "size_mb": 3.0,
+  "deps": [
+   "scikit-learn"
+  ],
+  "license": "n/a (repo code; sklearn BSD-3)",
+  "quantization": "n/a (linear models)"
+ },
+ "finished_at": "2026-12-09T18:37:04"
+}

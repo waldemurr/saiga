@@ -1,0 +1,90 @@
+{
+ "name": "F_distill",
+ "status": "ok",
+ "config_hash": "99e21272d2512bc6",
+ "config": {
+  "name": "F_distill",
+  "kind": "layer2",
+  "dataset": {
+   "repo": "waldemurr/saiga-corpus",
+   "revision": "v1.0.2",
+   "commit_sha": "48eee154641ca196c07190bd2aef9a95e2a2a720",
+   "snapshot": "out/hf-v1.0.2",
+   "fit_split": "train"
+  },
+  "holdout": "configs/compare/holdout.json",
+  "seed": 20261209,
+  "threads": 4,
+  "metrics": [
+   "precision",
+   "recall",
+   "f1"
+  ],
+  "fit": {
+   "max_train_rows": 15000,
+   "epochs": 3
+  },
+  "layer2": {
+   "adapter": "f_distill",
+   "teacher": "C_ner",
+   "threshold": 0.5,
+   "batch_size": 128,
+   "fit_batch_size": 128,
+   "max_seq_len": 128,
+   "max_vocab": 30000,
+   "embed_dim": 96,
+   "channels": 128,
+   "kernels": [
+    3,
+    4,
+    5
+   ],
+   "soft_weight": 0.5,
+   "lr": 0.001,
+   "notes": "loss = BCE(student, hard label) + 0.5 * MSE(student, teacher soft probability). Student sees all 15k train rows (block+allow) with teacher soft labels -- the calibration signal C never had."
+  },
+  "drift": {
+   "data_distribution": "Re-run distillation from the (re-trained) teacher; the student itself is cheap to re-fit but inherits every teacher blind spot.",
+   "entity_type": "Inherits the teacher's taxonomy; new entity types arrive only after the teacher is re-trained and the student re-distilled.",
+   "expression": "Medium-weak -- convolutions over surface tokens, but teacher soft labels carry some of the teacher's contextual generalization."
+  },
+  "retrain_cost": "~0.7 h GPU+CPU (teacher inference 15k rows + 3 TextCNN epochs)"
+ },
+ "holdout_n": 1500,
+ "partial": false,
+ "cold_start_s": 0.91,
+ "latency": {
+  "n": 1500,
+  "p50_ms": 0.18,
+  "p95_ms": 0.26,
+  "mean_ms": 0.18
+ },
+ "throughput": {
+  "workers": 4,
+  "wall_s": 0.29,
+  "rps": 5089.65,
+  "decision_mismatches_vs_latency_pass": 0
+ },
+ "peak_rss_mb": 846.5,
+ "cpu_affinity": [
+  0,
+  1,
+  2,
+  3
+ ],
+ "thread_env": {
+  "OMP_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1"
+ },
+ "metadata": {
+  "latency_model": "TextCNN forward (torch, 128 tokens; 1.57M fitted params)",
+  "size_mb": 6.6,
+  "deps": [
+   "torch"
+  ],
+  "license": "n/a (trained in repo); teacher Apache-2.0",
+  "quantization": "int8 dynamic (torch) available, not measured"
+ },
+ "finished_at": "2026-12-09T18:50:03"
+}

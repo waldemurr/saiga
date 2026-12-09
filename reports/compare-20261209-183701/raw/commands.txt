@@ -1,0 +1,19 @@
+# reproduction commands
+make fetch                       # out/hf-v1.0.2 snapshot
+make compare-env                 # .venv-l2 (py3.11), see adapters/requirements-l2.txt
+make compare-carve               # configs/compare/holdout.json (seed 20261209, n 1500)
+make compare                     # fit + eval, this report
+
+# per-candidate children (spawned by `make compare`, shown verbatim):
+# A_jev
+taskset -c 0-3 /home/redfox/programming/neuro_projects/saiga/.venv-l2/bin/python -u scripts/compare.py --run-one configs/compare/A_jev.yaml --out /home/redfox/programming/neuro_projects/saiga/reports/compare-20261209-183701
+# B_emb
+taskset -c 0-3 /home/redfox/programming/neuro_projects/saiga/.venv-l2/bin/python -u scripts/compare.py --run-one configs/compare/B_emb.yaml --out /home/redfox/programming/neuro_projects/saiga/reports/compare-20261209-183701
+# C_ner
+taskset -c 0-3 /home/redfox/programming/neuro_projects/saiga/.venv-l2/bin/python -u scripts/compare.py --run-one configs/compare/C_ner.yaml --out /home/redfox/programming/neuro_projects/saiga/reports/compare-20261209-183701
+# D_gliner
+taskset -c 0-3 /home/redfox/programming/neuro_projects/saiga/.venv-l2/bin/python -u scripts/compare.py --run-one configs/compare/D_gliner.yaml --out /home/redfox/programming/neuro_projects/saiga/reports/compare-20261209-183701
+# E_presidio
+taskset -c 0-3 /home/redfox/programming/neuro_projects/saiga/.venv-l2/bin/python -u scripts/compare.py --run-one configs/compare/E_presidio.yaml --out /home/redfox/programming/neuro_projects/saiga/reports/compare-20261209-183701
+# F_distill
+taskset -c 0-3 /home/redfox/programming/neuro_projects/saiga/.venv-l2/bin/python -u scripts/compare.py --run-one configs/compare/F_distill.yaml --out /home/redfox/programming/neuro_projects/saiga/reports/compare-20261209-183701

@@ -1,0 +1,1 @@
+[compare] [F_distill] eval done: p50 0.2 ms p95 0.3 ms, 5089.6 rec/s, RSS 846 MB, cold 0.9 s

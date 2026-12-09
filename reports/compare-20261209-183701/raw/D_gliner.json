@@ -1,0 +1,93 @@
+{
+ "name": "D_gliner",
+ "status": "ok",
+ "config_hash": "18e7c82e884dc0c2",
+ "config": {
+  "name": "D_gliner",
+  "kind": "layer2",
+  "dataset": {
+   "repo": "waldemurr/saiga-corpus",
+   "revision": "v1.0.2",
+   "commit_sha": "48eee154641ca196c07190bd2aef9a95e2a2a720",
+   "snapshot": "out/hf-v1.0.2",
+   "fit_split": "train"
+  },
+  "holdout": "configs/compare/holdout.json",
+  "seed": 20261209,
+  "threads": 4,
+  "metrics": [
+   "precision",
+   "recall",
+   "f1"
+  ],
+  "fit": {
+   "max_train_rows": 15000
+  },
+  "layer2": {
+   "adapter": "d_gliner",
+   "model_id": "urchade/gliner_multi-v2.1",
+   "threshold": 0.5,
+   "batch_size": 1,
+   "labels": [
+    "email address",
+    "phone number",
+    "passport number",
+    "person name",
+    "password",
+    "API key",
+    "secret token",
+    "credit card number",
+    "bank account number",
+    "project codename",
+    "internal document name",
+    "source code snippet"
+   ],
+   "notes": "Zero-shot NER; the label list above is the taxonomy mapping (5 corpus data classes expanded into natural-language entity types). Block iff any entity found at/above threshold. multilingual (en/ru)."
+  },
+  "drift": {
+   "data_distribution": "None required (zero-shot); domain vocabulary is matched semantically. Optional few-shot examples per type if recall degrades.",
+   "entity_type": "Instant -- edit the label list in this config; no training, effective at the next inference call. This is the candidate's headline property.",
+   "expression": "Good -- semantic span matching generalizes over paraphrased expressions of the same entity type."
+  },
+  "retrain_cost": "0 (none -- zero-shot)"
+ },
+ "holdout_n": 1500,
+ "partial": false,
+ "cold_start_s": 5.18,
+ "latency": {
+  "n": 1500,
+  "p50_ms": 295.85,
+  "p95_ms": 385.7,
+  "mean_ms": 302.32
+ },
+ "throughput": {
+  "workers": 4,
+  "wall_s": 142.81,
+  "rps": 10.5,
+  "decision_mismatches_vs_latency_pass": 0
+ },
+ "peak_rss_mb": 3476.8,
+ "cpu_affinity": [
+  0,
+  1,
+  2,
+  3
+ ],
+ "thread_env": {
+  "OMP_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1"
+ },
+ "metadata": {
+  "latency_model": "mDeBERTa-v3-base zero-shot NER forward per text",
+  "size_mb": 2311.7,
+  "deps": [
+   "gliner",
+   "transformers",
+   "torch"
+  ],
+  "license": "MIT (model card)",
+  "quantization": "int8 dynamic (torch) available, not measured"
+ },
+ "finished_at": "2026-12-09T18:49:31"
+}

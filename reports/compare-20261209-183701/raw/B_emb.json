@@ -1,0 +1,81 @@
+{
+ "name": "B_emb",
+ "status": "ok",
+ "config_hash": "c8ee296efa21df8f",
+ "config": {
+  "name": "B_emb",
+  "kind": "layer2",
+  "dataset": {
+   "repo": "waldemurr/saiga-corpus",
+   "revision": "v1.0.2",
+   "commit_sha": "48eee154641ca196c07190bd2aef9a95e2a2a720",
+   "snapshot": "out/hf-v1.0.2",
+   "fit_split": "train"
+  },
+  "holdout": "configs/compare/holdout.json",
+  "seed": 20261209,
+  "threads": 4,
+  "metrics": [
+   "precision",
+   "recall",
+   "f1"
+  ],
+  "fit": {
+   "max_train_rows": 15000
+  },
+  "layer2": {
+   "adapter": "b_emb",
+   "model_id": "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2",
+   "threshold": 0.5,
+   "batch_size": 32,
+   "fit_batch_size": 64,
+   "notes": "Frozen 384-d encoder; only the LogisticRegression head is fitted (class_weight balanced, max_iter 1000)."
+  },
+  "drift": {
+   "data_distribution": "Re-fit the logistic head on new data (~15 min CPU); the frozen encoder never changes, so vocabulary/domain shifts are absorbed by the head only.",
+   "entity_type": "Head re-fit with labels derived from the (extended) weak-span bank; no new entity types are learnable beyond what the encoder embedding separates linearly.",
+   "expression": "Good -- multilingual sentence embeddings are paraphrase-robust; wording changes that keep semantics land near the same embedding region."
+  },
+  "retrain_cost": "~0.1 h CPU (15k embeddings + logistic head)"
+ },
+ "holdout_n": 1500,
+ "partial": false,
+ "cold_start_s": 3.21,
+ "latency": {
+  "n": 1500,
+  "p50_ms": 23.41,
+  "p95_ms": 40.15,
+  "mean_ms": 25.85
+ },
+ "throughput": {
+  "workers": 4,
+  "wall_s": 16.24,
+  "rps": 92.37,
+  "decision_mismatches_vs_latency_pass": 0
+ },
+ "peak_rss_mb": 1684.5,
+ "cpu_affinity": [
+  0,
+  1,
+  2,
+  3
+ ],
+ "thread_env": {
+  "OMP_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1"
+ },
+ "metadata": {
+  "latency_model": "384-d MiniLM-L12 encoder forward + linear head",
+  "size_mb": 479.7,
+  "deps": [
+   "sentence-transformers",
+   "transformers",
+   "torch",
+   "scikit-learn"
+  ],
+  "license": "Apache-2.0 (model card)",
+  "quantization": "int8 dynamic (torch) available, not measured"
+ },
+ "finished_at": "2026-12-09T18:38:03"
+}

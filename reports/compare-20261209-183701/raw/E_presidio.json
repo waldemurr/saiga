@@ -1,0 +1,83 @@
+{
+ "name": "E_presidio",
+ "status": "ok",
+ "config_hash": "a855de69bccacef1",
+ "config": {
+  "name": "E_presidio",
+  "kind": "layer2",
+  "dataset": {
+   "repo": "waldemurr/saiga-corpus",
+   "revision": "v1.0.2",
+   "commit_sha": "48eee154641ca196c07190bd2aef9a95e2a2a720",
+   "snapshot": "out/hf-v1.0.2",
+   "fit_split": "train"
+  },
+  "holdout": "configs/compare/holdout.json",
+  "seed": 20261209,
+  "threads": 4,
+  "metrics": [
+   "precision",
+   "recall",
+   "f1"
+  ],
+  "fit": {
+   "max_train_rows": 15000
+  },
+  "layer2": {
+   "adapter": "e_presidio",
+   "models": [
+    "en_core_web_sm",
+    "ru_core_news_sm"
+   ],
+   "threshold": 0.5,
+   "batch_size": 1,
+   "notes": "AnalyzerEngine over spaCy sm models (en+ru) + the shared SPANS bank as PatternRecognizers with fixed score 0.6. Language routed per text (cyrillic ratio >= 0.15 -> ru); text itself passes verbatim."
+  },
+  "drift": {
+   "data_distribution": "No training; new domains need new deny-lists/patterns. spaCy NER swap (sm -> trf) is a config change, not a fit.",
+   "entity_type": "Add PatternRecognizers or entity mappings; hand-maintained like A's bank, but reuse the presidio recognizer ecosystem.",
+   "expression": "Weak -- pattern + statistical NER surface matching; paraphrases that defeat the patterns and confuse the NER are missed."
+  },
+  "retrain_cost": "0 (none -- static patterns + stock NER)"
+ },
+ "holdout_n": 1500,
+ "partial": false,
+ "cold_start_s": 4.36,
+ "latency": {
+  "n": 1500,
+  "p50_ms": 5.98,
+  "p95_ms": 9.52,
+  "mean_ms": 6.2
+ },
+ "throughput": {
+  "workers": 4,
+  "wall_s": 14.73,
+  "rps": 101.82,
+  "decision_mismatches_vs_latency_pass": 0
+ },
+ "peak_rss_mb": 1780.2,
+ "cpu_affinity": [
+  0,
+  1,
+  2,
+  3
+ ],
+ "thread_env": {
+  "OMP_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1"
+ },
+ "metadata": {
+  "latency_model": "spaCy sm pipeline + pattern recognizers (presidio)",
+  "size_mb": 61.7,
+  "deps": [
+   "presidio-analyzer",
+   "spacy",
+   "en_core_web_sm",
+   "ru_core_news_sm"
+  ],
+  "license": "MIT (presidio) / LGPL-3.0 (spaCy models)",
+  "quantization": "n/a"
+ },
+ "finished_at": "2026-12-09T18:50:00"
+}
