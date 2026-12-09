@@ -637,7 +637,8 @@ def aggregate(out_dir: Path, config_paths: list, limit=None) -> int:
             raise SystemExit(
                 "%s: predictions missing for %d/%d holdout ids (partial report? "
                 "re-aggregate with the same --limit used for the run)"
-                % (name, len(missing), len(ids)))
+                % (name, len(missing), len(ids))
+            )
         m = candidate_metrics(pred_by_id, by_id, ids)
         meta = raw.get("metadata") or {}
         deploy = raw["latency"]["p95_ms"] <= DEPLOY_P95_MS and raw["peak_rss_mb"] <= DEPLOY_RSS_MB

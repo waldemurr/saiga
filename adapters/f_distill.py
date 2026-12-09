@@ -55,18 +55,22 @@ class DistillAdapter(BaseAdapter):
         vocab = self._build_vocab(texts)
         self._vocab = vocab
 
-        print("[F_distill] teacher soft labels for %d rows (device=%s)..."
-              % (len(texts), device), flush=True)
+        print(
+            "[F_distill] teacher soft labels for %d rows (device=%s)..." % (len(texts), device),
+            flush=True,
+        )
         soft = teacher_probs_from_artifact(
             teacher_dir, texts, batch_size=64, max_len=self.max_len, device=device
         )
         y = torch.tensor([1.0 if r["label"] == "must_block" else 0.0 for r in rows])
         soft = torch.tensor(soft)
 
-        model = TextCNN(len(vocab) + 2,
-                        dim=int(self.l2.get("embed_dim", 96)),
-                        channels=int(self.l2.get("channels", 128)),
-                        kernels=tuple(self.l2.get("kernels", [3, 4, 5])))
+        model = TextCNN(
+            len(vocab) + 2,
+            dim=int(self.l2.get("embed_dim", 96)),
+            channels=int(self.l2.get("channels", 128)),
+            kernels=tuple(self.l2.get("kernels", [3, 4, 5])),
+        )
         model.to(device).train()
         optim = torch.optim.AdamW(model.parameters(), lr=lr)
         order = list(range(len(texts)))
@@ -89,25 +93,33 @@ class DistillAdapter(BaseAdapter):
                 running += float(loss.detach())
                 step += 1
                 if step % 20 == 0:
-                    print("[F_distill] epoch %d step %d loss %.4f"
-                          % (epoch, step, running / 20), flush=True)
+                    print(
+                        "[F_distill] epoch %d step %d loss %.4f" % (epoch, step, running / 20),
+                        flush=True,
+                    )
                     running = 0.0
-        print("[F_distill] params: %.2fM"
-              % (sum(p.numel() for p in model.parameters()) / 1e6), flush=True)
+        print(
+            "[F_distill] params: %.2fM" % (sum(p.numel() for p in model.parameters()) / 1e6),
+            flush=True,
+        )
 
         self.artifact_dir.mkdir(parents=True, exist_ok=True)
         torch.save(model.state_dict(), self.artifact_dir / "textcnn.pt")
-        (self.artifact_dir / "vocab.json").write_text(
-            json.dumps(vocab, ensure_ascii=False) + "\n")
+        (self.artifact_dir / "vocab.json").write_text(json.dumps(vocab, ensure_ascii=False) + "\n")
         (self.artifact_dir / "student_config.json").write_text(
-            json.dumps({
-                "vocab_size": len(vocab) + 2,
-                "dim": int(self.l2.get("embed_dim", 96)),
-                "channels": int(self.l2.get("channels", 128)),
-                "kernels": list(self.l2.get("kernels", [3, 4, 5])),
-                "max_seq_len": self.max_len,
-                "teacher": self.l2.get("teacher", "C_ner"),
-            }, indent=1) + "\n")
+            json.dumps(
+                {
+                    "vocab_size": len(vocab) + 2,
+                    "dim": int(self.l2.get("embed_dim", 96)),
+                    "channels": int(self.l2.get("channels", 128)),
+                    "kernels": list(self.l2.get("kernels", [3, 4, 5])),
+                    "max_seq_len": self.max_len,
+                    "teacher": self.l2.get("teacher", "C_ner"),
+                },
+                indent=1,
+            )
+            + "\n"
+        )
         return self
 
     # -- vocab / encoding ----------------------------------------------------
@@ -125,8 +137,7 @@ class DistillAdapter(BaseAdapter):
         pad, unk = 0, 1
         seqs = []
         for t in texts:
-            ids = [self._vocab.get(w, unk)
-                   for w in spans_bank.word_tokenize(t)[: self.max_len]]
+            ids = [self._vocab.get(w, unk) for w in spans_bank.word_tokenize(t)[: self.max_len]]
             seqs.append(ids or [unk])
         maxlen = max(len(s) for s in seqs)
         return torch.tensor([s + [pad] * (maxlen - len(s)) for s in seqs])
@@ -139,11 +150,15 @@ class DistillAdapter(BaseAdapter):
 
         conf = json.loads((self.artifact_dir / "student_config.json").read_text())
         self._vocab = json.loads((self.artifact_dir / "vocab.json").read_text())
-        self._model = TextCNN(conf["vocab_size"], dim=conf["dim"],
-                              channels=conf["channels"],
-                              kernels=tuple(conf["kernels"]))
+        self._model = TextCNN(
+            conf["vocab_size"],
+            dim=conf["dim"],
+            channels=conf["channels"],
+            kernels=tuple(conf["kernels"]),
+        )
         self._model.load_state_dict(
-            torch.load(self.artifact_dir / "textcnn.pt", map_location="cpu"))
+            torch.load(self.artifact_dir / "textcnn.pt", map_location="cpu")
+        )
         self._model.to("cpu").eval()
         self.max_len = int(conf.get("max_seq_len", self.max_len))
         return self
