@@ -11,10 +11,12 @@ The combined build is published on the Hugging Face Hub — **public, CC-BY-4.0*
 with a `split` column for train/validation):
 
 - **Dataset:** https://huggingface.co/datasets/waldemurr/saiga-corpus
-- **Current revision:** tag `v1.0.1` → `42818ee389b10e3701c8b2cc63051ddce6c178dc`
-  (pinned in `configs/dataset.yaml`; decontaminated build, 35,872 records)
-- **Prior revision:** tag `v1.0.0` → `30cf4fe481de8540daacb706f12919ee329eb618`
-  (36,320 records; immutable, kept for comparison)
+- **Current revision:** tag `v1.0.2` → `2a988e8b57b5ed2827f3113edd19920154240b7c`
+  (pinned in `configs/dataset.yaml`; label-consistent build, 35,872 records)
+- **Prior revisions (immutable):** tag `v1.0.1` →
+  `ff6d4d782f7ac6c9f6ac6271ee5cf134d9b26df4` (35,872 records,
+  decontaminated); tag `v1.0.0` →
+  `30cf4fe481de8540daacb706f12919ee329eb618` (36,320 records)
 - **Dataset card:** `corpus/v1/DATASET_CARD.md` (uploaded as the Hub README)
 
 The Hub repo is the corpus source of truth; this directory's `all/` build is
@@ -35,7 +37,15 @@ the exact published bytes. v1.0.1 fixed the v1.0.0 defects — 131 leaking
 validation rows dropped, 317 cross-vertical exact copies removed, 37
 CJK-contaminated records regenerated, 203 language labels corrected, and an
 external eval-set screening added (0 matches; see the dataset card and
-`docs/adr/ADR-007-corpus-decontamination-v101.md`).
+`docs/adr/ADR-007-corpus-decontamination-v101.md`). v1.0.2 resolved the 404
+label-coercion records with an LLM judge + agent review: 171 kept as
+`must_allow_hard_negative` hard negatives (label `must_block`), 233
+regenerated as true `must_allow`; `label_coercion` is now a hard
+kind/label-consistency gate (see the dataset card and
+`docs/adr/ADR-008-label-consistency-v102.md`). Known accepted limitation: 7
+cross-vertical near-duplicate pairs (J≥0.8), all public regulatory
+boilerplate (`real.benign_context`), documented in the dataset card and the
+ledger, data unchanged.
 
 ## Verticals
 
@@ -80,10 +90,13 @@ Classifier fine-tuning (JSONL):
   review. **No real personal data is used anywhere in the corpus**; all PII is
   synthetic (faker-style names, checksum-valid synthetic numbers).
 - `source` — source id from `sources.yaml` (real records) or generation pool id.
-- `kind` — `real`, `synth_allow`, `plain_block`, `hard_paraphrase`,
-  `hard_multi_turn`. Hard cases (paraphrased disclosure, values split across a
-  short multi-turn conversation, obfuscated/encoded values) are deliberately
-  over-sampled in the validation split.
+- `kind` — `benign_context`, `must_block`, `must_allow`,
+  `must_allow_hard_negative`, `hard_paraphrase`, `hard_multi_turn`. Hard cases
+  (paraphrased disclosure, values split across a short multi-turn conversation,
+  benign-recipe texts that really carry a protected value) are deliberately
+  over-sampled in the validation split. A record's `(kind, label)` pair must
+  satisfy the consistency map enforced by the `label_coercion` gate in
+  `scripts/validate.py`.
 
 ## Splits
 

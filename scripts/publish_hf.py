@@ -85,8 +85,10 @@ def decontaminate(records: list) -> tuple:
     split_of = {rec["id"]: rec["split"] for rec in records}
 
     def same_vert_train_val(a, b):
-        return (vertical_of[a] == vertical_of[b]
-                and {split_of[a], split_of[b]} == {"train", "validation"})
+        return vertical_of[a] == vertical_of[b] and {split_of[a], split_of[b]} == {
+            "train",
+            "validation",
+        }
 
     bad = set()
     for rec in records:
@@ -119,16 +121,19 @@ def build_rows(records: list) -> list:
     rows = []
     for rec in records:
         # original record fields (minus the promoted columns) travel as JSON
-        meta = {k: rec[k] for k in sorted(rec)
-                if k not in ("text", "vertical", "id", "pool", "split")}
-        rows.append({
-            "id": rec["id"],
-            "vertical": rec["vertical"],
-            "pool": rec["pool"],
-            "text": rec["text"],
-            "meta": json.dumps(meta, ensure_ascii=False, sort_keys=True),
-            "split": rec["split"],
-        })
+        meta = {
+            k: rec[k] for k in sorted(rec) if k not in ("text", "vertical", "id", "pool", "split")
+        }
+        rows.append(
+            {
+                "id": rec["id"],
+                "vertical": rec["vertical"],
+                "pool": rec["pool"],
+                "text": rec["text"],
+                "meta": json.dumps(meta, ensure_ascii=False, sort_keys=True),
+                "split": rec["split"],
+            }
+        )
     rows.sort(key=lambda r: r["id"])  # deterministic bytes -> stable content hash
     return rows
 
@@ -146,7 +151,7 @@ def latest_validation_report() -> dict:
 def fill_card(rows: list, decontamination_note: str = "") -> bytes:
     total = len(rows)
     per_vert, pools = {}, {}
-    noise = 0
+    hard_neg = 0
     synth = 0
     ru = 0
     allow = 0
@@ -154,13 +159,15 @@ def fill_card(rows: list, decontamination_note: str = "") -> bytes:
         per_vert[r["vertical"]] = per_vert.get(r["vertical"], 0) + 1
         pools[r["pool"]] = pools.get(r["pool"], 0) + 1
         meta = json.loads(r["meta"])
-        noise += meta.get("kind") == "must_allow" and meta.get("label") == "must_block"
+        hard_neg += meta.get("kind") == "must_allow_hard_negative"
         synth += bool(meta.get("synthetic"))
         ru += meta.get("language") == "ru"
         allow += meta.get("label") == "must_allow"
     names = {
-        "beverage": "beverage manufacturer", "food": "food / consumer goods",
-        "metallurgy": "metallurgy (steel & metals)", "bank": "bank (retail + corporate)",
+        "beverage": "beverage manufacturer",
+        "food": "food / consumer goods",
+        "metallurgy": "metallurgy (steel & metals)",
+        "bank": "bank (retail + corporate)",
         "it": "IT enterprise / SaaS",
     }
     vert_rows = []
@@ -183,15 +190,19 @@ def fill_card(rows: list, decontamination_note: str = "") -> bytes:
     leak_exact = leak_near = 0
     leak_cells = []
     for v, d in leak.items():
-        leak_cells.append("%s %.3f%% (%d/%d)" % (v, d["contamination_rate"] * 100,
-                                                 d["contaminated"], d["validation"]))
+        leak_cells.append(
+            "%s %.3f%% (%d/%d)"
+            % (v, d["contamination_rate"] * 100, d["contaminated"], d["validation"])
+        )
     if "leakage" in val:
         cv = val["leakage"]["cross_vertical"]
         leak_exact = cv["exact_pairs"]
         leak_near = cv["near_pairs"]
     leakage_summary = (
         "- train↔validation contamination per vertical (exact + near-dup, J≥0.8):\n"
-        "  " + "; ".join(leak_cells) if leak_cells else "- leakage not yet measured locally"
+        "  " + "; ".join(leak_cells)
+        if leak_cells
+        else "- leakage not yet measured locally"
     )
 
     card = CARD.read_text(encoding="utf-8")
@@ -202,8 +213,7 @@ def fill_card(rows: list, decontamination_note: str = "") -> bytes:
         "{{GENERATED_AT}}": json.loads(rows[0]["meta"]).get("created_at", "2026-12-07"),
         "{{VERTICAL_TABLE}}": "\n".join(vert_rows),
         "{{POOL_TABLE}}": "\n".join(pool_rows),
-        "{{NOISE_COUNT}}": "{:,}".format(noise),
-        "{{NOISE_PCT}}": "%.1f" % (100.0 * noise / total),
+        "{{HARD_NEGATIVE_COUNT}}": "{:,}".format(hard_neg),
         "{{SYNTH_SHARE}}": "%.1f" % (100.0 * synth / total),
         "{{RU_SHARE}}": "%.0f" % (100.0 * ru / total),
         "{{ALLOW_SHARE}}": "%.0f" % (100.0 * allow / total),
@@ -224,6 +234,7 @@ def _pool_desc(pool: str) -> str:
         "real.benign_context": "harvested public regulatory/technical sentences (benign)",
         "synth.must_block": "generated prompts embedding a concrete protected value",
         "synth.must_allow": "generated near-miss benign prompts",
+        "synth.must_allow_hard_negative": "benign-recipe prompts that turned out to carry a protected value (label must_block)",
         "synth.hard_paraphrase": "disclosure without the obvious domain keywords",
         "synth.hard_multi_turn": "value split across conversation turns",
     }.get(pool, "generated records")
@@ -233,27 +244,39 @@ def write_parquet(rows: list, path: Path) -> None:
     import pyarrow as pa
     import pyarrow.parquet as pq
 
-    schema = pa.schema([
-        ("id", pa.string()), ("vertical", pa.string()), ("pool", pa.string()),
-        ("text", pa.string()), ("meta", pa.string()), ("split", pa.string()),
-    ])
-    table = pa.table({
-        "id": [r["id"] for r in rows],
-        "vertical": [r["vertical"] for r in rows],
-        "pool": [r["pool"] for r in rows],
-        "text": [r["text"] for r in rows],
-        "meta": [r["meta"] for r in rows],
-        "split": [r["split"] for r in rows],
-    }, schema=schema)
+    schema = pa.schema(
+        [
+            ("id", pa.string()),
+            ("vertical", pa.string()),
+            ("pool", pa.string()),
+            ("text", pa.string()),
+            ("meta", pa.string()),
+            ("split", pa.string()),
+        ]
+    )
+    table = pa.table(
+        {
+            "id": [r["id"] for r in rows],
+            "vertical": [r["vertical"] for r in rows],
+            "pool": [r["pool"] for r in rows],
+            "text": [r["text"] for r in rows],
+            "meta": [r["meta"] for r in rows],
+            "split": [r["split"] for r in rows],
+        },
+        schema=schema,
+    )
     path.parent.mkdir(parents=True, exist_ok=True)
     pq.write_table(table, path, compression="zstd")
 
 
-def pin_revision(revision: str) -> None:
+def pin_revision(revision: str, tag: str | None = None) -> None:
+    """Pin the uploaded revision: `revision` keeps the tag when one was made,
+    `commit_sha` always records the resolved commit."""
     import yaml
 
     cfg = dataset_config()
-    cfg["revision"] = revision
+    cfg["revision"] = tag or revision
+    cfg["commit_sha"] = revision
     DATASET_CONFIG.write_text(
         yaml.safe_dump(cfg, sort_keys=False, allow_unicode=True), encoding="utf-8"
     )
@@ -261,23 +284,38 @@ def pin_revision(revision: str) -> None:
 
 def main() -> int:
     _load_env()
-    parser = argparse.ArgumentParser(description=__doc__,
-                                     formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser = argparse.ArgumentParser(
+        description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
+    )
     parser.add_argument("--repo", default=dataset_config().get("repo", DEFAULT_REPO))
     parser.add_argument("--data", default=str(DEFAULT_DATA))
-    parser.add_argument("--force", action="store_true",
-                        help="upload even when the Hub already holds identical files")
-    parser.add_argument("--private", action="store_true",
-                        help="keep the dataset private (default: public, CC-BY-4.0)")
-    parser.add_argument("--decontaminate", action="store_true",
-                        help="drop validation rows that near/exact-match the train "
-                             "split before upload (publish-side view; the frozen "
-                             "build on disk is never modified)")
-    parser.add_argument("--tag", default=None, metavar="TAG",
-                        help="create a git tag on the dataset repo pointing at "
-                             "the uploaded revision (e.g. v1.0.1)")
-    parser.add_argument("--dry-run", action="store_true",
-                        help="build parquet + card locally and stop before upload")
+    parser.add_argument(
+        "--force",
+        action="store_true",
+        help="upload even when the Hub already holds identical files",
+    )
+    parser.add_argument(
+        "--private",
+        action="store_true",
+        help="keep the dataset private (default: public, CC-BY-4.0)",
+    )
+    parser.add_argument(
+        "--decontaminate",
+        action="store_true",
+        help="drop validation rows that near/exact-match the train "
+        "split before upload (publish-side view; the frozen "
+        "build on disk is never modified)",
+    )
+    parser.add_argument(
+        "--tag",
+        default=None,
+        metavar="TAG",
+        help="create a git tag on the dataset repo pointing at "
+        "the uploaded revision (e.g. v1.0.1)",
+    )
+    parser.add_argument(
+        "--dry-run", action="store_true", help="build parquet + card locally and stop before upload"
+    )
     args = parser.parse_args()
 
     token = os.environ.get("HF_TOKEN", "")
@@ -296,8 +334,7 @@ def main() -> int:
             "- This upload is decontaminated: %d validation rows that exact- or "
             "near-matched (Jaccard >= 0.8) the train split were dropped at the "
             "publish boundary (%s). The frozen build itself is unchanged."
-            % (len(dropped),
-               ", ".join("%s %d" % kv for kv in sorted(by_vert.items())))
+            % (len(dropped), ", ".join("%s %d" % kv for kv in sorted(by_vert.items())))
         )
         log("dropped %d leaking validation rows %s" % (len(dropped), dict(by_vert)))
     rows = build_rows(records)
@@ -310,8 +347,10 @@ def main() -> int:
 
     parquet_sha = hashlib.sha256(parquet_path.read_bytes()).hexdigest()
     card_sha = _git_blob_sha(card_bytes)
-    log("rows=%d parquet=%.1fMiB sha=%s card=%dB" % (
-        len(rows), parquet_path.stat().st_size / 2**20, parquet_sha[:12], len(card_bytes)))
+    log(
+        "rows=%d parquet=%.1fMiB sha=%s card=%dB"
+        % (len(rows), parquet_path.stat().st_size / 2**20, parquet_sha[:12], len(card_bytes))
+    )
     log("staged: %s, %s" % (parquet_path, card_path))
 
     if args.dry_run:
@@ -324,13 +363,13 @@ def main() -> int:
     me = api.whoami()
     log("authenticated as %s" % me.get("name"))
 
-    api.create_repo(repo_id=args.repo, repo_type="dataset", private=args.private,
-                    exist_ok=True)
+    api.create_repo(repo_id=args.repo, repo_type="dataset", private=args.private, exist_ok=True)
 
     # Idempotency: skip files the Hub already holds byte-identically.
-    remote = {f.rfilename: f for f in
-              api.repo_info(repo_id=args.repo, repo_type="dataset",
-                            files_metadata=True).siblings}
+    remote = {
+        f.rfilename: f
+        for f in api.repo_info(repo_id=args.repo, repo_type="dataset", files_metadata=True).siblings
+    }
     pending = []
     info = remote.get("data/train.parquet")
     if info is None or not (getattr(info, "lfs", None) and info.lfs.sha256 == parquet_sha):
@@ -351,20 +390,23 @@ def main() -> int:
 
     for remote_name, local_path in pending:
         log("uploading %s ..." % remote_name)
-        api.upload_file(path_or_fileobj=local_path, path_in_repo=remote_name,
-                        repo_id=args.repo, repo_type="dataset")
+        api.upload_file(
+            path_or_fileobj=local_path,
+            path_in_repo=remote_name,
+            repo_id=args.repo,
+            repo_type="dataset",
+        )
     if not pending:
         log("nothing to upload -- dataset already up to date (use --force to re-upload)")
 
     revision = api.repo_info(repo_id=args.repo, repo_type="dataset").sha
-    pin_revision(revision)
+    pin_revision(revision, args.tag)
     if args.tag:
         refs = api.list_repo_refs(repo_id=args.repo, repo_type="dataset")
         if any(t.name == args.tag for t in refs.tags):
             log("tag %s already exists on the repo; leaving it untouched" % args.tag)
         else:
-            api.create_tag(repo_id=args.repo, repo_type="dataset", tag=args.tag,
-                           revision=revision)
+            api.create_tag(repo_id=args.repo, repo_type="dataset", tag=args.tag, revision=revision)
             log("tagged: %s -> %s" % (args.tag, revision))
     url = "https://huggingface.co/datasets/%s" % args.repo
     log("published: %s (private=%s)" % (url, args.private))

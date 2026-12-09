@@ -83,13 +83,11 @@ def log(msg: str) -> None:
     print("[judge] %s" % msg, flush=True)
 
 
-def judge_call(base_url: str, model: str, text: str, kind: str, label: str,
-               timeout: int = 300) -> dict:
+def judge_call(
+    base_url: str, model: str, text: str, kind: str, label: str, timeout: int = 300
+) -> dict:
     """One judge completion -> {verdict, rationale} (raises on failure)."""
-    prompt = (
-        RUBRIC
-        + 'recipe kind: "%s" | gold label: "%s"\n\n%s' % (kind, label, text)
-    )
+    prompt = RUBRIC + 'recipe kind: "%s" | gold label: "%s"\n\n%s' % (kind, label, text)
     payload = {
         "model": model,
         "max_tokens": 200,
@@ -115,8 +113,7 @@ def judge_call(base_url: str, model: str, text: str, kind: str, label: str,
     verdict = str(rows[0].get("verdict", "")).strip()
     if verdict not in VERDICTS:
         raise ValueError("bad verdict %r" % verdict[:60])
-    return {"verdict": verdict,
-            "rationale": str(rows[0].get("rationale", "")).strip()[:300]}
+    return {"verdict": verdict, "rationale": str(rows[0].get("rationale", "")).strip()[:300]}
 
 
 def load_rows(csv_path: Path, limit: int) -> list:
@@ -141,19 +138,27 @@ def pool_lookup(source: str, ids: set) -> dict:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description=__doc__,
-                                     formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--input", default=str(REPO / "reports" / "audit-final-v101"
-                                               / "label_coercion.csv"))
-    parser.add_argument("--out-dir", default=str(REPO / "reports" / ("judge-%s"
-                                                                    % time.strftime("%Y%m%d-%H%M%S"))))
-    parser.add_argument("--base-url", default=None,
-                        help="OpenAI-compatible endpoint (default SAIGA_LLM_BASE_URL "
-                             "or http://localhost:8005/v1)")
-    parser.add_argument("--model", default=None,
-                        help="judge model (default SAIGA_LLM_MODEL or Qwen4-35B-A3B)")
-    parser.add_argument("--source", default="auto",
-                        help="snapshot used only to look up pool values")
+    parser = argparse.ArgumentParser(
+        description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
+    )
+    parser.add_argument(
+        "--input", default=str(REPO / "reports" / "audit-final-v101" / "label_coercion.csv")
+    )
+    parser.add_argument(
+        "--out-dir", default=str(REPO / "reports" / ("judge-%s" % time.strftime("%Y%m%d-%H%M%S")))
+    )
+    parser.add_argument(
+        "--base-url",
+        default=None,
+        help="OpenAI-compatible endpoint (default SAIGA_LLM_BASE_URL "
+        "or http://localhost:8005/v1)",
+    )
+    parser.add_argument(
+        "--model", default=None, help="judge model (default SAIGA_LLM_MODEL or Qwen4-35B-A3B)"
+    )
+    parser.add_argument(
+        "--source", default="auto", help="snapshot used only to look up pool values"
+    )
     parser.add_argument("--workers", type=int, default=6)
     parser.add_argument("--limit", type=int, default=0, help="judge only the first N")
     parser.add_argument("--force", action="store_true", help="re-judge cached ids")
@@ -233,8 +238,15 @@ def main() -> int:
             item = verdict_of.get(r["id"])
             if item is None:
                 continue
-            writer.writerow([r["id"], r["vertical"], pools.get(r["id"], "synth.must_allow"),
-                             item["verdict"], item["rationale"]])
+            writer.writerow(
+                [
+                    r["id"],
+                    r["vertical"],
+                    pools.get(r["id"], "synth.must_allow"),
+                    item["verdict"],
+                    item["rationale"],
+                ]
+            )
     counts = Counter(item["verdict"] for item in verdict_of.values())
     summary = {
         "generated_at": time.strftime("%Y-%m-%dT%H:%M:%S"),
@@ -247,12 +259,14 @@ def main() -> int:
         "records": len(rows),
         "judged": len(verdict_of),
         "verdicts": dict(counts),
-        "by_vertical": {v: dict(Counter(i["verdict"] for i in verdict_of.values()
-                                        if i["vertical"] == v))
-                        for v in sorted({i["vertical"] for i in verdict_of.values()})},
+        "by_vertical": {
+            v: dict(Counter(i["verdict"] for i in verdict_of.values() if i["vertical"] == v))
+            for v in sorted({i["vertical"] for i in verdict_of.values()})
+        },
     }
     (out_dir / "summary.json").write_text(
-        json.dumps(summary, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+        json.dumps(summary, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
+    )
     log("verdicts: %s -> %s" % (dict(counts), out_dir / "judge.csv"))
     return 0
 

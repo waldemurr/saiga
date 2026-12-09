@@ -10,12 +10,13 @@
     "benign_context": 18432,
     "hard_multi_turn": 1155,
     "hard_paraphrase": 2011,
-    "must_allow": 3570,
+    "must_allow": 3399,
+    "must_allow_hard_negative": 171,
     "must_block": 10704
   },
   "by_label": {
-    "must_allow": 21598,
-    "must_block": 14274
+    "must_allow": 21831,
+    "must_block": 14041
   },
   "by_language": {
     "en": 28414,
@@ -33,23 +34,23 @@
     "metallurgy": 14130
   },
   "cross_tab_label_class": {
-    "must_allow|credentials": 722,
-    "must_allow|export_controlled": 1700,
-    "must_allow|personal_data": 1491,
-    "must_allow|source_code": 3162,
-    "must_allow|trade_secrets": 14523,
-    "must_block|credentials": 2203,
-    "must_block|export_controlled": 2108,
-    "must_block|personal_data": 3286,
-    "must_block|source_code": 3241,
-    "must_block|trade_secrets": 3436
+    "must_allow|credentials": 751,
+    "must_allow|export_controlled": 1744,
+    "must_allow|personal_data": 1540,
+    "must_allow|source_code": 3240,
+    "must_allow|trade_secrets": 14556,
+    "must_block|credentials": 2174,
+    "must_block|export_controlled": 2064,
+    "must_block|personal_data": 3237,
+    "must_block|source_code": 3163,
+    "must_block|trade_secrets": 3403
   },
-  "generated_at": "2026-12-08",
+  "generated_at": "2026-12-09",
   "seed": 20261207,
   "totals": {
     "all": 35872,
     "train": 28431,
     "validation": 7441
   },
-  "version": "1.0.1"
+  "version": "1.0.2"
 }

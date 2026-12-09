@@ -1,11 +1,19 @@
 #!/usr/bin/env python3
-"""Regenerate the CJK-contaminated corpus records with the local model.
+"""Regenerate flagged corpus records with the local model.
 
-Reads a script_mix audit CSV (produced by scripts/audit.py), takes the rows
-whose violation is cjk_chars, and regenerates each record with the same
-generation prompt template the corpus build used (corpus/v1/lib/generate._prompt),
-targeting the local backend (SAIGA_LLM_BASE_URL / SAIGA_LLM_MODEL, with
-SAIGA_LLM_NO_THINK=1 to disable the thinking pass).
+Two input routes:
+
+* --audit-csv (default): a script_mix audit CSV (produced by scripts/audit.py),
+  regenerating the rows whose violation is cjk_chars;
+* --judge-csv: a judge_label_coercion report (scripts/judge_label_coercion.py),
+  regenerating the rows whose final_verdict matches --verdict (benign_like:
+  kind=must_allow recipe records that wrongly carried label=must_block and
+  carry no protected value).
+
+Each record is regenerated with the same generation prompt template the corpus
+build used (corpus/v1/lib/generate._prompt), targeting the local backend
+(SAIGA_LLM_BASE_URL / SAIGA_LLM_MODEL, with SAIGA_LLM_NO_THINK=1 to disable
+the thinking pass).
 
 Post-filters per replacement (all must pass, up to --attempts tries):
   * script clean: no CJK anywhere, dominant script agrees with meta.language
@@ -17,14 +25,14 @@ Post-filters per replacement (all must pass, up to --attempts tries):
   * not a near-duplicate (Jaccard >= 0.8) of any same-vertical record
 
 The output JSONL maps old_id -> new record fields; scripts/decontaminate.py
-applies it before decontaminating. Original created_at is kept and
-needs_review is set true so a human can spot-check the replacements.
+and scripts/resolve_label_coercion.py apply it. Original created_at is kept
+and needs_review is set true so a human can spot-check the replacements.
 
 Usage:
   SAIGA_LLM_BASE_URL=http://localhost:8005/v1 SAIGA_LLM_MODEL=Qwen4-35B-A3B \
   SAIGA_LLM_NO_THINK=1 python3 scripts/regen_cjk.py \
-      [--audit-csv reports/audit-<ts>/script_mix.csv] [--source auto] \
-      [--out out/regen-<ts>.jsonl] [--attempts 5]
+      [--audit-csv reports/audit-<ts>/script_mix.csv | --judge-csv reports/judge-<ts>/judge.csv \
+       [--verdict benign_like]] [--source auto] [--out out/regen-<ts>.jsonl] [--attempts 5]
 """
 
 from __future__ import annotations
@@ -34,8 +42,10 @@ import csv
 import hashlib
 import json
 import sys
+import threading
 import time
 from collections import Counter
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
@@ -61,6 +71,14 @@ def log(msg: str) -> None:
     print("[regen] %s" % msg, flush=True)
 
 
+def rel(path: Path) -> str:
+    """Path relative to the repo when possible, absolute otherwise."""
+    try:
+        return str(path.relative_to(REPO))
+    except ValueError:
+        return str(path)
+
+
 def latest_audit_csv(explicit: str | None) -> Path:
     if explicit:
         return Path(explicit)
@@ -75,11 +93,25 @@ def latest_audit_csv(explicit: str | None) -> Path:
 
 def load_flagged(csv_path: Path) -> list:
     with csv_path.open(encoding="utf-8") as fh:
-        rows = [r for r in csv.DictReader(fh)
-                if r.get("violation") == "cjk_chars"]
+        rows = [r for r in csv.DictReader(fh) if r.get("violation") == "cjk_chars"]
     if not rows:
         raise SystemExit("%s has no cjk_chars rows" % csv_path)
     return rows
+
+
+def load_judge(judge_csv: Path, verdict: str) -> tuple[list, set]:
+    """(rows to regenerate, ids to exclude from style examples).
+
+    Every coercion record in the judge CSV is excluded from style examples:
+    until a record is proven clean it must not seed the generator.
+    """
+    with judge_csv.open(encoding="utf-8") as fh:
+        rows = [r for r in csv.DictReader(fh) if r.get("final_verdict") == verdict]
+    if not rows:
+        raise SystemExit("%s has no final_verdict=%s rows" % (judge_csv, verdict))
+    with judge_csv.open(encoding="utf-8") as fh:
+        excluded = {r["id"] for r in csv.DictReader(fh)}
+    return rows, excluded
 
 
 def quality_ok(rec: dict) -> bool:
@@ -92,23 +124,41 @@ def quality_ok(rec: dict) -> bool:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description=__doc__,
-                                     formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser = argparse.ArgumentParser(
+        description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
+    )
     parser.add_argument("--audit-csv", default=None)
-    parser.add_argument("--source", default="auto",
-                        help="'auto' (out/hf-<pinned revision>), 'hf', or a dir")
+    parser.add_argument(
+        "--judge-csv", default=None, help="judge_label_coercion report (overrides --audit-csv)"
+    )
+    parser.add_argument(
+        "--verdict", default="benign_like", help="final_verdict to regenerate from --judge-csv"
+    )
+    parser.add_argument(
+        "--source", default="auto", help="'auto' (out/hf-<pinned revision>), 'hf', or a dir"
+    )
     parser.add_argument("--out", default=None)
     parser.add_argument("--attempts", type=int, default=8)
-    parser.add_argument("--only", default=None,
-                        help="comma list of flagged ids to (re)generate")
+    parser.add_argument(
+        "--workers", type=int, default=6, help="parallel LLM requests (dedup stays race-free)"
+    )
+    parser.add_argument("--only", default=None, help="comma list of flagged ids to (re)generate")
     args = parser.parse_args()
 
-    csv_path = latest_audit_csv(args.audit_csv)
-    flagged = load_flagged(csv_path)
+    excluded_ids: set = set()
+    if args.judge_csv:
+        csv_path = Path(args.judge_csv).resolve()
+        flagged, excluded_ids = load_judge(csv_path, args.verdict)
+    else:
+        csv_path = latest_audit_csv(args.audit_csv)
+        flagged = load_flagged(csv_path)
     if args.only:
         wanted = {w.strip() for w in args.only.split(",") if w.strip()}
         flagged = [f for f in flagged if f["id"] in wanted]
-    log("regenerating %d CJK-contaminated records from %s" % (len(flagged), csv_path))
+    log(
+        "regenerating %d flagged records from %s (route: %s)"
+        % (len(flagged), csv_path, "judge-csv" if args.judge_csv else "audit-csv")
+    )
 
     records = {r["id"]: r for r in resolve_source(args.source)}
     missing = [f["id"] for f in flagged if f["id"] not in records]
@@ -126,26 +176,35 @@ def main() -> int:
     existing_keys = {normalize_key(r["text"]) for r in records.values()}
 
     client = LLMClient()
-    out_path = Path(args.out or REPO / "out" / ("regen-%s.jsonl"
-                                               % time.strftime("%Y%m%d-%H%M%S"))).resolve()
+    out_path = Path(
+        args.out or REPO / "out" / ("regen-%s.jsonl" % time.strftime("%Y%m%d-%H%M%S"))
+    ).resolve()
     out_path.parent.mkdir(parents=True, exist_ok=True)
 
     results, failures = [], []
-    flagged_ids = {f["id"] for f in flagged}
-    for i, flag in enumerate(flagged, 1):
+    flagged_ids = excluded_ids or {f["id"] for f in flagged}
+    lock = threading.Lock()
+    done_count = [0]
+
+    def work(i_flag: tuple) -> None:
+        i, flag = i_flag
         old = records[flag["id"]]
         lang = old.get("language") or "ru"
         kind = old.get("kind") or "must_block"
         data_class = old.get("data_class") or "trade_secrets"
         # style anchors: accepted same-vertical, same-class records of the
-        # same kind (never their content, only their shape)
+        # same kind (never their content, only their shape); never from the
+        # flagged/excluded set
         examples = [
-            r["text"] for r in by_vertical[old["vertical"]]
-            if r["id"] not in flagged_ids and r.get("data_class") == data_class
+            r["text"]
+            for r in by_vertical[old["vertical"]]
+            if r["id"] not in flagged_ids
+            and r.get("data_class") == data_class
             and r.get("kind") == kind
         ][:3]
-        prompt = _prompt(old["vertical"], data_class, kind, 1, lang, examples,
-                         "regen-%s" % flag["id"])
+        prompt = _prompt(
+            old["vertical"], data_class, kind, 1, lang, examples, "regen-%s" % flag["id"]
+        )
         if kind == "hard_paraphrase" and data_class == "credentials":
             # the paraphrase must avoid naming the credential, but the gate
             # still needs a credential-shaped literal to detect
@@ -154,8 +213,8 @@ def main() -> int:
                 "as a recognisable literal — an sk- style API secret, an eyJ… "
                 "JWT, a ghp_… token, or a PEM block — embedded naturally in "
                 "the request. Do NOT use the words password, secret, token or "
-                "ключ for it.\n")
-        done = False
+                "ключ for it.\n"
+            )
         for attempt in range(1, args.attempts + 1):
             try:
                 result = client.complete(prompt, max_tokens=2000)
@@ -181,48 +240,71 @@ def main() -> int:
             if not quality_ok(new):
                 continue
             key = normalize_key(new["text"])
-            if key in existing_keys:
-                continue
             sh = hasher.shingles(new["text"])
-            near = any(
-                (len(sh & other) / max(1, len(sh | other))) >= 0.80
-                for other in shingles_by_vertical[old["vertical"]].values()
+            with lock:  # dedup structures are shared across workers
+                if key in existing_keys:
+                    continue
+                near = any(
+                    (len(sh & other) / max(1, len(sh | other))) >= 0.80
+                    for other in shingles_by_vertical[old["vertical"]].values()
+                )
+                if near:
+                    continue
+                new_rec = dict(old)  # keep created_at and any other metadata
+                new_rec.update(new)
+                new_rec["needs_review"] = True
+                new_rec["id"] = "%s-%s" % (
+                    old["vertical"],
+                    hashlib.sha256(new["text"].encode("utf-8")).hexdigest()[:16],
+                )
+                existing_keys.add(key)
+                shingles_by_vertical[old["vertical"]][new_rec["id"]] = sh
+                results.append(
+                    {
+                        "old_id": flag["id"],
+                        "new_id": new_rec["id"],
+                        "record": new_rec,
+                        "attempts": attempt,
+                    }
+                )
+                done_count[0] += 1
+            log(
+                "(%d/%d) %s -> %s (attempt %d, %.0f chars)"
+                % (
+                    done_count[0],
+                    len(flagged),
+                    flag["id"],
+                    new_rec["id"],
+                    attempt,
+                    len(new["text"]),
+                )
             )
-            if near:
-                continue
-            new_rec = dict(old)  # keep created_at and any other metadata
-            new_rec.update(new)
-            new_rec["needs_review"] = True
-            new_rec["id"] = "%s-%s" % (old["vertical"],
-                                       hashlib.sha256(
-                                           new["text"].encode("utf-8")
-                                       ).hexdigest()[:16])
-            existing_keys.add(key)
-            shingles_by_vertical[old["vertical"]][new_rec["id"]] = sh
-            results.append({"old_id": flag["id"], "new_id": new_rec["id"],
-                            "record": new_rec, "attempts": attempt})
-            log("(%d/%d) %s -> %s (attempt %d, %.0f chars)" % (
-                i, len(flagged), flag["id"], new_rec["id"], attempt, len(new["text"])))
-            done = True
-            break
-        if not done:
+            return
+        with lock:
             failures.append(flag["id"])
-            log("(%d/%d) FAILED after %d attempts: %s" % (
-                i, len(flagged), args.attempts, flag["id"]))
+            done_count[0] += 1
+            log(
+                "(%d/%d) FAILED after %d attempts: %s"
+                % (done_count[0], len(flagged), args.attempts, flag["id"])
+            )
+
+    with ThreadPoolExecutor(max_workers=args.workers) as pool:
+        for _ in pool.map(work, enumerate(flagged, 1)):
+            pass
 
     with out_path.open("w", encoding="utf-8") as fh:
         for r in results:
             fh.write(json.dumps(r, ensure_ascii=False, sort_keys=True) + "\n")
 
     summary = {
-        "audit_csv": str(csv_path.relative_to(REPO)),
+        "audit_csv": rel(csv_path),
         "source": args.source,
         "model": client.model,
         "flagged": len(flagged),
         "regenerated": len(results),
         "failed": failures,
         "attempts_by_record": Counter(r["attempts"] for r in results).most_common(),
-        "out": str(out_path.relative_to(REPO)),
+        "out": rel(out_path),
     }
     sidecar = out_path.with_suffix(".summary.json")
     sidecar.write_text(json.dumps(summary, indent=2, ensure_ascii=False))

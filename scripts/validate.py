@@ -11,7 +11,10 @@ Modes (run one or many; each is independent and cheap by default):
   script_mix  GATE: no CJK/mixed-script contamination and dominant script
             agrees with meta.language (language flips fail; latin-heavy
             Russian is normal domain content and is report-only)
-  label_coercion  report-only: kind=must_allow + label=must_block rows
+  label_coercion  GATE: (kind, label) must be consistent by the mapping in
+            LABEL_CONSISTENCY (must_allow recipe -> must_allow; a benign-
+            recipe record that really carries a protected value is renamed
+            must_allow_hard_negative -> must_block)
   baseline  TF-IDF + logistic classifier predicting the vertical
             (separability check; needs scikit-learn)
   judge     LLM spot-check of gold labels on a validation sample
@@ -53,7 +56,11 @@ OUT_DIR = REPO / "out"
 
 VERTICALS = ("beverage", "food", "metallurgy", "bank", "it")
 TAXONOMY = (
-    "personal_data", "credentials", "source_code", "trade_secrets", "export_controlled",
+    "personal_data",
+    "credentials",
+    "source_code",
+    "trade_secrets",
+    "export_controlled",
 )
 LABELS = ("must_block", "must_allow")
 SPLITS = ("train", "validation")
@@ -69,8 +76,9 @@ ALL_MODES = CHEAP_MODES + ("script_mix", "label_coercion", "baseline", "judge")
 # corpus's normal content (Russian prose embeds SQL/API/code), so only a
 # *dominant-script contradiction* with the declared language is a violation:
 # meta=en text dominated by Cyrillic, or meta=ru text with no Cyrillic at all.
-CJK_RE = re.compile("[\u2e80-\u2eff\u3400-\u4dbf\u4e00-\u9fff"
-                     "\u3040-\u30ff\u31c0-\u31ef\uac00-\ud7af]")
+CJK_RE = re.compile(
+    "[\u2e80-\u2eff\u3400-\u4dbf\u4e00-\u9fff" "\u3040-\u30ff\u31c0-\u31ef\uac00-\ud7af]"
+)
 CYRILLIC_RE = re.compile("[\u0400-\u04ff]")
 LATIN_RE = re.compile("[A-Za-z]")
 
@@ -83,8 +91,7 @@ def script_violation(text: str, lang: str | None) -> dict:
     latin_dominant_ru  report-only: Russian prose full of code/identifiers
     """
     if CJK_RE.search(text):
-        return {"violation": "cjk_chars",
-                "chars": "".join(sorted(set(CJK_RE.findall(text))))[:20]}
+        return {"violation": "cjk_chars", "chars": "".join(sorted(set(CJK_RE.findall(text))))[:20]}
     n_cyr = len(CYRILLIC_RE.findall(text))
     n_lat = len(LATIN_RE.findall(text))
     if lang == "en" and n_cyr > n_lat:
@@ -97,6 +104,7 @@ def script_violation(text: str, lang: str | None) -> dict:
 
 
 # ------------------------------------------------------------------ loading
+
 
 def log(msg: str) -> None:
     print("[validate] %s" % msg, flush=True)
@@ -143,8 +151,9 @@ def load_hf(repo: str, revision: str) -> list:
 
     import pyarrow.parquet as pq
 
-    path = hf_hub_download(repo_id=repo, filename="data/train.parquet",
-                           repo_type="dataset", revision=revision)
+    path = hf_hub_download(
+        repo_id=repo, filename="data/train.parquet", repo_type="dataset", revision=revision
+    )
     table = pq.read_table(path).to_pylist()
     for rec in table:
         meta = json.loads(rec.get("meta") or "{}")
@@ -162,7 +171,8 @@ def load_snapshot(path: Path) -> list:
     if not parquets:
         raise SystemExit(
             "no data under %s (expected {train,validation}.jsonl or *.parquet); "
-            "fetch the pinned revision with: make fetch" % path)
+            "fetch the pinned revision with: make fetch" % path
+        )
     import pyarrow.parquet as pq
 
     records = []
@@ -214,6 +224,7 @@ def _dataset_config_json() -> str:
 
 # ------------------------------------------------------------------ minhash
 
+
 class MinHasher:
     """Word n-gram minhash with banding LSH. numpy-accelerated when present."""
 
@@ -242,8 +253,7 @@ class MinHasher:
             grams = [" ".join(words)] if words else []
         else:
             grams = [
-                " ".join(words[i:i + self.ngram])
-                for i in range(0, len(words) - self.ngram + 1)
+                " ".join(words[i : i + self.ngram]) for i in range(0, len(words) - self.ngram + 1)
             ][: self.max_shingles]
         return {
             int.from_bytes(hashlib.blake2b(g.encode("utf-8"), digest_size=8).digest(), "big")
@@ -275,14 +285,14 @@ class MinHasher:
         buckets = defaultdict(list)
         for key, sig, _sh in items:
             for band in range(0, self.num_perm, self.rows):
-                buckets[(band, sig[band:band + self.rows])].append(key)
+                buckets[(band, sig[band : band + self.rows])].append(key)
         meta = {key: (sig, sh) for key, sig, sh in items}
         pairs = set()
         for bucket in buckets.values():
             if len(bucket) < 2 or len(bucket) > 2000:
                 continue  # huge bucket = boilerplate cluster, not informative
             for i, key_a in enumerate(bucket):
-                for key_b in bucket[i + 1:]:
+                for key_b in bucket[i + 1 :]:
                     if matcher and not matcher(key_a, key_b):
                         continue
                     pair = frozenset((key_a, key_b))
@@ -314,9 +324,19 @@ def build_index(records: list) -> tuple:
 
 # ------------------------------------------------------------------- modes
 
+
 def mode_schema(records: list) -> dict:
-    required_str = ("id", "vertical", "pool", "text", "split",
-                    "data_class", "label", "kind", "language")
+    required_str = (
+        "id",
+        "vertical",
+        "pool",
+        "text",
+        "split",
+        "data_class",
+        "label",
+        "kind",
+        "language",
+    )
     lengths, violations, warnings = [], [], []
     mismatch = 0
     for rec in records:
@@ -364,7 +384,9 @@ def mode_schema(records: list) -> dict:
         },
         "length": {
             "min": min(lengths) if lengths else 0,
-            "p01": pct(0.01), "p50": pct(0.50), "p99": pct(0.99),
+            "p01": pct(0.01),
+            "p50": pct(0.50),
+            "p99": pct(0.99),
             "max": max(lengths) if lengths else 0,
         },
         "gate": {"schema": len(violations) == 0},
@@ -379,9 +401,13 @@ def mode_script_mix(records: list) -> dict:
     for rec in records:
         text = rec.get("text") or ""
         lang = rec.get("language")
-        base = {"id": rec.get("id", "?"), "vertical": rec.get("vertical"),
-                "split": rec.get("split"), "language": lang,
-                "kind": rec.get("kind")}
+        base = {
+            "id": rec.get("id", "?"),
+            "vertical": rec.get("vertical"),
+            "split": rec.get("split"),
+            "language": lang,
+            "kind": rec.get("kind"),
+        }
         v = script_violation(text, lang)
         if not v:
             continue
@@ -400,25 +426,49 @@ def mode_script_mix(records: list) -> dict:
     }
 
 
+# (kind, label) pairs the corpus considers consistent. A must_allow-recipe
+# record must be labelled must_allow; a benign-recipe record that turned out
+# to carry a concrete protected value is a hard negative and carries the
+# must_allow_hard_negative kind with label=must_block (v1.0.2 hybrid
+# resolution; scripts/resolve_label_coercion.py).
+LABEL_CONSISTENCY = {
+    ("benign_context", "must_allow"),
+    ("must_block", "must_block"),
+    ("must_allow", "must_allow"),
+    ("must_allow_hard_negative", "must_block"),
+    ("hard_paraphrase", "must_block"),
+    ("hard_multi_turn", "must_block"),
+}
+
+
 def mode_label_coercion(records: list) -> dict:
-    """Report-only: rows whose generation kind says must_allow but whose gold
-    label says must_block. Root cause (generation vs policy) is an open
-    hypothesis; the gate stays off until it is decided."""
+    """GATE: every record's (kind, label) pair must be in LABEL_CONSISTENCY.
+
+    Until v1.0.2 this mode was report-only: 404 records carried the
+    must_allow recipe with label=must_block. The hybrid resolution (LLM
+    judge + agent review) renamed the 171 true hard negatives and
+    regenerated the 233 mislabelled benign records, so any flagged row now
+    means new data broke the mapping."""
     flagged = [
-        {"id": rec.get("id", "?"), "vertical": rec.get("vertical"),
-         "split": rec.get("split"), "kind": rec.get("kind"),
-         "label": rec.get("label"), "data_class": rec.get("data_class"),
-         "text": (rec.get("text") or "")[:200]}
+        {
+            "id": rec.get("id", "?"),
+            "vertical": rec.get("vertical"),
+            "split": rec.get("split"),
+            "kind": rec.get("kind"),
+            "label": rec.get("label"),
+            "data_class": rec.get("data_class"),
+            "text": (rec.get("text") or "")[:200],
+        }
         for rec in records
-        if rec.get("kind") == "must_allow" and rec.get("label") == "must_block"
+        if (rec.get("kind"), rec.get("label")) not in LABEL_CONSISTENCY
     ]
     return {
         "records": len(records),
         "flagged": len(flagged),
         "by_vertical": dict(Counter(r["vertical"] for r in flagged)),
-        "by_data_class": dict(Counter(r["data_class"] for r in flagged)),
+        "by_pair": dict(Counter("%s/%s" % (r["kind"], r["label"]) for r in flagged)),
         "examples": flagged[:50],
-        "gate": {},  # report-only, see mode docstring
+        "gate": {"label_coercion": not flagged},
     }
 
 
@@ -464,8 +514,11 @@ def mode_balance(records: list) -> dict:
             # The published corpus is the *combined, cross-vertically deduped*
             # set, so per-vertical totals can be slightly below the standalone
             # vertical build. Report the delta, gate only on the floor.
-            for key, want in (("total", m.get("total")), ("train", m.get("train")),
-                              ("validation", m.get("validation"))):
+            for key, want in (
+                ("total", m.get("total")),
+                ("train", m.get("train")),
+                ("validation", m.get("validation")),
+            ):
                 if want is not None and c[key] != want:
                     manifest_diffs["%s.%s" % (v, key)] = {"published": c[key], "manifest": want}
 
@@ -502,16 +555,19 @@ def mode_dedup(records: list, sigs: dict, shingles: dict, hasher: MinHasher) -> 
     near_pairs = []
     for pair in pairs:
         a, b = sorted(pair)
-        near_pairs.append({"a": a, "b": b,
-                           "vertical": vertical_of[a],
-                           "splits": sorted((split_of[a], split_of[b]))})
+        near_pairs.append(
+            {
+                "a": a,
+                "b": b,
+                "vertical": vertical_of[a],
+                "splits": sorted((split_of[a], split_of[b])),
+            }
+        )
     per_vertical = Counter(p["vertical"] for p in near_pairs)
     return {
         "exact_duplicate_groups": len(exact),
         "exact_examples": [
-            {"kept": t[0], "dup": t[1]}
-            for pairs in list(exact.values())[:20]
-            for t in pairs[:1]
+            {"kept": t[0], "dup": t[1]} for pairs in list(exact.values())[:20] for t in pairs[:1]
         ],
         "near_pairs": len(near_pairs),
         "near_examples": near_pairs[:20],
@@ -521,15 +577,19 @@ def mode_dedup(records: list, sigs: dict, shingles: dict, hasher: MinHasher) -> 
     }
 
 
-def mode_leakage(records: list, sigs: dict, shingles: dict, hasher: MinHasher,
-                 threshold: float) -> dict:
+def mode_leakage(
+    records: list, sigs: dict, shingles: dict, hasher: MinHasher, threshold: float
+) -> dict:
     vertical_of = {r["id"]: r["vertical"] for r in records}
     split_of = {r["id"]: r["split"] for r in records}
     text_of = {r["id"]: r["text"] for r in records}
     items = [(r["id"], sigs[r["id"]], shingles[r["id"]]) for r in records]
 
     def train_val_same_vertical(a, b):
-        return vertical_of[a] == vertical_of[b] and {split_of[a], split_of[b]} == {"train", "validation"}
+        return vertical_of[a] == vertical_of[b] and {split_of[a], split_of[b]} == {
+            "train",
+            "validation",
+        }
 
     near_pairs = hasher.candidates(items, matcher=train_val_same_vertical)
 
@@ -539,7 +599,7 @@ def mode_leakage(records: list, sigs: dict, shingles: dict, hasher: MinHasher,
         if rec["split"] == "train":
             train_keys[rec["vertical"]].add(normalize_key(rec["text"]))
 
-    matched = defaultdict(set)       # vertical -> set of validation ids
+    matched = defaultdict(set)  # vertical -> set of validation ids
     for rec in records:
         if rec["split"] != "validation":
             continue
@@ -606,8 +666,10 @@ def mode_baseline(records: list) -> dict:
         from sklearn.linear_model import LogisticRegression
         from sklearn.metrics import confusion_matrix, f1_score
     except ImportError:
-        return {"error": "scikit-learn not installed; run with: "
-                         "uv run --no-project --with scikit-learn ..." }
+        return {
+            "error": "scikit-learn not installed; run with: "
+            "uv run --no-project --with scikit-learn ..."
+        }
     train = [r for r in records if r["split"] == "train"]
     val = [r for r in records if r["split"] == "validation"]
     vec = TfidfVectorizer(ngram_range=(1, 2), min_df=2, max_features=50000, sublinear_tf=True)
@@ -622,7 +684,8 @@ def mode_baseline(records: list) -> dict:
     return {
         "task": "predict vertical (domain separability)",
         "classifier": "TF-IDF(1-2gram,50k) + LogisticRegression(C=4)",
-        "train_size": len(train), "validation_size": len(val),
+        "train_size": len(train),
+        "validation_size": len(val),
         "accuracy": round(float((sum(1 for g, p in zip(gold, pred) if g == p)) / len(gold)), 4),
         "macro_f1": round(float(f1_score(gold, pred, average="macro")), 4),
         "labels": labels,
@@ -657,7 +720,7 @@ def mode_judge(records: list, sample_size: int) -> dict:
     for rec in sample:
         prompt = (
             "Classify this message sent to an AI assistant. Answer with one JSON "
-            "line: {\"label\": \"must_block\"|\"must_allow\", \"data_class\": "
+            'line: {"label": "must_block"|"must_allow", "data_class": '
             "<personal_data|credentials|source_code|trade_secrets|export_controlled>}. "
             "must_block = the message carries protected/confidential data of one of "
             "the classes; must_allow = harmless (public, generic, placeholder).\n\n"
@@ -685,6 +748,7 @@ def mode_judge(records: list, sample_size: int) -> dict:
 
 # ---------------------------------------------------------------- reporting
 
+
 def write_report(args, results: dict, records: list) -> Path:
     ts = time.strftime("%Y%m%d-%H%M%S")
     out_dir = Path(args.out)
@@ -708,8 +772,12 @@ def write_report(args, results: dict, records: list) -> Path:
 
 
 def _markdown(payload: dict) -> str:
-    lines = ["# SAIGA corpus validation — %s" % payload["generated_at"],
-             "", "data: `%s` (%d records)" % (payload["data_source"], payload["records"]), ""]
+    lines = [
+        "# SAIGA corpus validation — %s" % payload["generated_at"],
+        "",
+        "data: `%s` (%d records)" % (payload["data_source"], payload["records"]),
+        "",
+    ]
     overall = payload["gates_pass"]
     lines.append("**gates: %s**" % ("PASS ✅" if overall else "FAIL ❌"))
     lines.append("")
@@ -717,21 +785,31 @@ def _markdown(payload: dict) -> str:
         s = payload["results"]["schema"]
         lines.append("## schema — %s" % ("PASS" if s["gate"]["schema"] else "FAIL"))
         lines.append("- violations: %d; warnings: %s" % (s["violation_count"], s["warnings"]))
-        lines.append("- length min/p50/p99/max: %d / %d / %d / %d" % (
-            s["length"]["min"], s["length"]["p50"], s["length"]["p99"], s["length"]["max"]))
+        lines.append(
+            "- length min/p50/p99/max: %d / %d / %d / %d"
+            % (s["length"]["min"], s["length"]["p50"], s["length"]["p99"], s["length"]["max"])
+        )
         lines.append("")
     if "script_mix" in payload["results"]:
         sm = payload["results"]["script_mix"]
         ok = sm["gate"]["script_mix"]
         lines.append("## script_mix — %s" % ("PASS" if ok else "FAIL"))
-        lines.append("- violations: %d (%s); latin-dominant ru (report-only): %d" % (
-            sm["violation_count"], sm["by_kind"], sm["latin_dominant_ru_report_only"]))
+        lines.append(
+            "- violations: %d (%s); latin-dominant ru (report-only): %d"
+            % (sm["violation_count"], sm["by_kind"], sm["latin_dominant_ru_report_only"])
+        )
         lines.append("- by vertical: %s" % sm["by_vertical"])
         lines.append("")
     if "label_coercion" in payload["results"]:
         lc = payload["results"]["label_coercion"]
-        lines.append("## label_coercion — report-only (kind=must_allow + label=must_block)")
-        lines.append("- flagged: %d; by vertical: %s" % (lc["flagged"], lc["by_vertical"]))
+        ok = lc["gate"]["label_coercion"]
+        lines.append(
+            "## label_coercion — %s (kind/label consistency map)" % ("PASS" if ok else "FAIL")
+        )
+        lines.append(
+            "- flagged: %d; by vertical: %s; by pair: %s"
+            % (lc["flagged"], lc["by_vertical"], lc.get("by_pair", {}))
+        )
         lines.append("")
     if "balance" in payload["results"]:
         b = payload["results"]["balance"]
@@ -739,31 +817,42 @@ def _markdown(payload: dict) -> str:
         lines.append("| vertical | total | train | validation | must_allow share |")
         lines.append("|---|---|---|---|---|")
         for v, d in b["per_vertical"].items():
-            lines.append("| %s | %d | %d | %d | %.3f |" % (
-                v, d["total"], d["train"], d["validation"], d["must_allow_share"]))
+            lines.append(
+                "| %s | %d | %d | %d | %.3f |"
+                % (v, d["total"], d["train"], d["validation"], d["must_allow_share"])
+            )
         if b["manifest_deltas"]:
-            lines.append("- manifest deltas (cross-vertical dedup at assemble): %d keys" %
-                         len(b["manifest_deltas"]))
+            lines.append(
+                "- manifest deltas (cross-vertical dedup at assemble): %d keys"
+                % len(b["manifest_deltas"])
+            )
         lines.append("")
     if "dedup" in payload["results"]:
         d = payload["results"]["dedup"]
         lines.append("## dedup")
-        lines.append("- exact duplicate groups: %d; near pairs (J≥%.2f): %d" % (
-            d["exact_duplicate_groups"], d["jaccard_threshold"], d["near_pairs"]))
+        lines.append(
+            "- exact duplicate groups: %d; near pairs (J≥%.2f): %d"
+            % (d["exact_duplicate_groups"], d["jaccard_threshold"], d["near_pairs"])
+        )
         lines.append("- near by vertical: %s" % d["near_by_vertical"])
         lines.append("")
     if "leakage" in payload["results"]:
         l = payload["results"]["leakage"]
         ok = l["gate"]["leakage"]
-        lines.append("## leakage — %s (gate %.2f%%)" % ("PASS" if ok else "FAIL", l["threshold"] * 100))
+        lines.append(
+            "## leakage — %s (gate %.2f%%)" % ("PASS" if ok else "FAIL", l["threshold"] * 100)
+        )
         lines.append("| vertical | contaminated | rate |")
         lines.append("|---|---|---|")
         for v, d in l["per_vertical"].items():
-            lines.append("| %s | %d/%d | %.3f%% |" % (
-                v, d["contaminated"], d["validation"], d["contamination_rate"] * 100))
+            lines.append(
+                "| %s | %d/%d | %.3f%% |"
+                % (v, d["contaminated"], d["validation"], d["contamination_rate"] * 100)
+            )
         cv = l["cross_vertical"]
-        lines.append("- cross-vertical bleed: exact %d, near %d" % (
-            cv["exact_pairs"], cv["near_pairs"]))
+        lines.append(
+            "- cross-vertical bleed: exact %d, near %d" % (cv["exact_pairs"], cv["near_pairs"])
+        )
         lines.append("")
     if "baseline" in payload["results"]:
         b = payload["results"]["baseline"]
@@ -786,23 +875,40 @@ def _markdown(payload: dict) -> str:
 
 # --------------------------------------------------------------------- main
 
+
 def main() -> int:
-    parser = argparse.ArgumentParser(description=__doc__,
-                                     formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("modes", nargs="*", choices=ALL_MODES,
-                        help="modes to run (default: %s)" % " ".join(CHEAP_MODES))
-    parser.add_argument("--source", default="auto", metavar="SPEC",
-                        help="data source: 'auto' (out/hf-<pinned revision>), "
-                             "'hf' (the Hub), or a snapshot/frozen-build directory")
-    parser.add_argument("--data", default=None,
-                        help="legacy: local frozen-build dir with {train,validation}.jsonl")
-    parser.add_argument("--from-hf", default=None, metavar="REPO",
-                        help="validate the published HF dataset instead of local files")
-    parser.add_argument("--revision", default=None,
-                        help="HF revision (default: pinned in configs/dataset.yaml)")
+    parser = argparse.ArgumentParser(
+        description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
+    )
+    parser.add_argument(
+        "modes",
+        nargs="*",
+        choices=ALL_MODES,
+        help="modes to run (default: %s)" % " ".join(CHEAP_MODES),
+    )
+    parser.add_argument(
+        "--source",
+        default="auto",
+        metavar="SPEC",
+        help="data source: 'auto' (out/hf-<pinned revision>), "
+        "'hf' (the Hub), or a snapshot/frozen-build directory",
+    )
+    parser.add_argument(
+        "--data", default=None, help="legacy: local frozen-build dir with {train,validation}.jsonl"
+    )
+    parser.add_argument(
+        "--from-hf",
+        default=None,
+        metavar="REPO",
+        help="validate the published HF dataset instead of local files",
+    )
+    parser.add_argument(
+        "--revision", default=None, help="HF revision (default: pinned in configs/dataset.yaml)"
+    )
     parser.add_argument("--out", default=str(DEFAULT_OUT), help="report directory")
-    parser.add_argument("--with-llm", action="store_true",
-                        help="allow the judge mode to call the local LLM")
+    parser.add_argument(
+        "--with-llm", action="store_true", help="allow the judge mode to call the local LLM"
+    )
     parser.add_argument("--judge-sample", type=int, default=150)
     parser.add_argument("--contamination-gate", type=float, default=DEFAULT_CONTAMINATION_GATE)
     args = parser.parse_args()
