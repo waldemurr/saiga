@@ -232,7 +232,7 @@ findings:
   status: verified
   verified_by: quality-agent
   fix_commit: d7626bc
-  test: 'validate.py script_mix fails on v1.0.0 (cjk_chars=37), passes on v1.0.1 (0)'
+  test: validate.py script_mix fails on v1.0.0 (cjk_chars=37), passes on v1.0.1 (0)
   found_by: audit-agent
   found_at: 2026-12-08
 - id: Q-022
@@ -244,7 +244,7 @@ findings:
   status: verified
   verified_by: quality-agent
   fix_commit: d7626bc
-  test: 'validate.py script_mix fails on v1.0.0 (flips=203), passes on v1.0.1 (0)'
+  test: validate.py script_mix fails on v1.0.0 (flips=203), passes on v1.0.1 (0)
   found_by: audit-agent
   found_at: 2026-12-08
 - id: Q-023
@@ -256,7 +256,7 @@ findings:
   status: verified
   verified_by: quality-agent
   fix_commit: d7626bc
-  test: 'validate.py leakage fails on v1.0.0 (metallurgy 3.624%), passes on v1.0.1 (0.000% all verticals)'
+  test: validate.py leakage fails on v1.0.0 (metallurgy 3.624%), passes on v1.0.1 (0.000% all verticals)
   found_by: audit-agent
   found_at: 2026-12-08
 - id: Q-024
@@ -268,7 +268,7 @@ findings:
   status: verified
   verified_by: quality-agent
   fix_commit: d7626bc
-  test: 'validate.py leakage cross_vertical.exact_pairs is 321 on v1.0.0, 0 on v1.0.1'
+  test: validate.py leakage cross_vertical.exact_pairs is 321 on v1.0.0, 0 on v1.0.1
   found_by: audit-agent
   found_at: 2026-12-08
 - id: Q-025
@@ -292,7 +292,7 @@ findings:
   status: verified
   verified_by: quality-agent
   fix_commit: 7ba2593
-  test: 'make fetch downloads v1.0.0, writes out/hf-v1.0.0/.revision; idempotent second run'
+  test: make fetch downloads v1.0.0, writes out/hf-v1.0.0/.revision; idempotent second run
   found_by: audit-agent
   found_at: 2026-12-08
 - id: Q-027
@@ -304,9 +304,31 @@ findings:
   status: verified
   verified_by: quality-agent
   fix_commit: 7ba2593
-  test: 'scripts/ledger_check.py prints ''ledger ok'' and exits 0'
+  test: scripts/ledger_check.py prints 'ledger ok' and exits 0
   found_by: audit-agent
   found_at: 2026-12-08
+- id: Q-028
+  module: corpus/v1/all (waldemurr/saiga-corpus v1.0.1)
+  severity: medium
+  kind: bug
+  title: 404 label-coercion records (kind=must_allow + label=must_block) left kind/label inconsistent
+  evidence: 'make audit on the fetched v1.0.1 snapshot (reports/audit-final-v101/label_coercion.csv): 404 rows kind=must_allow + label=must_block (it 159, bank 123, beverage 47, food 45, metallurgy 30). LLM judge (scripts/judge_label_coercion.py; Qwen4-35B-A3B @ :8005, temperature=0, seed=20261209, enable_thinking=false, fixed rubric) -> reports/judge-20261209/: secret_like 171, benign_like 231, ambiguous 2. Agent review of the 2 ambiguous (agent_decisions.csv): both benign_like (texts request exact figures but embed none), 0 unresolved; final split 233 benign_like / 171 secret_like. Proposed hybrid resolution: Option A kind -> must_allow_hard_negative (label kept must_block) for the 171 secret_like; Option B regenerate the 233 benign_like 1:1 via the regen pipeline (label forced from recipe, needs_review=true); label_coercion becomes a hard (kind, label) consistency gate.'
+  status: verified
+  verified_by: 'quality-agent 2026-12-09: make fetch (v1.0.2) + make validate all gates green; audit-20261209T123149Z label_coercion=0'
+  fix_commit: 2b96cb9
+  test: 'validate.py label_coercion flags 404 on v1.0.1 (reports/validation-20261209-152134.json), passes flagged=0 on v1.0.2 (reports/validation-20261209-153144.json)'
+  found_by: audit-agent
+  found_at: 2026-12-09
+- id: Q-029
+  module: corpus/v1/all (waldemurr/saiga-corpus v1.0.1)
+  severity: low
+  kind: decision
+  title: 7 cross-vertical near-duplicate pairs kept as a documented known limitation (no data change)
+  evidence: 'validate.py leakage mode on fetched v1.0.1 (reports/validation-20261209-144335.json): cross_vertical near_pairs = 7 at J>=0.8 (it~metallurgy 5, beverage~food 1, beverage~metallurgy 1); all 14 endpoint records are pool=real.benign_context quoting shared public regulatory texts (EAR 744.17 license requirements, eCFR food-safety preventive controls, eCFR coke-oven provisions). Scope (b) dedups exact texts only; a near-dup extension would drop the same public boilerplate from both verticals for no quality gain. Proposed: accept as documented known limitation (dataset card + corpus README + ledger hypothesis), no data change.'
+  status: wontfix
+  decision: 'Owner decision (2026-12-09, v1.0.2 task brief): Option 1 — document as a known limitation in the dataset card and corpus README, open a ledger hypothesis, and change no data; no dedicated revision for this item. Revisit only if cross-vertical holdout design collides with the pairs.'
+  found_by: audit-agent
+  found_at: 2026-12-09
 hypotheses:
 - module: detection-engine
   question: Is TLS interception worth the maintenance burden compared to an explicit gateway for API traffic?
@@ -390,13 +412,21 @@ hypotheses:
   found_at: 2026-11-26
 - module: corpus/v0/generator.py
   question: Are the 405 label-coercion records (kind=must_allow + label=must_block, 40.4% of the must_allow recipe) a generation-time labeling bug or an intentional hard-negative policy? Fixing generator vs policy changes different code paths; needs the owner's decision before any fix.
+  answer: 'Both, split per record. The generator emitted protected-value texts under the benign recipe AND the labeller coerced their labels to must_block. LLM judge + agent review split the 404 surviving records (v1.0.1): 171 secret-like (true hard negatives; kind renamed must_allow_hard_negative, label kept) vs 233 benign-like (mislabelled; regenerated with the recipe label). Resolved in v1.0.2 by the hybrid mapping (Q-028, ADR-008); label_coercion is now a hard consistency gate, so the recipe-vs-policy ambiguity cannot re-enter silently.'
+  answered_at: 2026-12-09
   found_by: audit-agent
   found_at: 2026-12-08
 - module: corpus/v1/all
   question: Cross-vertical near-duplicates (~336 pairs at J>=0.8 in v1.0.0, concentrated beverage~food 168 and food~metallurgy 73) survive scope (b), which dedups exact texts only. Should the next revision extend the canonical-copy rule to near-dups across verticals, or is shared regulatory boilerplate across adjacent industries acceptable?
+  answer: 'Accept as a known limitation. The 336-pair figure was pre-decontamination and is obsolete: v1.0.1/v1.0.2 measure 7 pairs (5 it~metallurgy, 1 beverage~food, 1 beverage~metallurgy), all real.benign_context quoting shared public regulatory texts (EAR 744.17, eCFR). Owner decision 2026-12-09 (Q-029, ADR-008): document in the dataset card and README, change no data; the follow-up question (do holdout designs hit the pairs) stays open in the 2026-12-09 hypothesis.'
+  answered_at: 2026-12-09
   found_by: audit-agent
   found_at: 2026-12-08
 - module: corpus/v0/generator.py
   question: 513 ru records have more Latin than Cyrillic letters (code/API/identifier-heavy prompts; report-only in the script_mix gate). Should generation prompts cap Latin density for ru records, or is free mixing the correct shape for DLP content?
   found_by: audit-agent
   found_at: 2026-12-08
+- module: corpus/v1/all
+  question: 'Cross-vertical near-duplicates are accepted as a known limitation (ADR-008): 7 pairs at J>=0.8 (5 it~metallurgy, 1 beverage~food, 1 beverage~metallurgy), all real.benign_context quoting shared public regulatory texts. Do consumers carving cross-vertical evaluation holdouts actually hit these pairs, and should a future revision extend the canonical-copy rule to near-dups if they do?'
+  found_by: audit-agent
+  found_at: 2026-12-09
