@@ -169,7 +169,7 @@ def main() -> int:
     base_url = args.base_url or os.environ.get("SAIGA_LLM_BASE_URL") or "http://localhost:8005/v1"
     model = args.model or os.environ.get("SAIGA_LLM_MODEL") or "Qwen4-35B-A3B"
 
-    csv_path = Path(args.input)
+    csv_path = Path(args.input).resolve()
     rows = load_rows(csv_path, args.limit)
     log("judging %d records from %s (model %s @ %s)" % (len(rows), csv_path, model, base_url))
 

@@ -41,6 +41,7 @@ import argparse
 import csv
 import hashlib
 import json
+import os
 import sys
 import threading
 import time
@@ -64,6 +65,20 @@ from validate import (  # noqa: E402
     normalize_key,
     resolve_source,
     script_violation,
+)
+
+# Anti-secret rule for must_allow regenerations: the benign recipe asks for
+# near-miss texts, which keeps pulling the generator into real-shaped
+# credentials (the root cause of the corpus's 404 coercion records). When the
+# judge gate is on, candidates must also pass the LLM judge as benign_like.
+BENIGN_EXTRA_RULE = (
+    "\nExtra rule for this line: it must contain NO secret-shaped content — "
+    "no password/API-key/token/private-key literals, no connection strings "
+    "with passwords, no real-shaped phone numbers, e-mails or account numbers "
+    "of named people, and no confidential internal figures (weights, rates, "
+    "internal benchmarks). Any value must be an explicit placeholder "
+    "([REDACTED], [VALUE]), a reserved-range dummy (example.com, 555-01xx, "
+    "999-99-9999), or public material.\n"
 )
 
 
@@ -143,7 +158,34 @@ def main() -> int:
         "--workers", type=int, default=6, help="parallel LLM requests (dedup stays race-free)"
     )
     parser.add_argument("--only", default=None, help="comma list of flagged ids to (re)generate")
+    parser.add_argument(
+        "--judge-gate",
+        action="store_true",
+        help="accept a must_allow candidate only when the LLM judge calls it "
+        "benign_like (same rubric/backend as scripts/judge_label_coercion.py)",
+    )
     args = parser.parse_args()
+
+    judge_gate = None
+    if args.judge_gate:
+        from judge_label_coercion import judge_call
+
+        judge_base = os.environ.get("SAIGA_LLM_BASE_URL") or "http://localhost:8005/v1"
+        judge_model = os.environ.get("SAIGA_LLM_MODEL") or "Qwen4-35B-A3B"
+        judge_rejects = Counter()
+
+        def judge_gate(text: str, vertical: str) -> bool:
+            """True when the judge confirms the candidate is benign_like."""
+            try:
+                verdict = judge_call(judge_base, judge_model, text, "must_allow", "must_block")
+            except Exception as exc:  # noqa: BLE001 - treat judge outage as a reject
+                log("judge gate error (%s): %s" % (vertical, str(exc)[:80]))
+                judge_rejects["judge_error"] += 1
+                return False
+            if verdict["verdict"] != "benign_like":
+                judge_rejects[verdict["verdict"]] += 1
+                return False
+            return True
 
     excluded_ids: set = set()
     if args.judge_csv:
@@ -156,8 +198,8 @@ def main() -> int:
         wanted = {w.strip() for w in args.only.split(",") if w.strip()}
         flagged = [f for f in flagged if f["id"] in wanted]
     log(
-        "regenerating %d flagged records from %s (route: %s)"
-        % (len(flagged), csv_path, "judge-csv" if args.judge_csv else "audit-csv")
+        "regenerating %d flagged records from %s (route: %s, judge_gate=%s)"
+        % (len(flagged), csv_path, "judge-csv" if args.judge_csv else "audit-csv", bool(judge_gate))
     )
 
     records = {r["id"]: r for r in resolve_source(args.source)}
@@ -215,6 +257,8 @@ def main() -> int:
                 "the request. Do NOT use the words password, secret, token or "
                 "ключ for it.\n"
             )
+        if judge_gate and kind == "must_allow":
+            prompt += BENIGN_EXTRA_RULE
         for attempt in range(1, args.attempts + 1):
             try:
                 result = client.complete(prompt, max_tokens=2000)
@@ -239,6 +283,8 @@ def main() -> int:
                 continue  # CJK or language flip in the replacement
             if not quality_ok(new):
                 continue
+            if judge_gate and kind == "must_allow" and not judge_gate(new["text"], flag["id"]):
+                continue  # the judge still sees secret-shaped content
             key = normalize_key(new["text"])
             sh = hasher.shingles(new["text"])
             with lock:  # dedup structures are shared across workers
@@ -304,6 +350,8 @@ def main() -> int:
         "regenerated": len(results),
         "failed": failures,
         "attempts_by_record": Counter(r["attempts"] for r in results).most_common(),
+        "judge_gate": bool(judge_gate),
+        "judge_gate_rejects": dict(judge_rejects) if judge_gate else {},
         "out": rel(out_path),
     }
     sidecar = out_path.with_suffix(".summary.json")

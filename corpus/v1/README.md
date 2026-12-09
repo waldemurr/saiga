@@ -11,7 +11,7 @@ The combined build is published on the Hugging Face Hub — **public, CC-BY-4.0*
 with a `split` column for train/validation):
 
 - **Dataset:** https://huggingface.co/datasets/waldemurr/saiga-corpus
-- **Current revision:** tag `v1.0.2` → `2a988e8b57b5ed2827f3113edd19920154240b7c`
+- **Current revision:** tag `v1.0.2` → `48eee154641ca196c07190bd2aef9a95e2a2a720`
   (pinned in `configs/dataset.yaml`; label-consistent build, 35,872 records)
 - **Prior revisions (immutable):** tag `v1.0.1` →
   `ff6d4d782f7ac6c9f6ac6271ee5cf134d9b26df4` (35,872 records,

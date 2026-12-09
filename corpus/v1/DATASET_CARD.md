@@ -213,7 +213,13 @@ inconsistency impossible by construction:
    - `benign_like` → regenerate with the same generator prompt template
      (kind `must_allow`, label forced from the recipe; script/length/
      quality/exact+near-dup post-filters; `needs_review=true`) and swap in
-     1:1 (233 records).
+     1:1 (233 records). Because the heuristic gates alone let secret-shaped
+     replacements through (the judge flagged 52 of the first 233, then 27 of
+     the 51 regenerated), every replacement round was re-judged and
+     re-generated until the judge read **0 secret_like** across all 233
+     replacements (three rounds: 233 → 52 → 27 → 0); the final round
+     enforces the judge verdict inside the generation loop
+     (`regen_cjk.py --judge-gate`).
 4. **New gate**: `label_coercion` in `scripts/validate.py` now fails the run
    when a record's `(kind, label)` pair falls outside the consistency map
    (`must_allow → must_allow`, `must_allow_hard_negative`,

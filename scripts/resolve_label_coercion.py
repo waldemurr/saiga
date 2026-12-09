@@ -77,7 +77,12 @@ def main() -> int:
         "--judge-csv", required=True, help="merged judge report (final_verdict per record)"
     )
     parser.add_argument(
-        "--replacements", required=True, help="regen_cjk.py --judge-csv output (benign_like swaps)"
+        "--replacements",
+        required=True,
+        nargs="+",
+        help="regen_cjk.py --judge-csv output (benign_like swaps); several files "
+        "are applied in order when a regeneration round replaced earlier "
+        "rounds' records",
     )
     parser.add_argument(
         "--source",
@@ -126,10 +131,17 @@ def main() -> int:
         renamed += 1
     log("option A: renamed kind -> %s for %d records" % (HARD_NEGATIVE_KIND, renamed))
 
-    # Option B: swap in the regenerated benign_like records (1:1)
-    records, replaced = apply_replacements(records, Path(args.replacements))
-    if replaced != len(benign_ids):
-        raise SystemExit("replacements applied %d != benign_like %d" % (replaced, len(benign_ids)))
+    # Option B: swap in the regenerated benign_like records (1:1); several
+    # replacement rounds apply in order (later rounds may reference earlier
+    # rounds' record ids, so operation counts exceed the distinct originals)
+    for repl_path in args.replacements:
+        records, _replaced = apply_replacements(records, Path(repl_path))
+    remaining_originals = benign_ids & {r["id"] for r in records}
+    if remaining_originals:
+        raise SystemExit(
+            "%d benign_like records were never replaced (e.g. %s)"
+            % (len(remaining_originals), sorted(remaining_originals)[:5])
+        )
 
     # AFTER: gates on the resolved set
     after_coercion = mode_label_coercion(records)
@@ -170,7 +182,7 @@ def main() -> int:
         "records_before": records_before,
         "records_after": manifest["totals"]["all"],
         "option_a": {"kind": HARD_NEGATIVE_KIND, "renamed": renamed},
-        "option_b": {"replaced": replaced},
+        "option_b": {"replaced": len(benign_ids), "replacement_rounds": len(args.replacements)},
         "before": {
             "label_coercion": {"flagged": before["flagged"], "by_vertical": before["by_vertical"]}
         },
