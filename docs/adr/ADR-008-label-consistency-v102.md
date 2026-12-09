@@ -33,7 +33,7 @@ A separate residual from the same audit: 7 cross-vertical near-duplicate pairs (
 - The kind/pool taxonomy gains `must_allow_hard_negative` (pool `synth.must_allow_hard_negative`, 171 records); the dataset card documents it.
 - `make validate` now fails on any kind/label inconsistency — the 404 → 0 result is enforced, not just observed.
 - The judge methodology (model, rubric hash, seed, per-record rationales) is part of the release record under `reports/judge-*/` and cited in the ledger.
-- Benign replacements are machine-generated under the same post-filter contract as the CJK regen and flagged `needs_review=true`; the review backlog is unchanged in kind.
+- Benign replacements are machine-generated under the same post-filter contract as the CJK regen and flagged `needs_review=true`; the review backlog is unchanged in kind. The heuristic gates alone proved insufficient for the benign recipe — the judge flagged 52 of the first 233 replacements and 27 of 51 re-generated ones (credential literals, PII, internal figures: the same failure mode that produced the 404), so regeneration ran in judge-verified rounds until 0 secret_like, and `regen_cjk.py --judge-gate` enforces the benign_like verdict inside the loop for any future `must_allow` regeneration.
 - The near-dup limitation is explicit: consumers carving cross-vertical holdouts must account for 7 known pairs (5 it~metallurgy, 1 beverage~food, 1 beverage~metallurgy).
 
 ## Revisit when
