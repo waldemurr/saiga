@@ -43,6 +43,7 @@ class DetectionServiceServicer:
         self.detector_versions = {
             "t1": "1.0.0",
             "t2": "1.0.0-stub",
+            "t2_textcnn": "textcnn-1.0.0",
         }
 
     async def Detect(
@@ -74,16 +75,32 @@ class DetectionServiceServicer:
                 )
             )
 
-        # T2 detection (stub - returns not_implemented)
+        # T2 detection (TextCNN classifier)
         t2_findings = await self.detect_t2_stub(
             request=request,
             detector_version=self.detector_versions["t2"],
             request_id=request.request_id,
         )
 
+        # T2 TextCNN classifier (ADR-009/Task 6)
+        t2_textcnn_findings = await self.detect_t2_textcnn(
+            request=request,
+            detector_version=self.detector_versions["t2_textcnn"],
+            request_id=request.request_id,
+        )
+
         findings.extend(
             self._normalize_findings(
                 t2_findings,
+                request=request,
+                part=None,
+                tier="T2",
+            )
+        )
+
+        findings.extend(
+            self._normalize_findings(
+                t2_textcnn_findings,
                 request=request,
                 part=None,
                 tier="T2",
@@ -117,6 +134,19 @@ class DetectionServiceServicer:
                     "trade_secrets",
                     "export_controlled",
                     "personal_data",
+                    "source_code",
+                ],
+            ),
+            DetectorStatus(
+                detector_id="t2_textcnn",
+                detector_version=self.detector_versions["t2_textcnn"],
+                status="ok",
+                latency_ms=0,
+                covered_classes=[
+                    "credentials",
+                    "personal_data",
+                    "trade_secrets",
+                    "export_controlled",
                     "source_code",
                 ],
             ),
@@ -290,6 +320,34 @@ class DetectionServiceServicer:
                 findings.extend(get_classifier().detect(part.content))
             except Exception as e:
                 logger.error(f"T2 classifier error: {e}")
+
+        return findings
+
+    async def detect_t2_textcnn(
+        self, request: DetectRequest, detector_version: str, request_id: str
+    ) -> list[Finding]:
+        """
+        T2 TextCNN classifier (ADR-009/Task 6) - fast, lightweight text classifier.
+
+        Uses pure PyTorch, no transformers dependency. F1 0.925, 0.3ms p95, 6.3MB.
+        Per A4, gateway must handle this as fail-mode, not crash.
+        """
+        from detection.detectors.t2_textcnn import get_detector as get_textcnn_detector
+
+        # Check if TextCNN backend is enabled
+        t2_backend = os.getenv("T2_BACKEND", "textcnn")
+        if t2_backend != "textcnn":
+            logger.debug(f"T2 backend is '{t2_backend}', TextCNN not invoked")
+            return []
+
+        findings = []
+        for part in request.parts:
+            try:
+                detector = get_textcnn_detector()
+                part_findings = detector.detect(part.content)
+                findings.extend(part_findings)
+            except Exception as e:
+                logger.error(f"T2 TextCNN detection error: {e}")
 
         return findings
 

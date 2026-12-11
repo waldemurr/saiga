@@ -11,6 +11,9 @@ COPY detection/ ./detection/
 COPY contracts/ ./contracts/
 COPY db/ ./db/
 
+# Copy F_distill TextCNN model (ADR-009/Task 6)
+COPY corpus/models/compare/F_distill/ /models/t2_textcnn/
+
 # Create non-root user
 RUN useradd -m -u 1000 appuser && chown -R appuser:appuser /app
 USER appuser
