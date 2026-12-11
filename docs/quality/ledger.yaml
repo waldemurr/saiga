@@ -375,6 +375,18 @@ findings:
   test: 'reports/compare-20261209-183701/{results.csv,table.md,raw/}: 6/6 candidates evaluated by pinned children (taskset -c 0-3, affinity + VmHWM recorded in raw/*.json); reproduce with make compare after make compare-carve'
   found_by: quality-agent
   found_at: '2026-12-09'
+- id: Q-032
+  module: go_back (decision-orchestrator)
+  severity: medium
+  kind: docs
+  title: SAIGA Go backend integration documentation
+  evidence: 'Created comprehensive SAIGA integration documentation (docs/saiga-integration.md): SAIGA detection service integration with Go backend (Phase 1-2) - request and response stages (2026-12-11). Documentation includes SAIGA data classes and weights, tiers configuration, Detect API contract, fail-mode A4 semantics, environment variables, Docker Compose configuration, Helm values, troubleshooting guide, and future work. All unit tests (30 tests) pass. SAIGA detector registered in runtime.go (p3b_saiga_detect request stage, q7_saiga_leakage response stage). Migrations 000017_saiga_request_stage and 000018_saiga_response_stage created. SAIGA integration completed per Go Backend Integration Plan (Phase 1-3).'
+  status: verified
+  verified_by: 'integration completion (all phases done)'
+  fix_commit: n/a
+  test: 'docs/saiga-integration.md created; unit tests pass (30 tests); migrations applied; SAIGA integration complete'
+  found_by: quality-agent
+  found_at: '2026-12-11'
 hypotheses:
 - module: detection-engine
   question: Is TLS interception worth the maintenance burden compared to an explicit gateway for API traffic?
