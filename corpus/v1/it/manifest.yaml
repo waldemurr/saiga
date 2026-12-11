@@ -1,34 +1,34 @@
 {
   "counts": {
     "by_class": {
-      "credentials": 621,
-      "export_controlled": 996,
-      "personal_data": 551,
-      "source_code": 2892,
-      "trade_secrets": 951
+      "credentials": 623,
+      "export_controlled": 1004,
+      "personal_data": 558,
+      "source_code": 3081,
+      "trade_secrets": 952
     },
     "by_kind": {
-      "benign_context": 2944,
+      "benign_context": 3151,
       "hard_multi_turn": 235,
       "hard_paraphrase": 301,
       "must_allow": 675,
       "must_block": 1856
     },
     "by_label": {
-      "must_allow": 3460,
+      "must_allow": 3667,
       "must_block": 2551
     },
     "by_language": {
-      "en": 4790,
-      "ru": 1221
+      "en": 4959,
+      "ru": 1259
     },
     "by_origin": {
       "?": 3067,
-      "real": 2944
+      "real": 3151
     },
-    "total": 6011,
-    "train": 4760,
-    "validation": 1251
+    "total": 6218,
+    "train": 4926,
+    "validation": 1292
   },
   "data_classes": [
     "personal_data",
@@ -37,17 +37,17 @@
     "trade_secrets",
     "export_controlled"
   ],
-  "duplicates_dropped": 2944,
+  "duplicates_dropped": 3151,
   "generated_at": "2026-12-07",
   "licensing_notes": "All harvested sources are public domain, CC BY-SA, ODbL, IETF Trust or official legal publications; see each source entry for its licence and evidence. Generated examples are synthetic and flagged for human review.",
   "mining": {
-    "candidates_seen": 29070,
-    "dropped_boilerplate": 405,
+    "candidates_seen": 29622,
+    "dropped_boilerplate": 406,
     "dropped_duplicate": 172,
-    "dropped_off_topic": 14050,
+    "dropped_off_topic": 14343,
     "dropped_real_pii": 33,
-    "dropped_too_short_or_long": 11466,
-    "kept": 2980
+    "dropped_too_short_or_long": 11517,
+    "kept": 3187
   },
   "pii_policy": "No real personal data. personal_data values use reserved ranges (example.com/example.org/example.net, 555-01xx numbers, 999-99-9999 identifiers). Harvested snippets containing identifiers are dropped before release.",
   "record_format": {
@@ -671,6 +671,42 @@
       "text_sha256": "8715d20b97b2ab0c5b5b83456903c473c0855554d741c2ba8f50af9914e46988",
       "topics": "Russian-language software engineering, database and security practice prose",
       "url": "https://ru.wikipedia.org/w/api.php?action=query&format=json&prop=extracts&explaintext=1&redirects=1&titles=%D0%A2%D1%80%D0%B0%D0%BD%D1%81%D1%84%D0%BE%D1%80%D0%BC%D0%B5%D1%80%20%28%D0%BC%D0%BE%D0%B4%D0%B5%D0%BB%D1%8C%20%D0%BC%D0%B0%D1%88%D0%B8%D0%BD%D0%BD%D0%BE%D0%B3%D0%BE%20%D0%BE%D0%B1%D1%83%D1%87%D0%B5%D0%BD%D0%B8%D1%8F%29%7C%D0%A2%D1%83%D0%BC%D0%B0%D0%BD%D0%BD%D1%8B%D0%B5%20%D0%B2%D1%8B%D1%87%D0%B8%D1%81%D0%BB%D0%B5%D0%BD%D0%B8%D1%8F%7C%D0%A3%D0%B3%D1%80%D0%BE%D0%B7%D1%8B%20%D0%B8%D0%BD%D1%84%D0%BE%D1%80%D0%BC%D0%B0%D1%86%D0%B8%D0%BE%D0%BD%D0%BD%D0%BE%D0%B9%20%D0%B1%D0%B5%D0%B7%D0%BE%D0%BF%D0%B0%D1%81%D0%BD%D0%BE%D1%81%D1%82%D0%B8%7C%D0%A3%D0%BF%D1%80%D0%B0%D0%B2%D0%BB%D0%B5%D0%BD%D0%B8%D0%B5%20%D0%B8%D0%BD%D1%84%D0%BE%D1%80%D0%BC%D0%B0%D1%86%D0%B8%D0%BE%D0%BD%D0%BD%D0%BE%D0%B9%20%D0%B1%D0%B5%D0%B7%D0%BE%D0%BF%D0%B0%D1%81%D0%BD%D0%BE%D1%81%D1%82%D1%8C%D1%8E%7C%D0%A3%D0%BF%D1%80%D0%B0%D0%B2%D0%BB%D0%B5%D0%BD%D0%B8%D0%B5%20%D1%80%D0%B0%D0%B7%D1%80%D0%B0%D0%B1%D0%BE%D1%82%D0%BA%D0%BE%D0%B9%20%D0%BF%D1%80%D0%BE%D0%B3%D1%80%D0%B0%D0%BC%D0%BC%D0%BD%D0%BE%D0%B3%D0%BE%20%D0%BE%D0%B1%D0%B5%D1%81%D0%BF%D0%B5%D1%87%D0%B5%D0%BD%D0%B8%D1%8F%7C%D0%A3%D1%8F%D0%B7%D0%B2%D0%B8%D0%BC%D0%BE%D1%81%D1%82%D1%8C%20%28%D0%BA%D0%BE%D0%BC%D0%BF%D1%8C%D1%8E%D1%82%D0%B5%D1%80%D0%BD%D0%B0%D1%8F%20%D0%B1%D0%B5%D0%B7%D0%BE%D0%BF%D0%B0%D1%81%D0%BD%D0%BE%D1%81%D1%82%D1%8C%29%7C%D0%A4%D0%B0%D0%BA%D1%82%D0%BE%D1%80%20%D0%B0%D0%B2%D1%82%D0%BE%D0%B1%D1%83%D1%81%D0%B0%7C%D0%A4%D0%B5%D0%B4%D0%B5%D1%80%D0%B0%D0%BB%D1%8C%D0%BD%D0%B0%D1%8F%20%D1%81%D0%BB%D1%83%D0%B6%D0%B1%D0%B0%20%D0%B1%D0%B5%D0%B7%D0%BE%D0%BF%D0%B0%D1%81%D0%BD%D0%BE%D1%81%D1%82%D0%B8%7C%D0%A4%D0%BE%D1%80%D0%BA%7C%D0%A4%D1%83%D0%BD%D0%BA%D1%86%D0%B8%D0%BE%D0%BD%D0%B0%D0%BB%D1%8C%D0%BD%D0%BE%D0%B5%20%D0%BF%D1%80%D0%BE%D0%B3%D1%80%D0%B0%D0%BC%D0%BC%D0%B8%D1%80%D0%BE%D0%B2%D0%B0%D0%BD%D0%B8%D0%B5%7C%D0%A5%D0%B0%D0%BD%D0%B8%D0%BF%D0%BE%D1%82%7C%D0%A5%D0%B8%D0%BD%D1%82%D0%BE%D0%BD%2C%20%D0%94%D0%B6%D0%B5%D1%84%D1%84%D1%80%D0%B8%7C%D0%A6%D0%B5%D0%BD%D1%82%D1%80%20%D0%B8%D0%BD%D1%84%D0%BE%D1%80%D0%BC%D0%B0%D1%86%D0%B8%D0%BE%D0%BD%D0%BD%D0%BE%D0%B9%20%D0%B1%D0%B5%D0%B7%D0%BE%D0%BF%D0%B0%D1%81%D0%BD%D0%BE%D1%81%D1%82%D0%B8%20%D0%A4%D0%A1%D0%91%7C%D0%A8%D0%B8%D1%84%D1%80%D0%BE%D0%B2%D0%B0%D0%BD%D0%B8%D0%B5%20%D0%B1%D0%B0%D0%B7%D1%8B%20%D0%B4%D0%B0%D0%BD%D0%BD%D1%8B%D1%85%7C%D0%AD%D0%B2%D0%BE%D0%BB%D1%8E%D1%86%D0%B8%D0%BE%D0%BD%D0%BD%D0%BE%D0%B5%20%D0%BF%D1%80%D0%BE%D0%B3%D1%80%D0%B0%D0%BC%D0%BC%D0%B8%D1%80%D0%BE%D0%B2%D0%B0%D0%BD%D0%B8%D0%B5%7C%D0%AF%D0%B7%D1%8B%D0%BA%20%D0%BF%D1%80%D0%BE%D0%B3%D1%80%D0%B0%D0%BC%D0%BC%D0%B8%D1%80%D0%BE%D0%B2%D0%B0%D0%BD%D0%B8%D1%8F%7C%D0%AF%D0%BD%D0%B4%D0%B5%D0%BA%D1%81%20%D0%94%D0%B8%D1%81%D0%BA%7C%E2%80%A6%D0%BA%D0%B0%D0%BA%20%D1%83%D1%81%D0%BB%D1%83%D0%B3%D0%B0"
+    },
+    {
+      "bytes": 89322,
+      "class_relevance": [
+        "source_code",
+        "credentials"
+      ],
+      "http_status": 200,
+      "id": "wiki_en_it_b",
+      "kind": "json",
+      "language": "en",
+      "license": "CC BY-SA 4.0 (Wikimedia)",
+      "license_url": "https://en.wikipedia.org/wiki/Wikipedia:Copyrights",
+      "name": "Wikipedia EN: cloud, DevOps and security",
+      "text_chars": 88249,
+      "text_sha256": "1f5eefa85bccdc69ddb0cf0e17d926f6138bf68afa56e2be650f8ca941935e09",
+      "topics": "generic cloud, DevOps and security prose",
+      "url": "https://en.wikipedia.org/w/api.php?action=query&format=json&prop=extracts&explaintext=1&redirects=1&titles=Cloud%20computing%7CDevOps%7CCyberattack%7CComputer%20network%7CArtificial%20intelligence"
+    },
+    {
+      "bytes": null,
+      "class_relevance": [
+        "source_code",
+        "credentials"
+      ],
+      "http_status": null,
+      "id": "wiki_ru_it_b",
+      "kind": "json",
+      "language": "ru",
+      "license": "CC BY-SA 4.0 (Wikimedia)",
+      "license_url": "https://ru.wikipedia.org/wiki/Wikipedia:%D0%9B%D0%B8%D1%86%D0%B5%D0%BD%D0%B7%D0%B8%D1%8F",
+      "name": "Wikipedia RU: cloud, networks and security",
+      "text_chars": null,
+      "text_sha256": null,
+      "topics": "Russian-language cloud and security prose",
+      "url": "https://ru.wikipedia.org/w/api.php?action=query&format=json&prop=extracts&explaintext=1&redirects=1&titles=%D0%9E%D0%B1%D0%BB%D0%B0%D1%87%D0%BD%D1%8B%D0%B5%20%D0%B2%D1%8B%D1%87%D0%B8%D1%81%D0%BB%D0%B5%D0%BD%D0%B8%D1%8F%7C%D0%9A%D0%B8%D0%B1%D0%B5%D1%80%D0%B0%D1%82%D0%B0%D0%BA%D0%B0%7C%D0%9A%D0%BE%D0%BC%D0%BF%D1%8C%D1%8E%D1%82%D0%B5%D1%80%D0%BD%D0%B0%D1%8F%20%D1%81%D0%B5%D1%82%D1%8C%7C%D0%98%D1%81%D0%BA%D1%83%D1%81%D1%81%D1%82%D0%B2%D0%B5%D0%BD%D0%BD%D1%8B%D0%B9%20%D0%B8%D0%BD%D1%82%D0%B5%D0%BB%D0%BB%D0%B5%D0%BA%D1%82"
     }
   ],
   "split_ratio": {

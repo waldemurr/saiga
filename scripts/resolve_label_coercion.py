@@ -45,6 +45,7 @@ sys.path.insert(0, str(REPO / "scripts"))
 
 from decontaminate import apply_replacements, write_build  # noqa: E402
 from validate import (  # noqa: E402
+    VERTICALS,
     build_index,
     mode_label_coercion,
     mode_leakage,
@@ -160,7 +161,7 @@ def main() -> int:
 
     floors = [
         v
-        for v in ("bank", "beverage", "food", "it", "metallurgy")
+        for v in VERTICALS
         if sum(1 for r in records if r["vertical"] == v) < 5000
     ]
     if floors:

@@ -54,7 +54,7 @@ DEFAULT_OUT = REPO / "reports"
 DATASET_CONFIG = REPO / "configs" / "dataset.yaml"
 OUT_DIR = REPO / "out"
 
-VERTICALS = ("beverage", "food", "metallurgy", "bank", "it")
+VERTICALS = ("beverage", "food", "metallurgy", "bank", "it", "medicine")
 TAXONOMY = (
     "personal_data",
     "credentials",
@@ -495,7 +495,7 @@ def mode_balance(records: list) -> dict:
         by[v]["lang." + rec["language"]] += 1
 
     manifests = _load_manifests()
-    per_vertical, floor_failures, manifest_diffs = {}, {}, {}
+    per_vertical, floor_failures, manifest_diffs = {}, [], {}
     for v in VERTICALS:
         c = by[v]
         total = c["total"]

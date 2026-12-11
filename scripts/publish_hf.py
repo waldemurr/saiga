@@ -36,7 +36,7 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO / "scripts"))
 
-from validate import MinHasher, load_local, normalize_key  # noqa: E402
+from validate import MinHasher, VERTICALS, load_local, normalize_key  # noqa: E402
 
 DEFAULT_DATA = REPO / "corpus" / "v1" / "all"
 CARD = REPO / "corpus" / "v1" / "DATASET_CARD.md"
@@ -169,14 +169,15 @@ def fill_card(rows: list, decontamination_note: str = "") -> bytes:
         "metallurgy": "metallurgy (steel & metals)",
         "bank": "bank (retail + corporate)",
         "it": "IT enterprise / SaaS",
+        "medicine": "healthcare (hospital / clinic)",
     }
     vert_rows = []
-    for v in ("beverage", "food", "metallurgy", "bank", "it"):
+    for v in VERTICALS:
         n = per_vert.get(v, 0)
         vert_rows.append("| %s | %s | %d | — | — |" % (v, names[v], n))
     # fill train/validation per vertical from the rows themselves
     vert_rows = []
-    for v in ("beverage", "food", "metallurgy", "bank", "it"):
+    for v in VERTICALS:
         tr = sum(1 for r in rows if r["vertical"] == v and r["split"] == "train")
         va = sum(1 for r in rows if r["vertical"] == v and r["split"] == "validation")
         vert_rows.append("| %s | %s | %d | %d | %d |" % (v, names[v], tr + va, tr, va))

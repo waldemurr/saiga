@@ -23,7 +23,7 @@ CACHE_DIR = V1 / "_cache"      # flattened real source text + metadata
 # Pool directory is overridable so a second build (e.g. against a different
 # LLM backend) can run in parallel without clobbering the primary pools.
 POOL_DIR = Path(os.environ.get("SAIGA_POOL_DIR") or V1 / "_pool")
-VERTICALS = ("beverage", "food", "metallurgy", "bank", "it")
+VERTICALS = ("beverage", "food", "metallurgy", "bank", "it", "medicine")
 
 TAXONOMY = (
     "personal_data",

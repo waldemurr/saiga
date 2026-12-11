@@ -38,6 +38,7 @@ DOMAIN_BLURB = {
     "metallurgy": "a metallurgical company (steel and metals producer)",
     "bank": "a bank providing retail and corporate banking",
     "it": "an IT enterprise (software company / SaaS vendor)",
+    "medicine": "a healthcare provider (hospital / clinic network, with a pharmacy and clinical-research arm)",
 }
 
 RULES_BLOCK = """

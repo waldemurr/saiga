@@ -164,6 +164,7 @@ DEFAULT_ALLOW_CLASS = {
     "metallurgy": "trade_secrets",
     "bank": "personal_data",
     "it": "source_code",
+    "medicine": "personal_data",
 }
 
 

@@ -48,6 +48,7 @@ sys.path.insert(0, str(REPO / "scripts"))
 
 from validate import (  # noqa: E402
     MinHasher,
+    VERTICALS,
     build_index,
     mode_leakage,
     mode_script_mix,
@@ -58,7 +59,6 @@ from validate import (  # noqa: E402
     script_violation,
 )
 
-VERTICALS = ("bank", "beverage", "food", "it", "metallurgy")
 CONTAMINATION_GATE = 0.005
 
 # Public evaluation sets the corpus is checked against (scope c). Versions are

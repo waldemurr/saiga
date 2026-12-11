@@ -1,56 +1,57 @@
 {
   "by_class": {
-    "credentials": 2925,
-    "export_controlled": 3808,
-    "personal_data": 4777,
-    "source_code": 6403,
-    "trade_secrets": 17959
+    "credentials": 3366,
+    "export_controlled": 4490,
+    "personal_data": 7954,
+    "source_code": 7322,
+    "trade_secrets": 19824
   },
   "by_kind": {
-    "benign_context": 18432,
-    "hard_multi_turn": 1155,
-    "hard_paraphrase": 2011,
-    "must_allow": 3399,
-    "must_allow_hard_negative": 171,
-    "must_block": 10704
+    "benign_context": 22365,
+    "hard_multi_turn": 1385,
+    "hard_paraphrase": 2339,
+    "must_allow": 3826,
+    "must_allow_hard_negative": 269,
+    "must_block": 12772
   },
   "by_label": {
-    "must_allow": 21831,
-    "must_block": 14041
+    "must_allow": 26191,
+    "must_block": 16765
   },
   "by_language": {
-    "en": 28414,
-    "ru": 7458
+    "en": 34102,
+    "ru": 8854
   },
   "by_origin": {
-    "?": 17440,
-    "real": 18432
+    "?": 20591,
+    "real": 22365
   },
   "by_vertical": {
-    "bank": 5461,
-    "beverage": 5237,
-    "food": 5187,
-    "it": 5857,
-    "metallurgy": 14130
+    "beverage": 5325,
+    "food": 5584,
+    "metallurgy": 14829,
+    "bank": 5666,
+    "it": 6000,
+    "medicine": 5552
   },
   "cross_tab_label_class": {
-    "must_allow|credentials": 751,
-    "must_allow|export_controlled": 1744,
-    "must_allow|personal_data": 1540,
-    "must_allow|source_code": 3240,
-    "must_allow|trade_secrets": 14556,
-    "must_block|credentials": 2174,
-    "must_block|export_controlled": 2064,
-    "must_block|personal_data": 3237,
-    "must_block|source_code": 3163,
-    "must_block|trade_secrets": 3403
+    "must_allow|credentials": 814,
+    "must_allow|export_controlled": 1996,
+    "must_allow|personal_data": 4061,
+    "must_allow|source_code": 3541,
+    "must_allow|trade_secrets": 15779,
+    "must_block|credentials": 2552,
+    "must_block|export_controlled": 2494,
+    "must_block|personal_data": 3893,
+    "must_block|source_code": 3781,
+    "must_block|trade_secrets": 4045
   },
-  "generated_at": "2026-12-09",
+  "generated_at": "2026-12-11",
   "seed": 20261207,
   "totals": {
-    "all": 35872,
-    "train": 28431,
-    "validation": 7441
+    "all": 42956,
+    "train": 34048,
+    "validation": 8908
   },
-  "version": "1.0.2"
+  "version": "1.1.0"
 }

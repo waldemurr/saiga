@@ -23,7 +23,7 @@ Bilingual (English/Russian) evaluation and fine-tuning corpus for data-leakage
 detection: every record is a message a person might send to an AI assistant at
 work, labeled `must_block` (it carries protected data of one of five classes)
 or `must_allow` (harmless: public material, generic process talk, placeholders,
-anonymised values). The corpus covers five industry verticals so detectors can
+anonymised values). The corpus covers six industry verticals so detectors can
 be trained and evaluated per domain instead of on generic text.
 
 - **Total:** {{TOTAL_ROWS}} records (train {{TRAIN_ROWS}} / validation {{VALIDATION_ROWS}})
@@ -45,6 +45,10 @@ be trained and evaluated per domain instead of on generic text.
   the `label_coercion` validation gate now enforces kind/label consistency.
   See [Label consistency](#label-consistency-v101--v102). v1.0.0 and v1.0.1
   stay immutable on the Hub; all revisions are tagged.
+- **v1.1.0** (2026-12-11, {{TOTAL_ROWS}} records) — added the `medicine`
+  (healthcare / hospital-clinic) vertical as the sixth domain. All validation
+  gates pass (schema, balance, dedup, leakage, script_mix, label_coercion);
+  train↔validation leakage is 0.0% per vertical.
 
 ## Layout
 
@@ -72,7 +76,7 @@ and never tune on them.
 | Column | Type | Description |
 |---|---|---|
 | `id` | string | Stable id: `{vertical}-{sha256(text)[:16]}` |
-| `vertical` | string | `beverage`, `food`, `metallurgy`, `bank`, `it` |
+| `vertical` | string | `beverage`, `food`, `metallurgy`, `bank`, `it`, `medicine` |
 | `pool` | string | Origin pool: `{real\|synth}.{kind}` (e.g. `real.benign_context`, `synth.hard_paraphrase`) |
 | `text` | string | The message (EN or RU; multi-turn conversations use newlines) |
 | `meta` | string | JSON object with the remaining source fields (see below) |
